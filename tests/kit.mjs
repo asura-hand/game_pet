@@ -15,4 +15,4 @@ export async function kit(PORT, { w = 844, h = 390, touch = true } = {}) {
 // 저장 코드(DRAGON1.) → 저장
 export const unpack = t => JSON.parse(Buffer.from(t.replace(/\s+/g, '').split('.')[2], 'base64').toString('utf8'));
 export const oldSave = () => JSON.parse(fs.readFileSync(path.join(HERE, 'old-save.json'), 'utf8')).slots[0];
-export const mapy = () => { for (const f of ['../local/mapy.txt', '../saves/mapy.txt']) { const p = path.join(HERE, f); if (fs.existsSync(p)) return unpack(fs.readFileSync(p, 'utf8')); } return null; };
+export const mapy = () => { for (const f of ['../local/mapy.txt']) { const p = path.join(HERE, f); if (fs.existsSync(p)) return unpack(fs.readFileSync(p, 'utf8')); } return null; };
