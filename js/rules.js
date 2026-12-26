@@ -54,7 +54,7 @@ export function addExp(S, n) { const a = S.lvl; S.exp += n; while (S.lvl < MAXLV
 export const nextForm = S => { const k = formOf(S.lvl, S.boss.length); return FORMS[k + 1] ? { ...FORMS[k + 1], i: k + 1 } : null; };
 export const isNight = S => S.clock >= 300 && S.clock < 470;
 // 쉬는 동안 쌓인 경험치(최대 8시간)
-export const restExp = (S, now) => { if (!S.build.some(b => b.k === 'kennel')) return 0; const h = Math.min(8, Math.max(0, (now - S.t) / 36e5)); return h < 0.05 ? 0 : Math.round(h * need(S.lvl) * 0.12); };
+export const restExp = (S, now, up = 0) => { if (!S.build.some(b => b.k === 'kennel')) return 0; const h = Math.min(8, Math.max(0, (now - S.t) / 36e5)); return h < 0.05 ? 0 : Math.round(h * need(S.lvl) * 0.12 * (1 + up)); };
 export const won = n => { n = Math.round(n); return n >= 10000 ? `${Math.floor(n / 10000)}억${n % 10000 ? ' ' + (n % 10000).toLocaleString() + '만' : ''}원` : n.toLocaleString() + '만원'; };
 // 재료를 얻는 곳
 export const FROM = { wood: '나무 베기', stone: '모든 광산 안', emerald: '달빛 광산 안(마을 남쪽 절벽)', iron: '고원 광산 안, 벚꽃 광산 안', gold: '벚꽃 광산 안, 협곡 광산 안', dia: '눈꽃 광산 안, 협곡 광산 안', horn: '도깨비', silk: '거미', bone: '해골과 좀비', core: '바위 거인', bomb: '들판의 보라색 열매', fish: '물가에서 살금살금 다가가 잡기', meat: '도깨비가 떨어뜨림' };

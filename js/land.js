@@ -56,10 +56,10 @@ function rawH(x, z) {
 const H = new Float32Array((N + 1) * (N + 1)); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) H[j * (N + 1) + i] = rawH(i * S - HALF, j * S - HALF);
 export const grid = H; export const hg = (i, j) => H[Math.min(N, Math.max(0, j)) * (N + 1) + Math.min(N, Math.max(0, i))];
 // 굴 안에 있을 때만 mine.js 가 바닥 높이를 대신 알려 준다. topAt 은 언제나 산 겉의 높이
-let under = null; export const setUnder = f => { under = f; };
-export function heightAt(x, z) { if (under) { const y = under(x, z); if (y !== undefined) return y; } return topAt(x, z); }
+let under = null, room = null; export const setUnder = f => { under = f; }, setRoom = f => { room = f; }; // room: 집 안에 있을 때 방바닥 높이(inside.js)
+export function heightAt(x, z) { if (room) { const y = room(x, z); if (y !== undefined) return y; } if (under) { const y = under(x, z); if (y !== undefined) return y; } return topAt(x, z); }
 export function topAt(x, z) { const u = Math.min(N - 1e-3, Math.max(0, (x + HALF) / S)), v = Math.min(N - 1e-3, Math.max(0, (z + HALF) / S)), i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * (N + 1) + i; return f + g < 1 ? H[k] + (H[k + 1] - H[k]) * f + (H[k + N + 1] - H[k]) * g : H[k + N + 2] + (H[k + N + 1] - H[k + N + 2]) * (1 - f) + (H[k + 1] - H[k + N + 2]) * (1 - g); }
 export function slopeAt(x, z, e = 1) { const a = (heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), b = (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e); return [a, b, Math.hypot(a, b)]; }
-export const waterAt = (x, z) => { if (under && under(x, z) !== undefined) return -99; for (const l of LAKES) if (l.y && D(x, z, l.x, l.z) < l.r + 8) return l.y; return SEA; };
+export const waterAt = (x, z) => { if (room && room(x, z) !== undefined) return -99; if (under && under(x, z) !== undefined) return -99; for (const l of LAKES) if (l.y && D(x, z, l.x, l.z) < l.r + 8) return l.y; return SEA; };
 // 가까운 평평한 자리 찾기
 export function flat(x, z, R = 14, lim = 0.35) { for (let r = 0; r <= R; r += 2) for (let k = 0; k < Math.max(1, r * 3); k++) { const a = k / Math.max(1, r * 3) * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (slopeAt(X, Z)[2] < lim && heightAt(X, Z) > waterAt(X, Z) + 0.6) return [X, Z]; } return [x, z]; }

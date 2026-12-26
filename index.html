@@ -19,7 +19,7 @@
   <div id="btns"><button id="bA" class="gb"><i></i><span>공격</span></button><button id="bJ" class="gb"><i></i><span>점프</span></button><button id="bR" class="gb"><i></i><span>구르기</span></button><button id="bP" class="gb"><i></i><span>펫</span></button><button id="bB" class="gb" hidden aria-label="폭탄 던지기"><i><svg viewBox="0 0 32 32"><circle cx="15" cy="19" r="10" fill="#5a4a8a"/><circle cx="11.5" cy="15.5" r="2.6" fill="#b0a0e0"/><path d="M20 10c1-5 4-6 7-5" fill="none" stroke="#9aba5a" stroke-width="2.4"/><circle cx="27" cy="5" r="2.6" fill="#ffb04a"/></svg></i><span>0</span></button></div>
   <div id="way" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21 3.5 9.5 12 3l8.5 6.5Z" fill="#ffd23a" stroke="#14201f" stroke-width="1.8" stroke-linejoin="round"/></svg><b></b></div>
   <div id="stam"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" class="b"/><circle cx="20" cy="20" r="15" class="v" pathLength="100"/></svg></div>
-  <div id="boss" hidden><b id="bossN"></b><i><u id="bossV"></u></i></div><div id="race" hidden></div><div id="bwhy" hidden></div>
+  <div id="boss" hidden><b id="bossN"></b><i><u id="bossV"></u></i></div><div id="race" hidden></div><button id="bDeco" hidden>꾸미기</button><div id="bwhy" hidden></div>
 </div>
 <div id="coach" hidden role="status"></div><div id="flash" role="status"></div><div id="say"></div><div id="banner"><b></b><span></span></div><div id="qdone"><small>해냈습니다</small><b></b></div><div id="vista"><small>용이 사라진 섬</small><b>생쥐, 용이 되다</b></div>
 <div id="dlg" hidden><div class="db"><b id="dN"></b><p id="dT"></p><div id="dO"></div><i id="dM" hidden></i></div></div>
@@ -27,6 +27,7 @@
 <div id="item" hidden><b id="iN"></b><p id="iD"></p><small>눌러서 계속</small></div>
 <div id="evo" hidden><small id="eK">새로운 모습</small><b id="eN"></b><strong id="eS"></strong><p id="eF"></p><p id="eA"></p><small>눌러서 계속</small></div>
 <div id="grew" hidden><div><small id="gK"></small><b id="gN"></b><div id="gP"></div><p id="gD"></p><p id="gX" class="dim"></p><div class="gB"><button id="gR" class="big g">타 보기</button><button id="gO" class="big">좋아</button></div></div></div><button id="skipG" hidden>건너뛰기</button>
+<div id="deco" hidden><div id="decoV"></div><div id="decoH"><b>집 꾸미기</b><span id="decoC"></span></div><div id="decoT" hidden><b id="decoN"></b><div><button data-k="turn">돌리기</button><button data-k="store">창고에 넣기</button><button data-k="ok" class="g">여기에 놓기</button></div></div><div id="decoP"><div class="seg" id="decoB"></div><div id="decoL"></div></div></div>
 <div id="taps" hidden><b>알을 톡톡 두드려 주세요</b></div><div id="born" hidden><div><small id="bK"></small><b id="bN2"></b><p id="bD"></p><input id="bI" maxlength="8" placeholder="이름을 지어 주세요 (안 지어도 됩니다)" aria-label="펫 이름"><div class="gB"><button id="bG" class="big g">함께 다니기</button><button id="bO" class="big">집에서 쉬게 하기</button></div></div></div>
 <div id="story" hidden><p id="stT"></p><button id="skip">건너뛰기</button></div>
 <div id="end" hidden><b id="endT"></b><p id="endP"></p><button id="endB" class="big">계속 모험하기</button></div>
