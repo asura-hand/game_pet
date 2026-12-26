@@ -6,4 +6,4 @@
 - 자동 시험: `npm install` 후 `npm test`
 - 개발 안내: [CLAUDE.md](CLAUDE.md), 앞으로 할 일: [docs/ROADMAP.md](docs/ROADMAP.md)
 
-거미 동작: Mesh2Motion(CC0). 글꼴: 고운바탕, Pretendard(SIL OFL). 3D: three.js(MIT). 캐릭터, 펫, 지형, 소리는 직접 제작.
+주인공, 몬스터, 동물, 소품 모형: Quaternius, Kay Lousberg(KayKit), 거미 동작: Mesh2Motion, 악기 소리: Versilian Studios(모두 CC0, 자세한 것은 [models/CREDITS.md](models/CREDITS.md)). 글꼴: 고운바탕, Pretendard(SIL OFL). 3D: three.js(MIT). 펫, 지형, 효과음, 곡은 직접 제작.
