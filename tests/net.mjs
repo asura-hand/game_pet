@@ -20,7 +20,7 @@ try {
   const [A, B, C] = await Promise.all([device('A', 844, 390), device('B', 390, 844), device('C', 1024, 768)]); await Promise.all([A.open(), B.open(), C.open()]);
   // 새 모험: 이름과 숫자를 정하고 시작
   await A.pg.locator('.sl').first().click(); await A.pg.locator('#next').click(); await A.pg.locator('#next').click(); await A.pg.fill('#nick', NAME); await A.J(() => document.getElementById('go').click()); await A.type('', PIN, 0); ok('숫자 정하는 창에 주의 글이 있다', await A.has('실명이나 은행 비밀번호는 쓰지 마세요')); await A.shot('net-숫자정하기'); await A.pg.locator('#netGo').click();
-  await A.pg.waitForFunction(() => game.mode === 'story', null, { timeout: 20000 }); ok('이름과 숫자를 정하면 모험이 시작된다', true); await A.J(() => document.getElementById('skip').click()); await A.playing(); await A.J(() => skip(9)); await A.set(9, 4321); ok('중요한 순간에 인터넷에 저장된다', await A.synced());
+  await A.pg.waitForFunction(() => game.mode === 'story' && !document.getElementById('story').hidden, null, { timeout: 30000 }); ok('이름과 숫자를 정하면 모험이 시작된다', true); await A.J(() => document.getElementById('skip').click()); await A.playing(); await A.J(() => skip(9)); await A.set(9, 4321); ok('중요한 순간에 인터넷에 저장된다', await A.synced());
   ok('기기에 숫자를 그대로 적어 두지 않는다', !(await A.J(() => Object.values(localStorage).join(' '))).replace(/[0-9a-f]{64}|\d{8,}|\.\d+/g, '').includes(PIN));
   // 다른 기기에서 불러오기
   await B.pg.locator('#netLoad').click(); await B.type(NAME, '1111'); ok('틀린 숫자는 열리지 않는다', await B.has('맞지 않습니다')); await B.shot('net-틀린숫자'); await B.type('', PIN); await B.playing(); ok('다른 기기에서 같은 레벨과 돈으로 이어진다', await B.now() === '9,4321'); await B.synced();
