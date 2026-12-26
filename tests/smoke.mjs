@@ -1,0 +1,22 @@
+// 자동 시험: 새로 시작 → 걷기, 점프, 공격, 구르기 → 저장 → 새로고침 후 이어하기
+// 컴퓨터에 설치된 크롬을 쓴다. 다른 자리에 있으면 CHROME 환경변수로 알려 준다
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { chromium } from 'playwright-core'; import { serve } from '../tools/serve.mjs';
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out'); fs.mkdirSync(OUT, { recursive: true }); const PORT = 8391, srv = await serve(PORT), errs = [], fails = [], ok = (n, v) => { console.log(v ? '통과' : '실패', n); if (!v) fails.push(n); };
+const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] }), pg = await (await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true })).newPage();
+pg.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 400))); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text().slice(0, 400)); });
+if (process.env.THREE_DIR) await pg.route(/^https:/, r => { const m = /three@[\d.]+\/(.*)/.exec(r.request().url()); m ? r.fulfill({ path: path.join(process.env.THREE_DIR, m[1]), contentType: 'text/javascript' }) : r.abort(); });
+// 화면 그리기를 멈추고 시간을 직접 흘려보낸다(느린 컴퓨터에서도 결과가 같다)
+const run = s => pg.evaluate(async s => { for (let i = 0; i < s * 30; i++) { game.step(1 / 30); if (i % 6 === 5) await new Promise(r => setTimeout(r, 1)); } }, s), J = f => pg.evaluate(f), shot = async n => { await J(() => { game.step(0.001); game.draw(); }); await pg.waitForTimeout(80); await pg.screenshot({ path: path.join(OUT, n + '.png') }); };
+try {
+  await pg.goto(`http://localhost:${PORT}/`); await pg.waitForFunction('window.ready', null, { timeout: 90000 }); await J(() => game.loop(false)); ok('처음 화면이 열린다', await pg.locator('.sl').count() === 4);
+  await pg.locator('.sl').first().click(); await pg.waitForTimeout(500); await pg.fill('#nick', '시험'); await J(() => document.getElementById('go').click()); await pg.waitForTimeout(2500); await run(0.3); await J(() => document.getElementById('skip').click()); await pg.waitForTimeout(1500); await run(1); await pg.waitForTimeout(1500); await run(1);
+  ok('놀이가 시작된다', await J(() => game.mode === 'play' && game.me.st === 'ground')); await shot('1-시작');
+  const a = await J(() => game.me.p.toArray()); await J(() => { game.In.y = -1; }); await run(1); const c = await J(() => game.me.p.toArray()); ok('앞으로 걷는다', Math.hypot(c[0] - a[0], c[2] - a[2]) > 2); await J(() => { game.In.y = 0; });
+  await run(0.5); await J(() => { game.place(0, 170, 3); }); await run(0.3); await J(() => { game.In.jump = 1; }); await run(0.15); ok('점프한다', await J(() => game.me.st === 'air')); await run(1.5);
+  await J(() => { game.In.roll = 1; }); await run(0.1); ok('구른다', await J(() => game.me.st === 'roll')); await run(1);
+  // 진지로 가서 싸운다
+  await J(() => { const c = game.Sp.camps[0]; game.S.chests.push('c0'); game.S.hp = game.S.maxHp = 40; game.place(c.x - 6, c.z + 4, 1.5); }); await run(1);
+  const hurt = await J(async () => { let n = 0; for (let i = 0; i < 30 * 12; i++) { for (const f of game.foes) n = Math.max(n, f.max - f.hp); const T = game.tgt; if (T) { const d = Math.hypot(T.p.x - game.me.p.x, T.p.z - game.me.p.z); game.camS.yaw = Math.atan2(game.me.p.x - T.p.x, game.me.p.z - T.p.z); game.In.y = d > 2.3 ? -1 : 0; if (i % 8 === 0) game.In.atk = 1; if (i % 60 === 0) game.In.pet = 1; } game.step(1 / 30); if (i % 8 === 0) await new Promise(r => setTimeout(r, 1)); } game.In.y = 0; return Math.round(n); }); ok(`몬스터에게 피해를 준다(한 마리에게 최대 ${hurt})`, hurt > 0); await shot('2-전투');
+  await J(() => { const v = game.L.PLACE.village; game.place(v.x + 2, v.z + 8, 3); game.camS.yaw = 0.2; game.S.money = 777; }); await run(2); await shot('3-마을'); await J(() => game.save(1)); await pg.reload(); await pg.waitForFunction('window.ready', null, { timeout: 90000 }); await J(() => game.loop(false)); await pg.locator('.sl').first().click(); await pg.waitForTimeout(2500); await run(0.5); ok('새로고침 뒤 이어서 한다', await J(() => game.S.nick === '시험' && game.S.money >= 777)); ok('버튼이 보인다', await pg.locator('#bA').isVisible());
+} catch (e) { fails.push('중단: ' + String(e).slice(0, 300)); console.log('중단', e); }
+ok('오류가 없다', !errs.length); errs.forEach(e => console.log('  ', e)); await b.close(); srv.close(); console.log(fails.length ? `실패 ${fails.length}개` : `모두 통과. 화면은 tests/out 에 있습니다`); process.exit(fails.length ? 1 : 0);

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>생쥐, 용이 되다</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#14201f"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="절벽을 오르고 바람을 타며, 작은 생쥐를 용으로 키우는 3D 오픈월드 모험">
+<meta name="claude:search" content="작은 생쥐를 용으로 키우는 3D 오픈월드 모험 웹 게임입니다. 절벽을 오르고 바람 날개로 활공하고, 검으로 싸우고, 요리하고, 원하는 땅에 집을 짓습니다. 펫이 진화하면 타고 달리거나 하늘을 날 수 있습니다. 가족이 함께 쓰는 저장 칸 4개. 3D open world pet raising adventure game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.184.0/examples/jsm/"}}</script></head>
+<body class="nohud">
+<canvas id="view" aria-label="게임 화면"></canvas>
+<div id="fx" aria-hidden="true"></div>
+<div id="hud">
+  <div id="tl"><button id="chip" aria-label="펫 보기"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" class="b"/><circle cx="20" cy="20" r="18" class="v" id="pRing" pathLength="100"/></svg><img id="pImg" alt=""><b id="pLv">1</b></button><div id="hearts"></div></div>
+  <button id="quest" hidden><span class="qh"><b id="qT"></b><em id="qN"></em></span><span id="qD"></span></button>
+  <div id="tr"><canvas id="mini" width="200" height="200" role="button" aria-label="지도"></canvas><div id="mrow"><span id="money"></span><button id="bM" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div></div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="zone"></div><div id="stick"><i></i></div>
+  <div id="btns"><button id="bA" class="gb"><i></i><span>공격</span></button><button id="bJ" class="gb"><i></i><span>점프</span></button><button id="bR" class="gb"><i></i><span>구르기</span></button><button id="bP" class="gb"><i></i><span>펫</span></button><button id="bB" class="gb" hidden aria-label="폭탄 던지기"><i><svg viewBox="0 0 32 32"><circle cx="15" cy="19" r="10" fill="#5a4a8a"/><circle cx="11.5" cy="15.5" r="2.6" fill="#b0a0e0"/><path d="M20 10c1-5 4-6 7-5" fill="none" stroke="#9aba5a" stroke-width="2.4"/><circle cx="27" cy="5" r="2.6" fill="#ffb04a"/></svg></i><span>0</span></button></div>
+  <div id="stam"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" class="b"/><circle cx="20" cy="20" r="15" class="v" pathLength="100"/></svg></div>
+  <div id="boss" hidden><b id="bossN"></b><i><u id="bossV"></u></i></div><div id="race" hidden></div><div id="bwhy" hidden></div>
+</div>
+<div id="coach" hidden role="status"></div><div id="flash" role="status"></div><div id="say"></div><div id="banner"><b></b><span></span></div><div id="qdone"><small>해냈습니다</small><b></b></div><div id="vista"><small>용이 사라진 섬</small><b>생쥐, 용이 되다</b></div>
+<div id="dlg" hidden><div class="db"><b id="dN"></b><p id="dT"></p><div id="dO"></div><i id="dM" hidden></i></div></div>
+<div id="sheet" hidden><section id="card" role="dialog" aria-labelledby="shT"><header><h2 id="shT"></h2><span id="shM"></span><button id="shX">닫기</button></header><nav id="shTabs"></nav><div id="shB"></div></section></div>
+<div id="item" hidden><b id="iN"></b><p id="iD"></p><small>눌러서 계속</small></div>
+<div id="evo" hidden><small>새로운 모습</small><b id="eN"></b><strong id="eS"></strong><p id="eF"></p><p id="eA"></p><small>눌러서 계속</small></div>
+<div id="story" hidden><p id="stT"></p><button id="skip">건너뛰기</button></div>
+<div id="end" hidden><b id="endT"></b><p id="endP"></p><button id="endB" class="big">계속 모험하기</button></div>
+<div id="title" hidden><div class="tt"><small>오픈월드 펫 모험</small><h1>생쥐, <br>용이 되다</h1></div><div class="tb"><div id="slots"></div><div class="tl"><button id="load">저장 코드로 이어하기</button><button id="del">저장 칸 지우기</button></div><div id="codeBox" hidden><textarea id="code" rows="2" placeholder="저장 코드 붙여 넣기"></textarea><button id="codeGo" class="row">이어하기</button><p id="codeE" class="warn"></p></div></div></div>
+<div id="make" hidden><div class="mk"><h2>누구와 떠날까요?</h2><div id="heroes" class="seg"></div><label>머리</label><div id="hairs" class="sw"></div><label>옷</label><div id="cloths" class="sw"></div><label for="nick">이름</label><input id="nick" maxlength="8" autocomplete="off" placeholder="1~8자"><p id="nickE" class="warn"></p><div class="bt"><button id="back" class="row">뒤로</button><button id="go" class="big">모험 시작</button></div></div></div>
+<div id="fade"></div>
+<div id="loading"><b>생쥐, 용이 되다</b><i><u id="ldB"></u></i><p id="ldT">섬을 그리는 중</p></div>
+<script>window.fail=function(e){var t=document.getElementById('ldT');if(t)t.textContent='불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'+(e&&e.message?' ('+e.message+')':'')};addEventListener('error',function(e){if(!window.ready)fail(e.error||e)});setTimeout(function(){if(!window.ready){var t=document.getElementById('ldT');if(t)t.textContent='조금 더 걸리고 있습니다'}},15000)</script>
+<script type="module" src="./js/main.js" onerror="fail()"></script>
+</body></html>

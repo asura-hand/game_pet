@@ -1,0 +1,11 @@
+{
+  "name": "mouse-dragon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "check": "node tools/links.mjs",
+    "test": "node tools/links.mjs && node tests/smoke.mjs"
+  },
+  "devDependencies": { "playwright-core": "^1.50.0" }
+}
