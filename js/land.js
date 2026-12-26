@@ -19,7 +19,7 @@ export function biomeAt(x, z) { const wx = x + (fbm(x * 0.02 + 40, z * 0.02) - 0
 export const PLACE = {
   start: { x: 0, z: 186, name: '시작의 언덕' }, village: { x: 8, z: 108, name: '달빛 마을' }, peak: { x: 0, z: -22, name: '용의 봉우리' },
   t0: { x: 62, z: 142, name: '들판 바람탑', tower: 0 }, t1: { x: -118, z: 108, name: '고원 바람탑', tower: 1 }, t2: { x: 128, z: 84, name: '벚꽃 바람탑', tower: 2 }, t3: { x: -78, z: -78, name: '협곡 바람탑', tower: 3 }, t4: { x: 78, z: -92, name: '눈꽃 바람탑', tower: 4 },
-  b0: { x: 96, z: 172, name: '도깨비 소굴', boss: 0 }, b1: { x: -178, z: 82, name: '거미 여왕의 둥지', boss: 1 }, b2: { x: 186, z: 20, name: '꽃 거인의 뜰', boss: 2 }, b3: { x: -137, z: -140, name: '해골 장군의 요새', boss: 3 }, b4: { x: 62, z: -172, name: '서리 거인의 빙판', boss: 4 },
+  b0: { x: 96, z: 172, name: '도깨비 소굴', boss: 0 }, b1: { x: -178, z: 82, name: '여왕벌의 둥지', boss: 1 }, b2: { x: 186, z: 20, name: '꽃버섯 대왕의 뜰', boss: 2 }, b3: { x: -137, z: -140, name: '해골 장군의 요새', boss: 3 }, b4: { x: 62, z: -172, name: '서리 예티왕의 빙판', boss: 4 },
 };
 export const LAKES = [{ x: 64, z: 58, r: 25, d: 5 }, { x: -52, z: 142, r: 15, d: 4 }, { x: 146, z: -84, r: 13, d: 3.4, y: 26 }];
 // 절벽 있는 탁자 모양 땅

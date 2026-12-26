@@ -14,6 +14,8 @@ class Actor { // o 를 장면에 넣고, 매 순간 update(dt)
   update(dt) { this.mx.update(dt); }
   hold(side, o) { const h = this.o.getObjectByName('handslot' + side) || this.o.getObjectByName('handslot.' + side); if (h) { h.clear(); if (o) h.add(o); } return !!h; } // side 는 r 또는 l
   free() { this.mx.stopAllAction(); this.mx.uncacheRoot(this.o); } }
+// 한 번 받아 두고, 세울 때는 기다리지 않고 바로 찍어 낸다: const f = await prepare(id); const a = f()
+export async function prepare(id, P) { const I = await index(); if (!P) { const g = await load(I.monsters[id].file); return () => new Actor(g, g.animations); } const [g, ...c] = await Promise.all([load(I.people[id].file), ...P.sets.map(s => load(I.clips[s].file))]), C = c.flatMap(x => x.animations), r = P.right && await prop('weapons', P.right), l = P.left && await prop('weapons', P.left); return () => { const a = new Actor(g, C); if (r) a.hold('r', r.clone(true)); if (l) a.hold('l', l.clone(true)); return a; }; }
 export async function monster(id) { const m = (await index()).monsters[id], g = await load(m.file); return new Actor(g, g.animations); }
 export async function animal(id) { const m = (await index()).animals[id], g = await load(m.file); return new Actor(g, g.animations); }
 // 해골과 모험가. sets 는 받을 동작 묶음(general, movement_basic, movement_advanced, combat_melee, combat_ranged, special, tools, simulation)
