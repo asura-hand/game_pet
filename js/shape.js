@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 
 export const U = { time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color(1, 1, 1) }, fogSun: { value: new THREE.Color(1, 0.8, 0.6) }, rim: { value: new THREE.Color(0.5, 0.6, 0.8) }, glow: { value: 1 }, bump: { value: 1 }, foc: { value: new THREE.Vector3(0, 0, -999) } };
+export const uCave = { day: { value: new THREE.Color() }, inn: { value: 0 }, lamp: { value: 1 } }; // 광산 안의 빛: 입구 햇빛, 안에 있는 정도, 등불 흔들림
 const ld = new THREE.TextureLoader(), url = n => new URL('../tex/' + n, import.meta.url).href; export const loading = [];
 function tex(n, { srgb = false, wrap = true } = {}) { let ok; loading.push(new Promise(r => ok = r)); const t = ld.load(url(n), ok, undefined, ok); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
 export const TEX = { grass: tex('grass.webp'), dirt: tex('dirt.webp'), clay: tex('clay.webp'), wood: tex('wood.webp'), leaves: tex('leaves.webp', { srgb: true, wrap: false }) };
@@ -48,6 +49,9 @@ export const solid = film(std(), { ...DET('tClay', '.55', '.9', '.7'), key: 's' 
 export const wood = film(std(), { ...DET('tWood', 'vec2(.9,.35)', '.9', '1.'), key: 'w' });
 export const leafM = film(std({ map: TEX.leaves, alphaTest: 0.42 }), { rim: 0.12, back: 0.85, wind: 0.03, key: 'l' });
 { const o = leafM.onBeforeCompile; leafM.onBeforeCompile = s => { o(s); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;').replace('#include <map_fragment>', 'float cd = length(vViewPosition), ig = fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584)))); if (cd < 4.6 && ig > smoothstep(3., 4.6, cd)) discard; { float ft = dot(-vViewPosition, uFoc) / dot(uFoc, uFoc); if (ft < 1.05 && ig > smoothstep(1.3, 2.3, length(-vViewPosition - uFoc * ft))) discard; }\n#include <map_fragment>').replace('#include <common>', '#include <common>\nuniform vec3 uFoc;'); s.uniforms.uFoc = U.foc; }; }
+// 카메라 앞을 가리는 것은 비치게(광산의 기둥, 등불, 돌). ds 는 카메라까지 거리
+export const FADE = 'float ig = fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584)))), ft = dot(-vViewPosition, uFoc) / dot(uFoc, uFoc); if (ig > smoothstep(.8, 1.9, ds) || (ft < .9 && ig > smoothstep(.75, 1.35, length(-vViewPosition - uFoc * ft)))) discard;';
+const RD = DET('tClay', '.55', '.9', '.7'); export const rockM = film(std(), { ...RD, key: 'rk', uni: { uFoc: U.foc }, fhead: 'uniform vec3 uFoc;', surf: RD.surf + ` { float ds = length(vViewPosition); ${FADE} }` });
 export const glow = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
 glow.onBeforeCompile = s => { s.uniforms.uGlow = U.glow; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uGlow;').replace('#include <opaque_fragment>', 'outgoingLight *= uGlow;\n#include <opaque_fragment>'); };
 export const shine = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });

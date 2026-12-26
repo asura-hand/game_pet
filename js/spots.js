@@ -1,4 +1,5 @@
 // 섬 곳곳에 놓이는 것들의 자리. 씨앗이 같아 모두에게 같은 섬이 된다
+import { mines, toW, yard } from './mine.js'; export { mines };
 import { PLACE, LAKES, BIOMES, biomeAt, heightAt, slopeAt, waterAt, onPath, flat, TAU } from './land.js';
 let sd = 20261; const R = () => { sd |= 0; sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const P = Object.entries(PLACE), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), used = [];
@@ -15,8 +16,8 @@ export const blocks = []; const deco = [];
 const wallSpot = (x, z) => { if (!dry(x, z) || sl(x, z) > 0.5) return false; for (let i = 0; i < 8; i++) if (heightAt(x + Math.cos(i * 0.785) * 5, z + Math.sin(i * 0.785) * 5) > heightAt(x, z) + 5) return true; return false; };
 for (const [kind, n, bs] of [['crack', 14, [0, 1, 2, 3, 4]], ['thorn', 8, [1, 2, 3]], ['ice', 7, [4]]]) for (let i = 0; i < n; i++) { const o = pick((x, z) => bs.includes(biomeAt(x, z)[0]) && wallSpot(x, z) && away(x, z, 14), 16); if (o) { o.kind = kind; o.id = kind + i; blocks.push(o); chests.push({ id: 'b' + o.id, x: o.x, z: o.z, block: o.id, b: o.b }); } }
 for (let i = 0; i < 12; i++) { const o = pick((x, z) => dry(x, z) && sl(x, z) < 0.5 && heightAt(x, z) > 20 && heightAt(x + 7, z) + heightAt(x - 7, z) + heightAt(x, z + 7) + heightAt(x, z - 7) < heightAt(x, z) * 4 - 14 && away(x, z, 9), 14); if (o) chests.push({ id: 'h' + i, x: o.x, z: o.z, b: o.b }); }
-// 광석: 절벽 아래
-export const ores = []; { const own = []; const OR = [['emerald', 'emerald', 'stone', 'iron'], ['emerald', 'iron', 'iron', 'stone'], ['iron', 'iron', 'gold', 'emerald'], ['gold', 'iron', 'gold', 'dia'], ['dia', 'gold', 'gold', 'dia']]; for (let i = 0; i < 100; i++) { const o = pick((x, z) => wallSpot(x, z) && away(x, z, 7, 26) && (i < 45 ? biomeAt(x, z)[0] === 3 || i % 5 < 3 : true), 7, 3000, own); if (o) { o.ore = OR[o.b][R() * 4 | 0]; o.id = i; ores.push(o); } } for (const [x, z] of [[-24, 160], [22, 158], [30, 178]]) { let b = null; for (let r = 0; r < 26 && !b; r++) for (let k = 0; k < 24; k++) { const X = x + Math.cos(k * 0.262) * r, Z = z + Math.sin(k * 0.262) * r; if (wallSpot(X, Z)) { b = [X, Z]; break; } } if (b) ores.push({ x: b[0], z: b[1], y: heightAt(...b), b: 0, ore: 'emerald', id: 200 + ores.length }); } }
+// 옛 광석 자리: 놓지는 않지만 뽑기는 그대로 한다(순서가 바뀌면 뒤의 열매, 정령, 보물 자리가 모두 달라진다)
+export const ores = []; { const own = []; for (let i = 0; i < 100; i++) { const o = pick((x, z) => wallSpot(x, z) && away(x, z, 7, 26) && (i < 45 ? biomeAt(x, z)[0] === 3 || i % 5 < 3 : true), 7, 3000, own); if (o) R(); } }
 // 먹을거리
 export const herbs = []; { const own = []; const HB = [['berry', 'berry', 'mush', 'honey'], ['honey', 'mush', 'berry', 'bomb'], ['berry', 'honey', 'mush', 'berry'], ['mush', 'bomb', 'honey', 'mush'], ['berry', 'bomb', 'mush', 'honey']]; for (let i = 0; i < 190; i++) { const nv = i < 16, o = pick((x, z) => dry(x, z) && sl(x, z) < 0.6 && onPath(x, z) > 2 && (nv ? Math.hypot(x - PLACE.village.x, z - PLACE.village.z) < 46 && Math.hypot(x - PLACE.village.x, z - PLACE.village.z) > 15 : away(x, z, 8, 16)), nv ? 5 : 8, 3000, own); if (o) { o.k = nv ? ['berry', 'mush'][i % 2] : HB[o.b][R() * 4 | 0]; o.id = i; herbs.push(o); } } }
 // 물고기: 호수와 바닷가
@@ -32,15 +33,8 @@ export const races = [
   { id: 'r0', n: '첫 비행 코스', k: 'glide', from: [PLACE.start.x + 9, PLACE.start.z - 7], to: [PLACE.village.x - 14, PLACE.village.z + 14], gold: 14, exp: 40, money: 30 }, { id: 'r1', n: '고원 비행 코스', k: 'glide', from: [-140, 16], to: [-140, 126], sl: 0.25, gold: 16, exp: 120, money: 80 }, { id: 'r2', n: '들판 질주 코스', k: 'ride', via: [[-6, 86], [-28, 66], [-18, 40], [14, 34], [36, 28], [40, 92], [24, 88]], gold: 17, exp: 160, money: 90 }, { id: 'r3', n: '봉우리 대활공', k: 'glide', from: [-4, -22], to: [-4, 148], sl: 0.25, gold: 23, exp: 420, money: 200 }, { id: 'r4', n: '협곡 질주 코스', k: 'ride', road: 1, via: [[-51, -54], [-45, -78], [-51, -99], [-69, -117], [-90, -129], [-117, -129], [-138, -126]], gold: 17, exp: 420, money: 220 },
 ]; for (const r of races) { if (r.via) r.rings = r.via.map(([x, z]) => { let a = x, b = z, q = r.road ? -1e9 : 1e9; for (let i = -8; i <= 8; i += 2) for (let j = -8; j <= 8; j += 2) { const X = x + i, Z = z + j, v = heightAt(X, Z) + sl(X, Z) * 3 + Math.hypot(i, j) * 0.15; if (dry(X, Z) && v < q) { q = v; a = X; b = Z; } } return [a, heightAt(a, b) + 1.6, b]; }); else { const [ax, az] = r.from, [bx, bz] = r.to, y0 = heightAt(ax, az), y1 = heightAt(bx, bz), n = r.id === 'r3' ? 7 : 6; r.rings = Array.from({ length: n }, (_, i) => { const t = (i + 1) / n, w = Math.sin(t * Math.PI * 2) * 7, l = Math.hypot(bx - ax, bz - az), x = ax + (bx - ax) * t - (bz - az) / l * w, z = az + (bz - az) * t + (bx - ax) / l * w; return [x, r.sl ? y0 + 1.4 - r.sl * l * t : Math.max(heightAt(x, z) + 2.4, y0 + 1 + (y1 + 2 - y0 - 1) * Math.pow(t, 0.9)), z]; }); } const s = r.via ? flat(r.via[0][0] + 7, r.via[0][1] + 4, 8, 0.6) : flat(r.from[0] + (r.id === 'r0' ? 2 : 0), r.from[1] + (r.id === 'r0' ? 3 : 2.5), 6, 0.6); r.x = s[0]; r.z = s[1]; r.y = heightAt(s[0], s[1]); }
 export const LOOK = { x: PLACE.start.x + 9, z: PLACE.start.z - 7 };
-// 광산: 지역마다 한 곳. 절벽 밑 평평한 땅이고, 앞마당에 광석이 모여 있다(광석 번호는 300번부터)
-export const mines = [
-  { x: -1, z: 155, ry: 3.14, n: '달빛 광산', ore: ['emerald', 'emerald', 'emerald', 'emerald', 'emerald', 'stone'] },
-  { x: -156, z: 104, ry: 1.96, n: '고원 광산', ore: ['iron', 'iron', 'iron', 'emerald', 'iron', 'stone'] },
-  { x: 130, z: 56, ry: 5.5, n: '벚꽃 광산', ore: ['gold', 'iron', 'gold', 'iron', 'gold', 'iron'] },
-  { x: -98, z: -126, ry: 3.53, n: '협곡 광산', ore: ['gold', 'dia', 'gold', 'iron', 'gold', 'dia'] },
-  { x: 42, z: -56, ry: 2.75, n: '눈꽃 광산', ore: ['dia', 'gold', 'dia', 'dia', 'gold', 'dia'] },
-]; const MO = [[-4.6, 1.2], [4.6, 1.2], [-6.6, 3.6], [6.6, 3.6], [-4.8, 6.2], [4.8, 6.2]];
-mines.forEach((m, i) => { m.y = heightAt(m.x, m.z); m.id = i; m.b = i; const s = Math.sin(m.ry), c = Math.cos(m.ry); MO.forEach(([w, f], k) => { const x = m.x + s * f + c * w, z = m.z + c * f - s * w; ores.push({ x, z, y: heightAt(x, z), b: i, ore: m.ore[k], id: 300 + i * 10 + k }); }); });
+// 캐는 광석은 광산 안에만 있다. 번호는 400번부터, 광산마다 20칸
+for (const m of mines) m.spots.forEach((o, k) => { const [x, z] = toW(m, o.w, o.d); ores.push({ x, z, y: o.y, b: m.id, ore: o.ore, pit: m.id, id: 400 + m.id * 20 + k }); });
 // 추천 집터: 넓고 평평한 땅. ry 는 현관이 보는 쪽이고, 팻말은 현관 앞에 선다
 export const plots = [{ x: 10, z: 62, ry: 0, n: '마을 앞 풀밭' }, { x: 80, z: 105, ry: -1.57, n: '호숫가 언덕' }, { x: -58, z: 72, ry: 1.57, n: '들판 끝 너른 땅' }, { x: 63, z: -50, ry: 0, n: '눈 내리는 터' }, { x: -18, z: -96, ry: 1.57, n: '단풍 드는 터' }];
 plots.forEach((p, i) => { p.id = i; p.y = heightAt(p.x, p.z); p.sx = p.x + Math.sin(p.ry) * 8.5; p.sz = p.z + Math.cos(p.ry) * 8.5; });
