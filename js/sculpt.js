@@ -22,7 +22,7 @@ function surface(P, h) { // 격자에서 표면을 뽑는다 (surface nets)
   for (let k = 1; k < n[2] - 1; k++) for (let j = 1; j < n[1] - 1; j++) for (let i = 1; i < nx - 1; i++) { const o = k * nxy + j * nx + i, s = F[o] < 0; for (const [d, u, v] of [[1, nx, nxy], [nx, nxy, 1], [nxy, 1, nx]]) { if (s === F[o + d] < 0) continue; const a = id[o], b = id[o - u], c = id[o - u - v], e = id[o - v]; if (a < 0 || b < 0 || c < 0 || e < 0) continue; if (s) ix.push(a, b, c, a, c, e); else ix.push(a, c, b, a, e, c); } } return { pos, ix };
 }
 // layers: [{p:[덩어리], h:격자 간격, fur:털 길이, paint:색 함수}]
-const KEPT = {};
+export const KEPT = {}; // 빚어 둔 모양. baked.js 가 미리 채워 넣으면 다시 빚지 않는다
 // 멀리 있는 덩어리는 건너뛰어 빨리 계산한다
 const nearBy = (P, x, y, z, r) => P.filter(q => { const b = q.bb; return x > b[0][0] - r && x < b[0][1] + r && y > b[1][0] - r && y < b[1][1] + r && z > b[2][0] - r && z < b[2][1] + r; });
 export function mold(layers, { h = 0.032, occ = 1, key, coarse = 1 } = {}) {

@@ -1,0 +1,1562 @@
+{
+ "monsters": {
+  "big_alien": {
+   "file": "monsters/big_alien.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 7676,
+   "kb": 366
+  },
+  "big_birb": {
+   "file": "monsters/big_birb.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 5704,
+   "kb": 354
+  },
+  "big_blue_demon": {
+   "file": "monsters/big_blue_demon.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 5800,
+   "kb": 341
+  },
+  "big_bunny": {
+   "file": "monsters/big_bunny.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 8284,
+   "kb": 418
+  },
+  "big_cactoro": {
+   "file": "monsters/big_cactoro.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 6398,
+   "kb": 358
+  },
+  "big_demon": {
+   "file": "monsters/big_demon.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 6712,
+   "kb": 356
+  },
+  "big_dino": {
+   "file": "monsters/big_dino.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 5414,
+   "kb": 351
+  },
+  "big_fish": {
+   "file": "monsters/big_fish.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 6854,
+   "kb": 361
+  },
+  "big_frog": {
+   "file": "monsters/big_frog.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 5016,
+   "kb": 345
+  },
+  "big_monkroose": {
+   "file": "monsters/big_monkroose.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 5824,
+   "kb": 355
+  },
+  "big_mushroom_king": {
+   "file": "monsters/big_mushroom_king.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 6044,
+   "kb": 352
+  },
+  "big_ninja": {
+   "file": "monsters/big_ninja.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 5964,
+   "kb": 348
+  },
+  "big_orc": {
+   "file": "monsters/big_orc.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 7344,
+   "kb": 360
+  },
+  "big_orc_skull": {
+   "file": "monsters/big_orc_skull.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 7364,
+   "kb": 361
+  },
+  "big_tribal": {
+   "file": "monsters/big_tribal.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 6620,
+   "kb": 367
+  },
+  "big_yeti": {
+   "file": "monsters/big_yeti.glb",
+   "type": "big",
+   "clips": [
+    "Death",
+    "Duck",
+    "HitReact",
+    "Idle",
+    "Jump",
+    "Jump_Idle",
+    "Jump_Land",
+    "No",
+    "Punch",
+    "Run",
+    "Walk",
+    "Wave",
+    "Weapon",
+    "Yes"
+   ],
+   "tri": 6094,
+   "kb": 353
+  },
+  "blob_alien": {
+   "file": "monsters/blob_alien.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 2616,
+   "kb": 53
+  },
+  "blob_birb": {
+   "file": "monsters/blob_birb.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 3164,
+   "kb": 61
+  },
+  "blob_cactoro": {
+   "file": "monsters/blob_cactoro.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 2388,
+   "kb": 53
+  },
+  "blob_cat": {
+   "file": "monsters/blob_cat.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 1772,
+   "kb": 46
+  },
+  "blob_chicken": {
+   "file": "monsters/blob_chicken.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 2904,
+   "kb": 51
+  },
+  "blob_dog": {
+   "file": "monsters/blob_dog.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 1392,
+   "kb": 39
+  },
+  "blob_fish": {
+   "file": "monsters/blob_fish.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 3346,
+   "kb": 62
+  },
+  "blob_green_blob": {
+   "file": "monsters/blob_green_blob.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 1520,
+   "kb": 44
+  },
+  "blob_green_spiky_blob": {
+   "file": "monsters/blob_green_spiky_blob.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 4888,
+   "kb": 71
+  },
+  "blob_mushnub": {
+   "file": "monsters/blob_mushnub.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 1248,
+   "kb": 38
+  },
+  "blob_mushnub_evolved": {
+   "file": "monsters/blob_mushnub_evolved.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 3072,
+   "kb": 61
+  },
+  "blob_ninja": {
+   "file": "monsters/blob_ninja.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 2160,
+   "kb": 46
+  },
+  "blob_orc": {
+   "file": "monsters/blob_orc.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 2296,
+   "kb": 50
+  },
+  "blob_pigeon": {
+   "file": "monsters/blob_pigeon.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 2184,
+   "kb": 45
+  },
+  "blob_pink_blob": {
+   "file": "monsters/blob_pink_blob.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 1030,
+   "kb": 38
+  },
+  "blob_wizard": {
+   "file": "monsters/blob_wizard.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 1674,
+   "kb": 45
+  },
+  "blob_yeti": {
+   "file": "monsters/blob_yeti.glb",
+   "type": "blob",
+   "clips": [
+    "Bite_Front",
+    "Dance",
+    "Death",
+    "HitRecieve",
+    "Idle",
+    "Jump",
+    "No",
+    "Walk",
+    "Yes"
+   ],
+   "tri": 2136,
+   "kb": 48
+  },
+  "flying_alpaking": {
+   "file": "monsters/flying_alpaking.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 2508,
+   "kb": 88
+  },
+  "flying_alpaking_evolved": {
+   "file": "monsters/flying_alpaking_evolved.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 4684,
+   "kb": 111
+  },
+  "flying_armabee": {
+   "file": "monsters/flying_armabee.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 2280,
+   "kb": 85
+  },
+  "flying_armabee_evolved": {
+   "file": "monsters/flying_armabee_evolved.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 3200,
+   "kb": 96
+  },
+  "flying_demon": {
+   "file": "monsters/flying_demon.glb",
+   "type": "flying",
+   "clips": [
+    "Flying_Idle"
+   ],
+   "tri": 4784,
+   "kb": 95
+  },
+  "flying_dragon": {
+   "file": "monsters/flying_dragon.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 4562,
+   "kb": 110
+  },
+  "flying_dragon_evolved": {
+   "file": "monsters/flying_dragon_evolved.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 7440,
+   "kb": 267
+  },
+  "flying_ghost": {
+   "file": "monsters/flying_ghost.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 3192,
+   "kb": 174
+  },
+  "flying_ghost_skull": {
+   "file": "monsters/flying_ghost_skull.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 3146,
+   "kb": 180
+  },
+  "flying_glub": {
+   "file": "monsters/flying_glub.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 2528,
+   "kb": 87
+  },
+  "flying_glub_evolved": {
+   "file": "monsters/flying_glub_evolved.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 4452,
+   "kb": 101
+  },
+  "flying_goleling": {
+   "file": "monsters/flying_goleling.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 3696,
+   "kb": 102
+  },
+  "flying_goleling_evolved": {
+   "file": "monsters/flying_goleling_evolved.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 5864,
+   "kb": 119
+  },
+  "flying_hywirl": {
+   "file": "monsters/flying_hywirl.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 3296,
+   "kb": 174
+  },
+  "flying_pigeon": {
+   "file": "monsters/flying_pigeon.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 3512,
+   "kb": 97
+  },
+  "flying_squidle": {
+   "file": "monsters/flying_squidle.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 4880,
+   "kb": 213
+  },
+  "flying_tribal": {
+   "file": "monsters/flying_tribal.glb",
+   "type": "flying",
+   "clips": [
+    "Death",
+    "Fast_Flying",
+    "Flying_Idle",
+    "Headbutt",
+    "HitReact",
+    "No",
+    "Punch",
+    "Yes"
+   ],
+   "tri": 5252,
+   "kb": 192
+  }
+ },
+ "people": {
+  "skeleton_minion": {
+   "file": "people/skeleton_minion.glb",
+   "type": "skeleton",
+   "rig": "rig_medium",
+   "tri": 5288,
+   "kb": 133
+  },
+  "skeleton_rogue": {
+   "file": "people/skeleton_rogue.glb",
+   "type": "skeleton",
+   "rig": "rig_medium",
+   "tri": 5278,
+   "kb": 140
+  },
+  "skeleton_warrior": {
+   "file": "people/skeleton_warrior.glb",
+   "type": "skeleton",
+   "rig": "rig_medium",
+   "tri": 5934,
+   "kb": 154
+  },
+  "skeleton_mage": {
+   "file": "people/skeleton_mage.glb",
+   "type": "skeleton",
+   "rig": "rig_medium",
+   "tri": 4588,
+   "kb": 118
+  },
+  "knight": {
+   "file": "people/knight.glb",
+   "type": "adventurer",
+   "rig": "rig_medium",
+   "tri": 5800,
+   "kb": 140
+  },
+  "barbarian": {
+   "file": "people/barbarian.glb",
+   "type": "adventurer",
+   "rig": "rig_medium",
+   "tri": 7123,
+   "kb": 147
+  },
+  "mage": {
+   "file": "people/mage.glb",
+   "type": "adventurer",
+   "rig": "rig_medium",
+   "tri": 6668,
+   "kb": 142
+  },
+  "ranger": {
+   "file": "people/ranger.glb",
+   "type": "adventurer",
+   "rig": "rig_medium",
+   "tri": 8900,
+   "kb": 174
+  },
+  "rogue": {
+   "file": "people/rogue.glb",
+   "type": "adventurer",
+   "rig": "rig_medium",
+   "tri": 7562,
+   "kb": 154
+  },
+  "rogue_hooded": {
+   "file": "people/rogue_hooded.glb",
+   "type": "adventurer",
+   "rig": "rig_medium",
+   "tri": 7185,
+   "kb": 150
+  }
+ },
+ "animals": {
+  "alpaca": {
+   "file": "animals/alpaca.glb",
+   "clips": [
+    "Attack_Headbutt",
+    "Attack_Kick",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_Headlow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_toIdle",
+    "Walk"
+   ],
+   "tri": 2060,
+   "kb": 518
+  },
+  "cow": {
+   "file": "animals/cow.glb",
+   "clips": [
+    "Attack_Headbutt",
+    "Attack_Kick",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_Headlow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_toIdle",
+    "Walk"
+   ],
+   "tri": 2450,
+   "kb": 538
+  },
+  "deer": {
+   "file": "animals/deer.glb",
+   "clips": [
+    "Attack_Headbutt",
+    "Attack_Kick",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_Headlow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_toIdle",
+    "Walk"
+   ],
+   "tri": 2098,
+   "kb": 524
+  },
+  "donkey": {
+   "file": "animals/donkey.glb",
+   "clips": [
+    "Attack_Headbutt",
+    "Attack_Kick",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_Headlow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_toIdle",
+    "Walk"
+   ],
+   "tri": 2000,
+   "kb": 602
+  },
+  "fox": {
+   "file": "animals/fox.glb",
+   "clips": [
+    "Attack",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_2_HeadLow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_ToIdle",
+    "Walk"
+   ],
+   "tri": 1848,
+   "kb": 540
+  },
+  "horse": {
+   "file": "animals/horse.glb",
+   "clips": [
+    "Attack_Headbutt",
+    "Attack_Kick",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_Headlow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_toIdle",
+    "Walk"
+   ],
+   "tri": 2182,
+   "kb": 609
+  },
+  "horse_white": {
+   "file": "animals/horse_white.glb",
+   "clips": [
+    "Attack_Headbutt",
+    "Attack_Kick",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_Headlow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_toIdle",
+    "Walk"
+   ],
+   "tri": 2182,
+   "kb": 607
+  },
+  "stag": {
+   "file": "animals/stag.glb",
+   "clips": [
+    "Attack_Headbutt",
+    "Attack_Kick",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_Headlow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_toIdle",
+    "Walk"
+   ],
+   "tri": 3670,
+   "kb": 481
+  },
+  "bull": {
+   "file": "animals/bull.glb",
+   "clips": [
+    "Attack_Headbutt",
+    "Attack_Kick",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_Headlow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_toIdle",
+    "Walk"
+   ],
+   "tri": 2418,
+   "kb": 538
+  },
+  "husky": {
+   "file": "animals/husky.glb",
+   "clips": [
+    "Attack",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_2_HeadLow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_ToIdle",
+    "Walk"
+   ],
+   "tri": 1920,
+   "kb": 511
+  },
+  "shiba_inu": {
+   "file": "animals/shiba_inu.glb",
+   "clips": [
+    "Attack",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_2_HeadLow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_ToIdle",
+    "Walk"
+   ],
+   "tri": 1950,
+   "kb": 484
+  },
+  "wolf": {
+   "file": "animals/wolf.glb",
+   "clips": [
+    "Attack",
+    "Death",
+    "Eating",
+    "Gallop",
+    "Gallop_Jump",
+    "Idle",
+    "Idle_2",
+    "Idle_2_HeadLow",
+    "Idle_HitReact_Left",
+    "Idle_HitReact_Right",
+    "Jump_ToIdle",
+    "Walk"
+   ],
+   "tri": 1962,
+   "kb": 541
+  }
+ },
+ "clips": {
+  "general": {
+   "file": "clips/general.glb",
+   "rig": "rig_medium",
+   "clips": [
+    "Death_A",
+    "Death_A_Pose",
+    "Death_B",
+    "Death_B_Pose",
+    "Hit_A",
+    "Hit_B",
+    "Idle_A",
+    "Idle_B",
+    "Interact",
+    "PickUp",
+    "Spawn_Air",
+    "Spawn_Ground",
+    "Throw",
+    "Use_Item"
+   ],
+   "kb": 292
+  },
+  "movement_basic": {
+   "file": "clips/movement_basic.glb",
+   "rig": "rig_medium",
+   "clips": [
+    "Jump_Full_Long",
+    "Jump_Full_Short",
+    "Jump_Idle",
+    "Jump_Land",
+    "Jump_Start",
+    "Running_A",
+    "Running_B",
+    "Walking_A",
+    "Walking_B",
+    "Walking_C"
+   ],
+   "kb": 221
+  },
+  "movement_advanced": {
+   "file": "clips/movement_advanced.glb",
+   "rig": "rig_medium",
+   "clips": [
+    "Crawling",
+    "Crouching",
+    "Dodge_Backward",
+    "Dodge_Forward",
+    "Dodge_Left",
+    "Dodge_Right",
+    "Running_HoldingBow",
+    "Running_HoldingRifle",
+    "Running_Strafe_Left",
+    "Running_Strafe_Right",
+    "Sneaking",
+    "Walking_Backwards"
+   ],
+   "kb": 251
+  },
+  "combat_melee": {
+   "file": "clips/combat_melee.glb",
+   "rig": "rig_medium",
+   "clips": [
+    "Melee_1H_Attack_Chop",
+    "Melee_1H_Attack_Jump_Chop",
+    "Melee_1H_Attack_Slice_Diagonal",
+    "Melee_1H_Attack_Slice_Horizontal",
+    "Melee_1H_Attack_Stab",
+    "Melee_2H_Attack_Chop",
+    "Melee_2H_Attack_Slice",
+    "Melee_2H_Attack_Spin",
+    "Melee_2H_Attack_Spinning",
+    "Melee_2H_Attack_Stab",
+    "Melee_2H_Idle",
+    "Melee_Block",
+    "Melee_Block_Attack",
+    "Melee_Block_Hit",
+    "Melee_Blocking",
+    "Melee_Dualwield_Attack_Chop",
+    "Melee_Dualwield_Attack_Slice",
+    "Melee_Dualwield_Attack_Stab",
+    "Melee_Unarmed_Attack_Kick",
+    "Melee_Unarmed_Attack_Punch_A",
+    "Melee_Unarmed_Idle"
+   ],
+   "kb": 432
+  },
+  "combat_ranged": {
+   "file": "clips/combat_ranged.glb",
+   "rig": "rig_medium",
+   "clips": [
+    "Ranged_1H_Aiming",
+    "Ranged_1H_Reload",
+    "Ranged_1H_Shoot",
+    "Ranged_1H_Shooting",
+    "Ranged_2H_Aiming",
+    "Ranged_2H_Reload",
+    "Ranged_2H_Shoot",
+    "Ranged_2H_Shooting",
+    "Ranged_Bow_Aiming_Idle",
+    "Ranged_Bow_Draw",
+    "Ranged_Bow_Draw_Up",
+    "Ranged_Bow_Idle",
+    "Ranged_Bow_Release",
+    "Ranged_Bow_Release_Up",
+    "Ranged_Magic_Raise",
+    "Ranged_Magic_Shoot",
+    "Ranged_Magic_Spellcasting",
+    "Ranged_Magic_Spellcasting_Long",
+    "Ranged_Magic_Summon"
+   ],
+   "kb": 444
+  },
+  "special": {
+   "file": "clips/special.glb",
+   "rig": "rig_medium",
+   "clips": [
+    "EXPERIMENTAL_Medium_Transform",
+    "Skeletons_Awaken_Floor",
+    "Skeletons_Awaken_Floor_Long",
+    "Skeletons_Awaken_Standing",
+    "Skeletons_Death",
+    "Skeletons_Death_Pose",
+    "Skeletons_Death_Resurrect",
+    "Skeletons_Idle",
+    "Skeletons_Inactive_Floor_Pose",
+    "Skeletons_Inactive_Standing_Pose",
+    "Skeletons_Spawn_Ground",
+    "Skeletons_Taunt",
+    "Skeletons_Taunt_Longer",
+    "Skeletons_Walking"
+   ],
+   "kb": 388
+  },
+  "tools": {
+   "file": "clips/tools.glb",
+   "rig": "rig_medium",
+   "clips": [
+    "Chop",
+    "Chopping",
+    "Dig",
+    "Digging",
+    "Fishing_Bite",
+    "Fishing_Cast",
+    "Fishing_Catch",
+    "Fishing_Idle",
+    "Fishing_Reeling",
+    "Fishing_Struggling",
+    "Fishing_Tug",
+    "Hammer",
+    "Hammering",
+    "Holding_A",
+    "Holding_B",
+    "Holding_C",
+    "Lockpick",
+    "Lockpicking",
+    "Pickaxe",
+    "Pickaxing",
+    "Saw",
+    "Sawing",
+    "Work_A",
+    "Work_B",
+    "Work_C",
+    "Working_A",
+    "Working_B",
+    "Working_C"
+   ],
+   "kb": 711
+  },
+  "simulation": {
+   "file": "clips/simulation.glb",
+   "rig": "rig_medium",
+   "clips": [
+    "Cheering",
+    "Lie_Down",
+    "Lie_Idle",
+    "Lie_StandUp",
+    "Push_Ups",
+    "Sit_Chair_Down",
+    "Sit_Chair_Idle",
+    "Sit_Chair_StandUp",
+    "Sit_Floor_Down",
+    "Sit_Floor_Idle",
+    "Sit_Floor_StandUp",
+    "Sit_Ups",
+    "Waving"
+   ],
+   "kb": 323
+  }
+ },
+ "props": {
+  "dungeon": {
+   "file": "props/dungeon.glb",
+   "kb": 590,
+   "items": {
+    "banner_blue": 97,
+    "banner_green": 97,
+    "banner_red": 97,
+    "banner_shield_red": 639,
+    "barrel_large": 561,
+    "barrel_small": 207,
+    "barrel_small_stack": 1149,
+    "barrier": 90,
+    "barrier_column": 110,
+    "box_large": 188,
+    "box_small": 188,
+    "box_stacked": 2173,
+    "candle_triple": 198,
+    "chest": 728,
+    "chest_gold": 1568,
+    "coin_stack_large": 1776,
+    "coin_stack_medium": 968,
+    "column": 44,
+    "crates_stacked": 1331,
+    "floor_dirt_large": 104,
+    "floor_dirt_large_rocky": 187,
+    "floor_tile_big_spikes": 638,
+    "floor_tile_large": 188,
+    "floor_tile_large_rocks": 338,
+    "keg": 807,
+    "key": 160,
+    "pillar": 136,
+    "pillar_decorated": 761,
+    "rubble_half": 390,
+    "rubble_large": 788,
+    "stairs_wide": 358,
+    "stool": 172,
+    "sword_shield": 542,
+    "sword_shield_gold": 542,
+    "table_medium": 256,
+    "table_medium_broken": 247,
+    "torch_lit": 270,
+    "torch_mounted": 278,
+    "wall": 494,
+    "wall_arched": 724,
+    "wall_broken": 784,
+    "wall_corner": 443,
+    "wall_cracked": 2010,
+    "wall_doorway": 1068,
+    "wall_gated": 449,
+    "wall_half": 272
+   }
+  },
+  "weapons": {
+   "file": "props/weapons.glb",
+   "kb": 266,
+   "items": {
+    "skeleton_arrow": 52,
+    "skeleton_axe": 534,
+    "skeleton_blade": 457,
+    "skeleton_crossbow": 584,
+    "skeleton_shield_large_a": 626,
+    "skeleton_shield_small_a": 500,
+    "skeleton_staff": 1519,
+    "arrow_bow": 52,
+    "axe_2handed": 508,
+    "bow_with_string": 684,
+    "dagger": 172,
+    "shield_round_color": 284,
+    "shield_spikes_color": 420,
+    "smokebomb": 310,
+    "spellbook_open": 292,
+    "staff": 440,
+    "sword_1handed": 300,
+    "sword_2handed_color": 412
+   }
+  },
+  "nature_trees": {
+   "file": "props/nature_trees.glb",
+   "kb": 2732,
+   "items": {
+    "common_tree_1": 6265,
+    "common_tree_2": 5648,
+    "common_tree_3": 3505,
+    "common_tree_4": 4066,
+    "common_tree_5": 3182,
+    "dead_tree_1": 6169,
+    "dead_tree_2": 6557,
+    "dead_tree_3": 5802,
+    "dead_tree_4": 5702,
+    "dead_tree_5": 5648,
+    "pine_1": 3947,
+    "pine_2": 3648,
+    "pine_3": 4964,
+    "pine_4": 3370,
+    "pine_5": 1646,
+    "twisted_tree_1": 9564,
+    "twisted_tree_2": 9134,
+    "twisted_tree_3": 10089,
+    "twisted_tree_4": 9600,
+    "twisted_tree_5": 10104
+   }
+  },
+  "nature_ground": {
+   "file": "props/nature_ground.glb",
+   "kb": 932,
+   "items": {
+    "bush_common": 900,
+    "bush_common_flowers": 1368,
+    "clover_1": 379,
+    "clover_2": 615,
+    "fern_1": 288,
+    "flower_3_group": 755,
+    "flower_3_single": 285,
+    "flower_4_group": 1690,
+    "flower_4_single": 642,
+    "grass_common_short": 155,
+    "grass_common_tall": 326,
+    "grass_wispy_short": 494,
+    "grass_wispy_tall": 622,
+    "mushroom_common": 880,
+    "mushroom_laetiporus": 3216,
+    "pebble_round_1": 136,
+    "pebble_round_2": 114,
+    "pebble_round_3": 128,
+    "pebble_round_4": 126,
+    "pebble_round_5": 124,
+    "pebble_square_1": 104,
+    "pebble_square_2": 78,
+    "pebble_square_3": 52,
+    "pebble_square_4": 48,
+    "pebble_square_5": 72,
+    "pebble_square_6": 65,
+    "plant_1": 120,
+    "plant_1_big": 360,
+    "plant_7": 48,
+    "plant_7_big": 112,
+    "rock_path_round_small_1": 998,
+    "rock_path_round_small_2": 1126,
+    "rock_path_round_small_3": 1002,
+    "rock_path_round_thin": 2254,
+    "rock_path_round_wide": 3500,
+    "rock_path_square_small_1": 783,
+    "rock_path_square_small_2": 559,
+    "rock_path_square_small_3": 568,
+    "rock_path_square_thin": 1793,
+    "rock_path_square_wide": 2256,
+    "rock_medium_1": 342,
+    "rock_medium_2": 244,
+    "rock_medium_3": 522
+   }
+  }
+ }
+}
