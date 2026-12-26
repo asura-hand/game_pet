@@ -5,10 +5,11 @@ const ok = s => s && s.v === 3 && Number.isFinite(s.lvl) && Number.isFinite(s.mo
 const fix = s => { s.known ||= []; s.dish ||= []; s.stat ||= { atk: 0 }; s.set = { q: 'auto', sfx: 0.7, bgm: 0.4, cam: 1, ...s.set }; s.seen ||= {}; s.cnt ||= {}; s.hp = Math.max(2, s.hp); return s; };
 export function load() { slots = Array(N).fill(null); try { const j = JSON.parse(localStorage.getItem(KEY)); (j?.slots || []).slice(0, N).forEach((s, i) => { if (ok(s)) slots[i] = fix(s); }); } catch { } return slots; }
 const flush = () => { try { localStorage.setItem(KEY, JSON.stringify({ slots })); okLocal = true; } catch { okLocal = false; } return okLocal; };
-export const use = (i, s) => { cur = i; slots[i] = s; }, all = () => slots, now = () => cur, valid = ok, fixed = s => fix(s);
+let body = ''; const plain = s => JSON.stringify({ ...s, t: 0, clock: 0, played: 0, pos: 0 }); export const use = (i, s, now) => { cur = i; slots[i] = s; body = now ? '' : plain(s); }, all = () => slots, now = () => cur, valid = ok, fixed = s => fix(s);
 // 칸의 저장을 통째로 바꾼다. 놀던 칸이면 옛 상태가 다시 덮지 않게 손을 뗀다
 export function put(i, s) { if (i === cur) cur = -1; slots[i] = s; flush(); }
-export function save(S, force) { if (cur < 0) return; S.t = Date.now(); slots[cur] = S; at = S.t; flush(); up(force); Net.later(cur, force); }
+// t 는 시계, 논 시간, 자리 말고 달라진 것이 있을 때만 바꾼다(그냥 열었다 닫은 기기를 '더 논 기기'로 보지 않게)
+export function save(S, force) { if (cur < 0) return; at = Date.now(); const b = plain(S); if (b !== body) { body = b; S.t = at; } slots[cur] = S; flush(); up(force); Net.later(cur, force); }
 export function del(i) { Net.unlink(i); slots[i] = null; flush(); last = ''; up(1, i); }
 // 계정 저장. 답을 받기 전에는 절대 쓰지 않는다
 export async function open() { try { if (!window.claude?.use) { cloud = 'none'; return false; } const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]); if (!d || !u) { cloud = 'none'; return false; } const id = await u.id(); if (!id) { cloud = 'none'; return false; } path = `data/users/${id}/mouse-dragon`; const q = await d.doc(path).get(); if (q.metadata?.fromCache && !q.exists) { cloud = 'none'; return false; } db = d; cloud = 'on'; let ch = false; if (q.exists) { const j = JSON.parse(q.data().save || '{}'); (j.slots || []).slice(0, N).forEach((s, i) => { if (ok(s) && i !== cur && (!slots[i] || slots[i].t < s.t)) { slots[i] = fix(s); ch = true; } }); } if (ch) flush(); return ch; } catch { cloud = 'none'; return false; } }
