@@ -1,7 +1,7 @@
 // 오픈월드의 겉모습: 지형, 숲 5종, 바다, 하늘, 풀, 건물
 import * as THREE from 'three';
 import { Shape, solid, wood, glow, shine, gem, metal, film, leafM, TEX, U, rng, shade, mixc, group, sign } from './shape.js';
-import { SIZE, HALF, N, S, SEA, TAU, hash, noise, fbm, ss, BIOMES, biomeAt, PLACE, LAKES, onPath, grid, hg, heightAt, slopeAt, waterAt } from './land.js';
+import { SIZE, HALF, N, S, SEA, TAU, hash, noise, fbm, ss, BIOMES, biomeAt, PLACE, LAKES, onPath, grid, hg, heightAt, slopeAt, waterAt } from './land.js'; import { cleared } from './spots.js';
 
 const NM = 512, MAP = new Uint8Array(NM * NM * 4); let mapTex; const DV = [PLACE.village, PLACE.start, PLACE.b0, PLACE.b1, PLACE.b2, PLACE.b3, PLACE.b4];
 function terrain(scene) {
@@ -65,7 +65,7 @@ const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quate
 const mat = (x, y, z, ry, s, tilt = 0, dir) => { Q.setFromEuler(E.set(dir === undefined ? tilt : 0, ry, dir === undefined ? tilt * 0.6 : 0)); if (dir !== undefined) Q.premultiply(Q2.setFromAxisAngle(AX.set(Math.cos(dir), 0, -Math.sin(dir)), tilt)); return M4.compose(VP.set(x, y, z), Q, typeof s === 'number' ? VS.set(s, s, s) : VS.set(...s)); };
 const lods = [], STL = []; let STM;
 function forest(scene, dense) {
-  const R = rng(11), bag = {}, put = (k, x, z, s, extra) => { const key = k + '|' + Math.floor(x / 60) + ',' + Math.floor(z / 60); (bag[key] ??= []).push([x, z, R() * TAU, s, extra]); }, places = Object.entries(PLACE);
+  const R = rng(11), bag = {}, put = (k, x, z, s, extra) => { const ry = R() * TAU; if (cleared(x, z) && k !== 'Pflower') return; const key = k + '|' + Math.floor(x / 60) + ',' + Math.floor(z / 60); (bag[key] ??= []).push([x, z, ry, s, extra]); }, places = Object.entries(PLACE);
   let n = 0, guard = 0; const g2 = {}, free = (x, z, gap) => { const i = Math.floor(x / 4), j = Math.floor(z / 4); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const p of g2[(i + a) + ',' + (j + b)] || []) if (Math.abs(p[0] - x) < gap && Math.abs(p[1] - z) < gap) return false; (g2[i + ',' + j] ??= []).push([x, z]); return true; };
   const okAt = (x, z, lim) => heightAt(x, z) > waterAt(x, z) + 1.3 && slopeAt(x, z)[2] < lim;
   while (n < 1500 * dense && guard++ < 40000) { const a = R() * TAU, r = Math.sqrt(R()) * 218, x = Math.cos(a) * r, z = Math.sin(a) * r; if (fbm(x * 0.034 + 7, z * 0.034) < 0.47 && R() < 0.88) continue; if (onPath(x, z) < 3.6 || !okAt(x, z, 0.62)) continue; if (places.some(([k, p]) => Math.hypot(x - p.x, z - p.z) < (k === 'village' ? 25 : k[0] === 'b' ? 18 : k === 'start' ? 9 : k === 'peak' ? 13 : 7))) continue; if (!free(x, z, 3.5)) continue; const [m, s, t] = biomeAt(x, z), b = R() < t ? s : m, kinds = MIX[b]; n++; put('T' + kinds[R() * kinds.length | 0], x, z, 0.95 + R() * 0.75, b); }

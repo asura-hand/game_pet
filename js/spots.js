@@ -32,3 +32,17 @@ export const races = [
   { id: 'r0', n: '첫 비행 코스', k: 'glide', from: [PLACE.start.x + 9, PLACE.start.z - 7], to: [PLACE.village.x - 14, PLACE.village.z + 14], gold: 14, exp: 40, money: 30 }, { id: 'r1', n: '고원 비행 코스', k: 'glide', from: [-140, 16], to: [-140, 126], sl: 0.25, gold: 16, exp: 120, money: 80 }, { id: 'r2', n: '들판 질주 코스', k: 'ride', via: [[-6, 86], [-28, 66], [-18, 40], [14, 34], [36, 28], [40, 92], [24, 88]], gold: 17, exp: 160, money: 90 }, { id: 'r3', n: '봉우리 대활공', k: 'glide', from: [-4, -22], to: [-4, 148], sl: 0.25, gold: 23, exp: 420, money: 200 }, { id: 'r4', n: '협곡 질주 코스', k: 'ride', road: 1, via: [[-51, -54], [-45, -78], [-51, -99], [-69, -117], [-90, -129], [-117, -129], [-138, -126]], gold: 17, exp: 420, money: 220 },
 ]; for (const r of races) { if (r.via) r.rings = r.via.map(([x, z]) => { let a = x, b = z, q = r.road ? -1e9 : 1e9; for (let i = -8; i <= 8; i += 2) for (let j = -8; j <= 8; j += 2) { const X = x + i, Z = z + j, v = heightAt(X, Z) + sl(X, Z) * 3 + Math.hypot(i, j) * 0.15; if (dry(X, Z) && v < q) { q = v; a = X; b = Z; } } return [a, heightAt(a, b) + 1.6, b]; }); else { const [ax, az] = r.from, [bx, bz] = r.to, y0 = heightAt(ax, az), y1 = heightAt(bx, bz), n = r.id === 'r3' ? 7 : 6; r.rings = Array.from({ length: n }, (_, i) => { const t = (i + 1) / n, w = Math.sin(t * Math.PI * 2) * 7, l = Math.hypot(bx - ax, bz - az), x = ax + (bx - ax) * t - (bz - az) / l * w, z = az + (bz - az) * t + (bx - ax) / l * w; return [x, r.sl ? y0 + 1.4 - r.sl * l * t : Math.max(heightAt(x, z) + 2.4, y0 + 1 + (y1 + 2 - y0 - 1) * Math.pow(t, 0.9)), z]; }); } const s = r.via ? flat(r.via[0][0] + 7, r.via[0][1] + 4, 8, 0.6) : flat(r.from[0] + (r.id === 'r0' ? 2 : 0), r.from[1] + (r.id === 'r0' ? 3 : 2.5), 6, 0.6); r.x = s[0]; r.z = s[1]; r.y = heightAt(s[0], s[1]); }
 export const LOOK = { x: PLACE.start.x + 9, z: PLACE.start.z - 7 };
+// 광산: 지역마다 한 곳. 절벽 밑 평평한 땅이고, 앞마당에 광석이 모여 있다(광석 번호는 300번부터)
+export const mines = [
+  { x: -1, z: 155, ry: 3.14, n: '달빛 광산', ore: ['emerald', 'emerald', 'emerald', 'emerald', 'emerald', 'stone'] },
+  { x: -156, z: 104, ry: 1.96, n: '고원 광산', ore: ['iron', 'iron', 'iron', 'emerald', 'iron', 'stone'] },
+  { x: 130, z: 56, ry: 5.5, n: '벚꽃 광산', ore: ['gold', 'iron', 'gold', 'iron', 'gold', 'iron'] },
+  { x: -98, z: -126, ry: 3.53, n: '협곡 광산', ore: ['gold', 'dia', 'gold', 'iron', 'gold', 'dia'] },
+  { x: 42, z: -56, ry: 2.75, n: '눈꽃 광산', ore: ['dia', 'gold', 'dia', 'dia', 'gold', 'dia'] },
+]; const MO = [[-4.6, 1.2], [4.6, 1.2], [-6.6, 3.6], [6.6, 3.6], [-4.8, 6.2], [4.8, 6.2]];
+mines.forEach((m, i) => { m.y = heightAt(m.x, m.z); m.id = i; m.b = i; const s = Math.sin(m.ry), c = Math.cos(m.ry); MO.forEach(([w, f], k) => { const x = m.x + s * f + c * w, z = m.z + c * f - s * w; ores.push({ x, z, y: heightAt(x, z), b: i, ore: m.ore[k], id: 300 + i * 10 + k }); }); });
+// 추천 집터: 넓고 평평한 땅. ry 는 현관이 보는 쪽이고, 팻말은 현관 앞에 선다
+export const plots = [{ x: 10, z: 62, ry: 0, n: '마을 앞 풀밭' }, { x: 80, z: 105, ry: -1.57, n: '호숫가 언덕' }, { x: -58, z: 72, ry: 1.57, n: '들판 끝 너른 땅' }, { x: 63, z: -50, ry: 0, n: '눈 내리는 터' }, { x: -18, z: -96, ry: 1.57, n: '단풍 드는 터' }];
+plots.forEach((p, i) => { p.id = i; p.y = heightAt(p.x, p.z); p.sx = p.x + Math.sin(p.ry) * 8.5; p.sz = p.z + Math.cos(p.ry) * 8.5; });
+export const cleared = (x, z) => mines.some(m => Math.hypot(m.x - x, m.z - z) < 11) || plots.some(p => Math.hypot(p.x - x, p.z - z) < 10.5);
+for (let i = wild.length - 1; i >= 0; i--) if (mines.some(m => dist(m, wild[i]) < 24) || plots.some(p => dist(p, wild[i]) < 22)) wild.splice(i, 1);
