@@ -1,8 +1,9 @@
 // 외부 모형(models/) 불러오기. 쓸 때만 받고, 한 번 받은 것은 다시 받지 않는다. 목록은 models/index.json
-import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { clone } from 'three/addons/utils/SkeletonUtils.js';
-const ROOT = new URL('../models/', import.meta.url).href, L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), got = {}; let list = null;
+import * as THREE from 'three'; const ROOT = new URL('../models/', import.meta.url).href, got = {}; let list = null;
 export const index = () => list ??= fetch(ROOT + 'index.json').then(r => { if (!r.ok) throw Error('models/index.json'); return r.json(); }).catch(e => { list = null; throw e; });
-export const load = f => got[f] ??= L.loadAsync(ROOT + f).catch(e => { delete got[f]; throw e; });
+// 불러오는 도구도 처음 쓸 때 받는다(첫 화면을 가볍게)
+let L = null, clone = null; const tool = () => L ||= Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('three/addons/utils/SkeletonUtils.js')]).then(([g, m, s]) => { clone = s.clone; return new g.GLTFLoader().setMeshoptDecoder(m.MeshoptDecoder); }).catch(e => { L = null; throw e; });
+export const load = f => got[f] ??= tool().then(l => l.loadAsync(ROOT + f)).catch(e => { delete got[f]; throw e; });
 // 게임에서 쓰는 이름 → 묶음마다 다른 동작 이름. 앞에서부터 있는 것을 쓴다
 const SAME = { idle: ['Idle', 'Flying_Idle', 'Idle_A'], move: ['Run', 'Walk', 'Fast_Flying', 'Gallop', 'Running_A', 'Flying_Idle'], walk: ['Walk', 'Flying_Idle', 'Walking_A'], attack: ['Weapon', 'Punch', 'Bite_Front', 'Headbutt', 'Attack', 'Melee_1H_Attack_Chop'], attack2: ['Punch', 'Jump', 'Headbutt', 'Melee_2H_Attack_Spin'], hit: ['HitReact', 'HitRecieve', 'Idle_HitReact_Left', 'Hit_A'], die: ['Death', 'Death_A'], jump: ['Jump', 'Jump_Full_Short'], eat: ['Eating'], cheer: ['Yes', 'Dance', 'Wave', 'Cheering'] };
 const ONCE = /attack|weapon|punch|bite|headbutt|hit|death|die|throw|shoot|release|spawn|awaken|resurrect|summon|raise|jump(?!_idle)|dodge|taunt|use_item|pickup|interact/i;
