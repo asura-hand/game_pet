@@ -51,7 +51,7 @@ function attach(o, w, key) { if (pet.o) scene.remove(pet.o); pet.o = o; pet.u = 
 export function setPet(o, w) { const old = pet.o; attach(o, w, keyOf(w)); if (old && old !== o) { scene.remove(old); freeRig(old); } }
 let seq = 0; export async function bring() { const w = read(S0()), n = ++seq, o = await make(w); if (n !== seq) { freeRig(o); return; } if (pet.sub) giveBack(); setPet(o, w); warm(); }
 // 레벨과 경험치가 오를 때 몸을 조금씩 키운다. 모형이 바뀌어야 하면(나이가 넘어갈 때) 자라는 장면이 바꿔 준다
-export function sync() { const S = S0(); if (!S || !pet.o || pet.busy) return; const w = read(S, pet.sub ? pet.sub.i : undefined); if (w.p !== pet.w.p || w.f !== pet.w.f) return; const old = pet.w; if (w.age !== old.age) { w.age = old.age; w.ride = old.ride; w.fly = old.fly; w.mid = old.mid; w.id = old.id; w.K = old.K; w.act = old.act; w.name = old.name; w.kind = old.kind; w.foll = old.foll; w.water = old.water; w.wall = old.wall; w.leap = old.leap; w.dj = old.dj; w.hold = 1; } pet.w = w; shape(w); }
+export function sync() { const S = S0(); if (!S || !pet.o || pet.busy) return; if (pet.sub?.id) return; const w = read(S, pet.sub ? pet.sub.i : undefined); if (w.p !== pet.w.p || w.f !== pet.w.f) return; const old = pet.w; if (w.age !== old.age) { w.age = old.age; w.ride = old.ride; w.fly = old.fly; w.mid = old.mid; w.id = old.id; w.K = old.K; w.act = old.act; w.name = old.name; w.kind = old.kind; w.foll = old.foll; w.water = old.water; w.wall = old.wall; w.leap = old.leap; w.dj = old.dj; w.hold = 1; } pet.w = w; shape(w); }
 const shape = w => { const s = pet.small ? 1 : 0, t = s ? 0.12 : w.t, k = s ? 1 : w.k, q = pet.sh; if (q && Math.abs(q[0] - t) < 0.012 && Math.abs(q[1] - k) < 0.008) return; A.shapeAge(pet.o, t, k); pet.sh = [t, k, s]; };
 // 거대한 펫은 마을, 광산, 집에서는 작은 모습의 그림자로 따라온다
 export function mini(on) { if (!!pet.small === !!on) return; pet.small = on ? 1 : 0; pet.alt = 0; dust(pet.p.x, pet.p.y + 0.6, pet.p.z, 12, 2.4, '#fff0c8'); shape(pet.w); }
@@ -63,7 +63,10 @@ export const clearPool = () => { for (const i in pool) { if (pool[i].o !== pet.o
 // 탈 수 없는 펫과 다닐 때 대신 태워 줄 펫을 미리 준비해 둔다(부를 때 멈칫하지 않게)
 export function warm() { const S = S0(), h = rider(); if (h !== null && h >= 0) ready(h).catch(() => { }); }
 export async function lend(i) { if (pet.sub || pet.busy) return false; pet.busy = 1; try { const q = await ready(i), w = read(S0(), i); pet.main = { o: pet.o, key: pet.key, w: pet.w, img: G.petImg }; pet.sub = { i }; A.shapeAge(q.o, w.t, w.k); dust(pet.p.x, pet.p.y + 0.6, pet.p.z, 10, 2, '#fff0c8'); attach(q.o, w, 'sub' + i); pet.hide = 0; pet.o.visible = true; pet.act = null; pet.small = 0; pet.alt = 0; return true; } finally { pet.busy = 0; } }
-export function giveBack() { if (!pet.sub) return; const m = pet.main; dust(pet.p.x, pet.p.y + 0.6, pet.p.z, 10, 2, '#fff0c8'); pet.sub = null; pet.main = null; pet.act = null; attach(m.o, m.w, m.key); G.petImg = m.img; pet.hide = 0; pet.o.visible = true; pet.sh = null; sync(); }
+// 신수의 시험: 신수가 잠깐 등에 태워 준다. 저장에는 남지 않는다
+export const readPal = p => read({ ...S0(), pets: [p], out: 0 });
+export async function lendBeast(p) { if (pet.sub || pet.busy) return false; pet.busy = 1; try { const w = readPal(p), o = await make(w); pet.main = { o: pet.o, key: pet.key, w: pet.w, img: G.petImg }; pet.sub = { id: p.i }; attach(o, w, 'myth'); pet.p.copy(me.p); pet.hide = 0; pet.o.visible = true; pet.act = null; pet.small = 0; pet.alt = 0; return true; } finally { pet.busy = 0; } }
+export function giveBack() { if (!pet.sub) return; const m = pet.main; dust(pet.p.x, pet.p.y + 0.6, pet.p.z, 10, 2, '#fff0c8'); const one = pet.sub.id ? pet.o : null; pet.sub = null; pet.main = null; pet.act = null; attach(m.o, m.w, m.key); if (one) freeRig(one); G.petImg = m.img; pet.hide = 0; pet.o.visible = true; pet.sh = null; sync(); }
 
 // ---------- 무엇을 할 수 있나 ----------
 // 지형을 푸는 능력은 소년부터. learned(번호) 는 지금까지 키운 모습 가운데 할 수 있는 것
