@@ -43,6 +43,7 @@
 | engine.js | 화면 그리기, 빛, 효과, 화질 단계 |
 | game.js | 조작, 주인공 상태, 칼, 펫 공격(`petHit`, `petSkill`), 타기, 카메라 |
 | play.js | 몬스터 행동, 우두머리, 물건 줍기, 마을, 집, 코스, 링, 진화, 할 일(`step`: 모자란 것부터 한 줄로 안내, `goalBeam`: 목적지 빛기둥) |
+| short.js | 저장 코드 칸에 짧은 이름(예: mapy)을 넣으면 saves/이름.txt 의 저장 코드를 불러온다. **short.js 와 saves/ 는 지우지 않는다** |
 | ui.js / audio.js / save.js / main.js | 화면과 창 / 소리 / 저장 / 시작과 반복 |
 
 ## 꼭 지킬 것
