@@ -1,5 +1,5 @@
 // 인터넷 저장 화면: 숫자판, 두 저장 고르기
-import { $ } from './engine.js'; import { FORMS, won } from './rules.js'; import * as Net from './net.js'; import * as Snd from './audio.js';
+import { petN } from './ui.js'; import { $ } from './engine.js'; import { FORMS, won } from './rules.js'; import * as Net from './net.js'; import * as Snd from './audio.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const box = () => { const b = $('net'); b.replaceChildren(); b.hidden = false; const c = el('div', 'nb'); b.append(c); return c; }, shut = () => { $('net').hidden = true; $('net').replaceChildren(); };
 export const MSG = { off: '인터넷에 연결되지 않았습니다. 잠시 뒤에 다시 해 주세요.', wait: '여러 번 틀려서 쉬는 중입니다. 몇 분 뒤에 다시 해 주세요.', have: '이미 있습니다. 다른 숫자로 정해 주세요.', none: '이름이나 숫자가 맞지 않습니다.', bad: '저장을 올리지 못했습니다. 기기에는 저장되어 있습니다.' };
@@ -23,7 +23,7 @@ export function pad({ title, name, go, skip, note, f }) {
     const kd = e => { if (e.target === inp) return; if (/^\d$/.test(e.key)) put(e.key); else if (e.key === 'Backspace') put('x'); }; document.addEventListener('keydown', kd); show(); if (until > Date.now()) { rest(); tm = setInterval(rest, 1000); }
   });
 }
-const card = (t, s, at, k) => { const b = el('button', 'nc'); b.dataset.c = k; b.append(el('small', '', t), el('b', '', `Lv.${s.lvl} ${FORMS[s.form]?.name || ''}`), el('span', '', won(s.money)), el('span', '', `${s.day}일째`), el('em', '', at ? Net.clock(at) : '')); return b; };
+const card = (t, s, at, k) => { const b = el('button', 'nc'); b.dataset.c = k; b.append(el('small', '', t), el('b', '', `Lv.${s.lvl} ${petN(s)}`), el('span', '', won(s.money)), el('span', '', `${s.day}일째`), el('em', '', at ? Net.clock(at) : '')); return b; };
 // 두 기기의 저장이 갈라졌을 때: 레벨, 돈, 시각을 보고 고른다
 export function choose(mine, theirs, at) {
   return new Promise(done => { const c = box(); c.classList.add('ask'); c.append(el('h2', '', `${mine.nick}: 어느 쪽으로 이어 할까요?`), el('p', 'nm', '두 기기의 저장이 서로 다릅니다.')); const g = el('div', 'ng'); g.append(card('이 기기의 저장', mine, mine.t, 'mine'), card('인터넷의 저장', theirs, theirs.t || at, 'theirs')); c.append(g, el('p', 'nw', '고르지 않은 저장도 하나는 남습니다. 설정에서 되돌릴 수 있습니다.')); g.querySelectorAll('button').forEach(b => { b.onclick = () => { Snd.play('tap'); shut(); done(b.dataset.c); }; }); });

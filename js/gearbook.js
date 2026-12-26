@@ -4,8 +4,8 @@ export const JOB = {
   sword: { n: '검사', hp: 2, atk: 1, pet: 1, cd: 1, combo: ['swA', 'swB', 'swC'], hit: [0.13, 0.14, 0.3], tip: '기본에 충실한 직업. 처음 하는 분께 좋다' },
   archer: { n: '궁수', hp: 0, atk: 0.85, pet: 1, cd: 1, range: 17, combo: ['shoot'], hit: [0.34], big: 'shootBig', bigHit: 0.8, tip: '가까운 적을 저절로 겨눈다. 길게 누르면 꿰뚫는 화살(2.4배)' },
   mage: { n: '마법사', hp: -2, atk: 0.95, pet: 1, cd: 1, range: 12, area: 2.2, combo: ['cast'], hit: [0.3], big: 'castBig', bigHit: 0.86, tip: '구슬이 터지며 둘레까지 맞는다. 길게 누르면 큰 마법(반지름 4.5m, 2.2배)' },
-  rogue: { n: '도적', hp: 0, atk: 0.62, pet: 1, cd: 1, combo: ['dualA', 'dualB', 'dualA', 'dualC'], hit: [0.12, 0.12, 0.12, 0.2], crit: 0.25, roll: 1.8, tip: '가장 빠르다. 구르기 바로 뒤 첫 공격은 1.8배' },
-  tamer: { n: '조련사', hp: 0, atk: 0.75, pet: 1.35, cd: 0.7, combo: ['swA', 'swB', 'whistle'], hit: [0.13, 0.14, 0.3], tip: '펫이 1.35배 세고 필살기가 30% 빨리 돌아온다. 셋째 공격은 펫과 함께 친다' } };
+  rogue: { n: '도적', hp: 0, atk: 0.66, pet: 1, cd: 1, combo: ['dualA', 'dualB', 'dualA', 'dualC'], hit: [0.12, 0.12, 0.12, 0.2], crit: 0.25, roll: 1.8, tip: '가장 빠르다. 구르기 바로 뒤 첫 공격은 1.8배' },
+  tamer: { n: '조련사', hp: 0, atk: 0.58, pet: 1.35, cd: 0.7, combo: ['swA', 'swB', 'whistle'], hit: [0.13, 0.14, 0.3], tip: '펫이 1.35배 세고 필살기가 30% 빨리 돌아온다. 셋째 공격은 펫과 함께 친다' } };
 // ---------- 옷 ---------- buildCast 의 look 값
 export const OUTFIT = [{ n: '여행자 옷', hp: 0 }, { n: '정예 옷', hp: 4, cost: 180, need: { iron: 6, silk: 6 }, lv: 12 }, { n: '전설 옷', hp: 8, cost: 700, need: { gold: 10, dia: 4, core: 4 }, lv: 28, aura: 1 }];
 // ---------- 머리와 등 ---------- fx 가 있으면 특수효과가 돈다

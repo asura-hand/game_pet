@@ -1,8 +1,8 @@
 // 저장: 기기마다 칸 4개(즉시) + 이름과 숫자를 정한 칸은 인터넷에도(net.js) + 비상용 저장 코드
-import * as Net from './net.js';
+import * as Net from './net.js'; import { migrate } from './grow.js';
 const KEY = 'mouse-dragon-v1', N = 4; let slots = [], cur = -1, db = null, path = null, cloud = 'wait', last = '', busy = 0, at = 0, okLocal = true;
 const ok = s => s && s.v === 3 && Number.isFinite(s.lvl) && Number.isFinite(s.money) && Array.isArray(s.spirits) && s.hero;
-const fix = s => { s.known ||= []; s.dish ||= []; s.stat ||= { atk: 0 }; s.set = { q: 'auto', sfx: 0.7, bgm: 0.4, cam: 1, ...s.set }; s.seen ||= {}; s.cnt ||= {}; s.hp = Math.max(2, s.hp); s.hero.job ||= 'sword'; s.gear = { look: 0, hat: '', back: '', have: [], ...s.gear }; return s; };
+const fix = s => { s.known ||= []; s.dish ||= []; s.stat ||= { atk: 0 }; s.set = { q: 'auto', sfx: 0.7, bgm: 0.4, cam: 1, ...s.set }; s.seen ||= {}; s.cnt ||= {}; s.hp = Math.max(2, s.hp); s.hero.job ||= 'sword'; s.gear = { look: 0, hat: '', back: '', have: [], ...s.gear }; migrate(s); s.pets ||= []; s.out ??= -1; if (!s.pets[s.out]) s.out = -1; s.fg ||= []; s.tr ||= {}; s.h0 ??= 0; s.eggs ||= []; s.carry ??= -1; s.star ||= 0; s.rb ||= [0, 0]; s.rich = Math.max(s.rich || 0, s.money || 0); s.tame ||= {}; s.pg ||= {}; s.wear0 ||= {}; return s; };
 export function load() { slots = Array(N).fill(null); try { const j = JSON.parse(localStorage.getItem(KEY)); (j?.slots || []).slice(0, N).forEach((s, i) => { if (ok(s)) slots[i] = fix(s); }); } catch { } return slots; }
 const flush = () => { try { localStorage.setItem(KEY, JSON.stringify({ slots })); okLocal = true; } catch { okLocal = false; } return okLocal; };
 let body = ''; const plain = s => JSON.stringify({ ...s, t: 0, clock: 0, played: 0, pos: 0 }); export const use = (i, s, now) => { cur = i; slots[i] = s; body = now ? '' : plain(s); }, all = () => slots, now = () => cur, valid = ok, fixed = s => fix(s);
