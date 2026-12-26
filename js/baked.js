@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { KEPT } from './sculpt.js'; import { castKeys } from './cast.js'; import { LOOK } from './petlook.js';
 const ROOT = new URL('../models/baked/', import.meta.url).href, got = {};
-export const petKeys = id => { const k = id.replace(/^dragon/, 'fate'); return ['b-' + (LOOK[k]?.geo || k)]; }, heroKeys = ({ id, job, look = 0 }) => castKeys(id, job, look);
+const TALE = /^(mouse|cat|dog|wolf|bear|lion|tiger|unicorn|cerberus|dark)[01]?$/; // 이야기 펫(models.js 의 STORY)은 s- 로 시작한다
+export const petKeys = id => { if (TALE.test(id)) return ['s-' + id]; const k = id.replace(/^dragon/, 'fate'); return ['b-' + (LOOK[k]?.geo || k)]; }, heroKeys = ({ id, job, look = 0 }) => castKeys(id, job, look);
 export const prep = keys => Promise.all(keys.map(k => KEPT[k] ? 1 : got[k] ??= fetch(ROOT + k + '.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { KEPT[k] ||= read(b); return 1; }).catch(() => { delete got[k]; return 0; })));
 // 순서: 점 수, 세모 수, 상자(6), 그다음 자리(16비트 3) 세모(16비트) 방향(8비트 3) 색(8비트 3, 제곱근) 털(8비트) 뼈(8비트 4) 무게(8비트 4)
 export function read(b) { const H = new DataView(b), n = H.getUint32(0, true), t = H.getUint32(4, true), B = [0, 1, 2, 3, 4, 5].map(i => H.getFloat32(8 + i * 4, true)); let o = 32; const P = new Uint16Array(b, o, n * 3); o += n * 6; const ix = new Uint16Array(b.slice(o, o + t * 6)); o += t * 6; const N = new Int8Array(b, o, n * 3); o += n * 3; const C = new Uint8Array(b, o, n * 3); o += n * 3; const F = new Uint8Array(b, o, n); o += n; const J = new Uint8Array(b, o, n * 4); o += n * 4; const W = new Uint8Array(b, o, n * 4);
