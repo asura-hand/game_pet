@@ -33,5 +33,6 @@
 <div id="fade"></div>
 <div id="loading"><b>생쥐, 용이 되다</b><i><u id="ldB"></u></i><p id="ldT">섬을 그리는 중</p></div>
 <script>window.fail=function(e){var t=document.getElementById('ldT');if(t)t.textContent='불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'+(e&&e.message?' ('+e.message+')':'')};addEventListener('error',function(e){if(!window.ready)fail(e.error||e)});setTimeout(function(){if(!window.ready){var t=document.getElementById('ldT');if(t)t.textContent='조금 더 걸리고 있습니다'}},15000)</script>
+<script type="module" src="./js/short.js"></script>
 <script type="module" src="./js/main.js" onerror="fail()"></script>
 </body></html>
