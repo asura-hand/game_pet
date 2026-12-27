@@ -57,7 +57,9 @@ function whaleSkin() {
   return [tx(c), tx(e)];
 }
 const EYE = { z: 12.4, y: -4.75, r: 0.6 };
-const VB = ` float tz = smoothstep(-11., -30., position.z), tw = sin(uTime * .85 + position.z * .1); transformed.y += tw * tz * tz * 3.4 + tw * tz * .5; if (aF > .5) { float r = aF - 1.; transformed.y += (sin(uTime * .62 + .6) * 2.1 - .5) * r * r; transformed.z -= (.5 + .5 * sin(uTime * .62 + 2.)) * r * r * 1.1; }`;
+const VB = ` float tz = smoothstep(-11., -30., position.z), tw = sin(uTime * .85 + position.z * .1); transformed.y += tw * tz * tz * 3.4 + tw * tz * .5; if (aF > .5) { float r = aF - 1., s = sign(position.x), f = uTime * .62; vec3 q = transformed; q.x *= s; finJ(q, r, .7, sin(f - 1.5) * .3 - .06, .1); finJ(q, r, .36, sin(f - .75) * .22 - .03, .12); finJ(q, r, .03, sin(f) * .24, .1); float c = cos(f + .3) * r; q.z -= (.6 - .6 * c) * r; q.y += (position.z - 8.4 + r * 6.) * c * .16; q.x *= s; transformed = q; }`;
+// 앞지느러미의 어깨, 팔꿈치, 손목. 마디마다 조금씩 늦게 따라와서 끝이 물결친다
+const VJ = 'attribute float aF; void finJ(inout vec3 q, float r, float j, float a, float w) { vec2 o = vec2(5.7 + j * 10.4, -6.1 - j * 2.3 + j * j * .9), d = q.xy - o; a *= smoothstep(j - w, j + w, r); float c = cos(a), n = sin(a); q.xy = o + vec2(d.x * c - d.y * n, d.x * n + d.y * c); }';
 // 앞지느러미: 휘어진 날개 모양 한 장(두께 있음). s 는 좌우
 const finW = (M, s, nu, nv) => { M.grid(nu, nv, (t, q) => { const r = t, ch = 3.5 * sqrt(max(0, 1 - r ** 2.6)) * (0.62 + 0.38 * sin(min(1, r * 2.4) * PI / 2)) + 0.05, a = q * TAU, th = 0.52 * (1 - r) + 0.06, cz = 8.4 - r * r * 5.6 - r * 0.6, x = s * (5.7 + r * 10.4), ny = -6.1 - r * 2.3 + r * r * 0.9; return { p: [x, ny + sin(a) * th * (1 - 0.35 * cos(a)), cz + cos(a) * ch * 0.5], uv: [lerp(0.02, 0.98, r), lerp(0.95, 0.985, 0.5 + 0.5 * cos(a))], b: 1 + r, c: sin(a) < -0.2 ? '#f2f7fa' : '#ffffff' }; }, { flip: s > 0 }); };
 // 꼬리지느러미: 가운데가 파인 초승달
@@ -66,7 +68,7 @@ const bodyW = (nu, nv, f) => { const M = new Mold(); M.grid(nu, nv, (t, q) => { 
 // uv 는 아래가 0 이라 그림의 띠 자리를 뒤집어 맞춘다
 const flipV = g => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) { const v = u.getY(i); if (g.attributes.aF.getX(i) > 0.5 || v > 0.94 && v < 0.99 && !(u.getX(i) < 1 && g.userData.nb > i)) u.setY(i, 1 - v); } return g; };
 let WA; export function whaleArt() { // 한 번만 빚는다
-  if (WA) return WA; const [map, em] = whaleSkin(), m = film(new THREE.MeshLambertMaterial({ map, emissiveMap: em, emissive: '#ffffff', emissiveIntensity: 0, vertexColors: true }), { rim: 0.7, back: 0.12, key: 'whale', vhead: 'attribute float aF;', vbody: VB, surf: ' diffuseColor.rgb *= .9 + .2 * vn(vP * .55);' });
+  if (WA) return WA; const [map, em] = whaleSkin(), m = film(new THREE.MeshLambertMaterial({ map, emissiveMap: em, emissive: '#ffffff', emissiveIntensity: 0, vertexColors: true }), { rim: 0.7, back: 0.12, key: 'whale', vhead: VJ, vbody: VB, surf: ' diffuseColor.rgb *= .9 + .2 * vn(vP * .55);' });
   const mk = (nu, nv, f) => { const g = bodyW(nu, nv, f); g.userData.nb = (nu + 1) * (nv + 1); return flipV(g); }, near = new THREE.Mesh(mk(66, 40, [12, 10, 24]), m), far = new THREE.Mesh(mk(30, 24, [7, 8, 14]), m); near.receiveShadow = true; near.frustumCulled = far.frustumCulled = true; for (const o of [near, far]) o.geometry.boundingSphere = new THREE.Sphere(V(0, -4, -2), 30);
   const shadow = new THREE.Mesh(far.geometry, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); shadow.castShadow = true;
   const deck = new THREE.Group(), f = new Shape(), R = rng(9); f.q = 1;
