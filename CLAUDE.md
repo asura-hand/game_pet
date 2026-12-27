@@ -58,6 +58,8 @@
 | toy.js | **빚은 모형의 동작 엔진.** 두 발은 `BI`, 네 발은 `QU` 표. 걸음은 `gait`(발이 미끄러지지 않게 계산) |
 | hero.js / models.js / foes.js | 못 받았을 때 쓰는 예전 모습: 캐릭터 / 운명의 펫과 도구 / 몬스터 5종 |
 | sculpt.js / shape.js | 점토처럼 빚는 모형 제작기 / 단순 모형과 재질 |
+| water.js / glowfx.js / snowfx.js | 물 색과 비치는 풍경(`mirror`) / 밤 불빛과 반딧불 / 눈 덮임과 발자국(`G.snow` 0~1) |
+| grit.js | 스태미나: 힘이 다 빠지면 펫이 물가까지 끌어 주기(`sink`), 사범 아라의 기운 수련 다섯(`S.grit`) |
 | engine.js | 화면 그리기, 빛, 효과, 화질 단계, `compile(o)`(처음 보일 때 멈칫하지 않게 미리 준비) |
 | game.js / state.js | 조작, 행동 버튼 누름(`tryAct`: 타고 있으면 내려서 이어 한다, 맞으면 멈춘다), 주인공 상태, 칼, 펫 공격(`petHit`, `petSkill`), 타기, 카메라 / 함께 쓰는 `G`, `me`, `pet` |
 | play.js | 할 수 있는 행동 찾기(`findCtx` → `G.ctx`, 그림은 ui.js 의 `ACT`), 몬스터 행동, 우두머리, 물건 줍기, 마을, 코스, 링, 할 일(`step`: 모자란 것부터 한 줄로 안내, `goalBeam`: 목적지 빛기둥) |
