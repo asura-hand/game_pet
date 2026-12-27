@@ -1,9 +1,13 @@
 // 새 놀이를 처음 만났을 때 한 번만 나오는 작은 안내. 예전 저장에서도 한 번 나온다. 이미 해 본 것은 말하지 않는다. 본 것은 S.seen 의 tip_이름
-import { $, E, wait } from './engine.js'; import { G, me, pet } from './state.js'; import { evoRef, target } from './game.js'; import { SKY } from './sky.js'; import { inMine } from './mine.js'; import { PLACE } from './land.js'; import * as UI from './ui.js'; import * as Snd from './audio.js'; import { items } from './throw.js'; import { snowDay } from './life.js';
+import { $, E, wait } from './engine.js'; import { G, me, pet } from './state.js'; import { evoRef, target } from './game.js'; import { SKY } from './sky.js'; import { inMine } from './mine.js'; import { PLACE } from './land.js'; import * as UI from './ui.js'; import * as Snd from './audio.js'; import { items } from './throw.js'; import { snowDay } from './life.js'; import { FISHER } from './fishing.js';
 const near = (o, r) => Math.hypot(o.x - me.p.x, o.z - me.p.z) < r, out = () => !inMine() && !G.inn;
 // did 이미 했다(안내하지 않는다), when 지금 말할 때다, t 하는 말
 export const TIPS = [
   { id: 'lift', did: s => s.cnt.lift > 0, when: () => out() && items.some(o => !o.gone && !o.fly && o.k !== 'snow' && o.k !== 'boulder' && near(o, 5)), t: '상자, 통, 돌은 노란 버튼으로 듭니다. 든 채로 공격을 누르면 던집니다' },
+  { id: 'rod', did: s => s.rod > 0, when: s => out() && s.quest > 2 && near(FISHER, 34), t: '호숫가의 낚시꾼 여울이 손을 흔듭니다. 말을 걸면 낚싯대를 줍니다' },
+  { id: 'cast', did: s => (s.cnt.rod || 0) > 0, when: s => out() && s.rod > 0 && !!G.fishing.shore(), t: '물가에서 노란 버튼을 누르고 있다가 떼면 낚싯줄이 날아갑니다' },
+  { id: 'whale', did: s => !!s.seen.whale, when: () => out() && G.big.Wh.ready && G.big.Wh.hi < 0.3 && G.big.Wh.d < 60, t: '저 위에 누가 삽니다. 벚꽃 바람탑이나 용의 봉우리에서 활공하면 등에 닿습니다' },
+  { id: 'turtle', did: s => s.big?.up === 7, when: () => out() && G.big.Tu.ready && near(G.big.Tu.p, 24), t: '이 언덕, 숨을 쉽니다. 등에 박힌 바위 셋을 치워 보세요' },
   { id: 'rain', did: () => false, when: () => out() && ['rain', 'storm'].includes(SKY.k), t: '비가 오면 몬스터도 젖습니다. 젖은 몬스터에게는 번개와 얼음 기술이 더 잘 듣습니다' },
   { id: 'snow', did: s => s.smd > 0, when: s => out() && snowDay(s.day) && G.snow > 0.45, t: '온 섬에 눈이 쌓였습니다. 노란 버튼으로 눈을 굴려 두 개를 쌓으면 눈사람이 됩니다' },
   { id: 'grit', did: s => (s.grit || 0) > 0 || !!s.cnt.grit, when: s => s.cnt.village && s.cnt.elder && near(PLACE.village, 34), t: "사범 아라에게 말을 걸면 '기운 수련'을 받습니다. 끝낼 때마다 스태미나가 커집니다" },

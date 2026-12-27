@@ -1,5 +1,5 @@
 // 내가 펫이 되기: 들어가고 나오기, 펫 물기와 돌진, 펫마다 다른 재주 일곱(TRICK), 작은 굴, 냄새 길, 마을 사람이 펫에게 하는 말. 움직임은 game.js 의 타기 계산(movePetRide)을 그대로 쓰고, 다른 것만 여기서 더한다
-import * as THREE from 'three'; import { E, PI, TAU, clamp, lerp, angD, angTo, damp, rnd, scene, burst, dust, ring, spark, pop, compile } from './engine.js'; import { G, me, pet } from './state.js'; import { PLACE, heightAt, waterAt, slopeAt } from './land.js'; import * as W from './world.js'; import * as Sp from './spots.js'; import * as Q from './raise.js'; import * as UI from './ui.js'; import * as Snd from './audio.js'; import { PET, EL } from './petbook.js'; import { josa } from './life.js'; import { M, inMine } from './mine.js'; import * as R from './rules.js'; import { evoRef, In, later, target, petHit, petSkill, petAnim, area, floorAt, push, swordDmg, unride, camS, chop } from './game.js'; import { obj, gain, drop, breakBlock, catchFish } from './play.js'; import { items, fling, smash } from './throw.js'; import { towing } from './grit.js';
+import * as THREE from 'three'; import { E, PI, TAU, clamp, lerp, angD, angTo, damp, rnd, scene, burst, dust, ring, spark, pop, compile } from './engine.js'; import { G, me, pet } from './state.js'; import { PLACE, heightAt, waterAt, slopeAt } from './land.js'; import * as W from './world.js'; import * as Sp from './spots.js'; import * as Q from './raise.js'; import * as UI from './ui.js'; import * as Snd from './audio.js'; import { PET, EL } from './petbook.js'; import { josa } from './life.js'; import { M, inMine } from './mine.js'; import * as R from './rules.js'; import { evoRef, In, later, target, petHit, petSkill, petAnim, area, floorAt, push, wingbeat, swordDmg, unride, camS, chop } from './game.js'; import { obj, gain, drop, breakBlock, catchFish } from './play.js'; import { items, fling, smash } from './throw.js'; import { towing } from './grit.js';
 const S = () => G.S, near = (o, r) => Math.hypot(o.x - me.p.x, o.z - me.p.z) < r;
 // ---------- 재주 표 ---------- cd 다시 쓸 때까지(초), d 창에 나오는 설명
 export const TRICK = {
@@ -28,9 +28,9 @@ export function out() { const P = me.p; for (let i = 0; i < 14; i++) { const a =
 // ---------- 매 순간 ---------- game.js 의 movePetRide 가 먼저 부른다. 1 을 돌려주면 이번 순간의 움직임은 여기서 끝났다
 const mulB = () => Math.max(1, swordDmg(S()) * 0.85 / Math.max(1, Q.petAtk()));
 export function step(dt, m, dirA, jump) {
-  const b = me.be, P = me.p, w = pet.w; b.t += dt; b.cd -= dt; b.sk -= dt; b.bite -= dt; me.cdA = 1; /* 주인공의 무기는 쓰지 않는다 */
+  const b = me.be, P = me.p, w = pet.w; b.t += dt; b.cd -= dt; b.sk -= dt; b.bite -= dt; me.cdA = 1; /* 주인공의 무기는 쓰지 않는다 */ if (b.aim) turning(dt);
   if (G.boss || M.m && w.age === 4) { UI.flash(G.boss ? '우두머리 앞에서는 본래 모습으로 싸웁니다' : '너무 커서 광산에는 들어갈 수 없습니다'); unride(); return 1; }
-  if (b.flap > 0) { b.flap -= dt; if (me.air2) { me.vy = Math.max(me.vy, -1.5); pet.u.wing = damp(pet.u.wing, 1.4, 10, dt); pet.u.fold = damp(pet.u.fold, 0, 12, dt); if (Math.random() < dt * 7) Snd.play('flap', 1.5); } else if (b.flap < N.flap - 0.4) b.flap = 0; }
+  if (b.flap > 0) { b.flap -= dt; if (me.air2) { me.vy = Math.max(me.vy, -1.5); pet.u.wing = damp(pet.u.wing, 1.4, 10, dt); pet.u.fold = damp(pet.u.fold, 0, 12, dt); wingbeat(1, 1.5); } else if (b.flap < N.flap - 0.4) b.flap = 0; }
   if (b.down && !me.fly) b.down = 0; if (b.trick === 'sky' && w.fly && me.fly && jump) b.down = 0;
   const wy = waterAt(P.x, P.z), deep = wy - heightAt(P.x, P.z) > 0.7; if (b.dive && (!deep || me.fly)) { b.dive = 0; me.vy = 0; burst(P.x, wy + 0.2, P.z, ['#dff4fb', '#fff', '#9fd8ea'], 26, 3.4, 5, 1); Snd.play('splash'); }
   if (b.dive) { if (Math.random() < dt * 14) burst(P.x, wy, P.z, ['#fff', '#cfeffa'], 1, 0.6, 1.2, 0.5); if ((b.rt = (b.rt || 0) - dt) < 0) { b.rt = 0.28; ring(P.x, wy + 0.04, P.z, 1.2 + pet.u.wide, '#dff4fb', 0.6); } for (const f of G.fishes) if (!f.gone && f.m && Math.hypot(f.px - P.x, f.pz - P.z) < 1.5 + pet.u.wide) catchFish(f); }
@@ -56,7 +56,14 @@ function attack() {
 }
 // 하늘에서 내뿜는 속성 숨결: 앞쪽 아래의 몬스터를 저절로 겨눈다
 function breath() {
-  const b = me.be; if (b.sk > 0) return; b.sk = 1.1; const P = me.p, C = [EL[pet.w.el]?.[1] || '#ffe27a', '#fff', pet.w.col]; let t = null, bd = 30; for (const f of G.foes) if (!f.dead && !f.far) { const d = Math.hypot(f.p.x - P.x, f.p.z - P.z), a = Math.abs(angD(pet.ry, Math.atan2(f.p.x - P.x, f.p.z - P.z))); if (d < 26 && (a < 1.2 || d < 6) && d + a * 5 < bd) { bd = d + a * 5; t = f; } }
+  const b = me.be; if (b.sk > 0) return; b.sk = 1.1; const P = me.p, C = [EL[pet.w.el]?.[1] || '#ffe27a', '#fff', pet.w.col]; let t = null, bd = 34; for (const f of G.foes) if (!f.dead && !f.far) { const d = Math.hypot(f.p.x - P.x, f.p.z - P.z), a = Math.abs(angD(pet.ry, Math.atan2(f.p.x - P.x, f.p.z - P.z))); if (d < 26 && d + a * 5 < bd + (a > 1.2 ? 0 : 6)) { bd = d + a * 5; t = f; } }
+  if (!t) return puff(null, C); const want = Math.atan2(t.p.x - P.x, t.p.z - P.z); if (Math.abs(angD(pet.ry, want)) < 0.35) return puff(t, C); b.aim = { t, C, k: 0 }; Snd.play('flap', 1.2); // 옆이나 뒤에 있으면 먼저 그쪽으로 빠르게 돌고 뿜는다
+}
+// 돌아서기: 많아야 0.45초. 도는 동안에는 스틱이 몸을 돌리지 않는다(game.js 의 rideFly 가 aiming 을 본다)
+export const aiming = () => !!me.be?.aim;
+function turning(dt) { const b = me.be, q = b.aim, P = me.p; q.k += dt; const t = q.t, w = Math.atan2(t.p.x - P.x, t.p.z - P.z), d = angD(pet.ry, w); pet.ry += clamp(d, -9.5 * dt, 9.5 * dt); pet.roll = damp(pet.roll || 0, clamp(-d, -0.7, 0.7), 8, dt); if (Math.abs(d) < 0.16 || q.k > 0.45 || t.dead || !me.fly) { b.aim = null; if (me.fly) puff(t.dead ? null : t, q.C); } }
+function puff(t, C) {
+  const P = me.p;
   const h = pet.u.top * pet.k, y0 = P.y + h * 0.5, x0 = P.x + Math.sin(pet.ry) * pet.u.wide, z0 = P.z + Math.cos(pet.ry) * pet.u.wide, q = clamp(P.y - heightAt(P.x, P.z), 6, 22), x1 = t ? t.p.x : P.x + Math.sin(pet.ry) * q, z1 = t ? t.p.z : P.z + Math.cos(pet.ry) * q, y1 = Math.max(heightAt(x1, z1), waterAt(x1, z1)); Snd.play(pet.w.el === 'fire' ? 'fire' : pet.w.el === 'volt' ? 'thunder' : 'spirit'); pet.u.squash(3); petAnim('bite', { again: 1, fade: 0.05 });
   for (let i = 0; i < 10; i++) later(i * 0.032, () => { const k = i / 9; dust(lerp(x0, x1, k), lerp(y0, y1 + 0.4, k), lerp(z0, z1, k), 2, 0.8, C[i % 2 ? 0 : 2], 0.8 + k); }); later(0.34, () => { if (!me.be) return; pet.skT = E.time + 0.5; const x = t && !t.dead ? t.p.x : x1, z = t && !t.dead ? t.p.z : z1; area(x, z, 3.4, mulB() * 1.25, { kb: 6 }); spark(x, y1 + 0.6, z, 2.6, C[0]); ring(x, y1 + 0.1, z, 4, C[0], 0.45); burst(x, y1 + 0.4, z, C, 22, 4, 5); E.shake = Math.max(E.shake, 0.2); }); S().cnt.skill = (S().cnt.skill || 0) + 1;
 }
@@ -116,4 +123,4 @@ const SAY = [
 function say(i) { const s = S(), n = (s.cnt.beTalk || 0), L = SAY[i]; me.ry = pet.ry = Math.atan2(PLACE.village.x + G.npc[i].at[0] - me.p.x, PLACE.village.z + G.npc[i].at[1] - me.p.z); s.cnt.beTalk = n + 1; const c = say.c ||= [0, 0, 0, 0, 0], t = L[c[i]++ % L.length]; petAnim(['bow', 'shake', 'bark'][n % 3], { again: 1 }); Snd.play(SOUND[me.be.trick] || 'bark', 1.4); UI.talk(G.npc[i].n, [t]); if (c[i] === 1) later(0.3, () => pop('♥', pet.p.x, pet.p.y + pet.u.top * pet.k + 0.2, pet.p.z, 'pink')); }
 export const LINES = SAY;
 export function tickBe(dt) { tickTrail(dt); }
-G.Be = { warm: () => { paw ||= pawMesh(); return compile(burrow()); }, be, use, step, pose, speed, floorW, view, first, trick, skip, self, smells, trail, out, why, go, TRICK, trickOf, N, near: holeNear, get trail_() { return { n: trN, on: !!trT, prints }; } };
+G.Be = { aiming, warm: () => { paw ||= pawMesh(); return compile(burrow()); }, be, use, step, pose, speed, floorW, view, first, trick, skip, self, smells, trail, out, why, go, TRICK, trickOf, N, near: holeNear, get trail_() { return { n: trN, on: !!trT, prints }; } };

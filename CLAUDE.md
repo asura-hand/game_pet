@@ -14,9 +14,10 @@
 | 할 일 | 명령 |
 |---|---|
 | 내 컴퓨터에서 열기 | `npm start` (같은 와이파이의 휴대폰 주소도 나온다) |
-| 자동 시험 | `npm install` 한 번, 그다음 `npm test` (설치된 크롬 사용, 화면은 tests/out). tests/all.mjs 의 목록(약 50묶음)을 셋씩 함께 돌린다. 15~20분 걸리니 뒤에서 돌리고, **도는 동안 js 파일을 고치지 않는다** |
+| 자동 시험 | `npm install` 한 번, 그다음 `npm test` (설치된 크롬 사용, 화면은 tests/out). tests/all.mjs 의 목록(약 150묶음)을 셋씩 함께 돌린다. 15~20분 걸리니 뒤에서 돌리고, **도는 동안 js 파일을 고치지 않는다** |
 | 한 부분만 시험 | `node tests/bond.mjs 돌보기` 처럼 파일 이름 뒤에 부분 이름. 뒤에 `390 844` 를 붙이면 휴대폰 크기 |
 | 그림 여러 장 모아 보기 | `node tests/sheet.mjs z1:4:그림이름,그림이름` → tests/out/z1.png |
+| 두 판의 빠르기 견주기 | `node tests/versus.mjs 앞폴더 뒤폴더 1024-hi` (창이 뜨는 크롬. 혼자 돌린다) |
 | 무거운 곳 다섯 재기 | `node tests/perf.mjs`. 90만과 400을 넘으면 떨어지는 시험은 `node tests/weight.mjs [hi\|low]` |
 | 도감 그림 다시 만들기 | `node tools/bakepics.mjs` (펫 모양을 바꿨을 때) |
 | 진짜 창고의 규칙 확인 | 환경변수 `LIVE=1` 을 주고 `node tests/rules.mjs` (시험 기록이 조금 남는다. 규칙을 게시한 뒤에만) |
@@ -45,6 +46,7 @@
 | beast.js / baked.js / anim.js / cast.js / pack.js / bosses.js | 미리 구운 펫 읽기와 만들기 / 필요한 모형만 받기(`prep`) / 뼈대 동작 / 주인공 새 모습 / 몬스터와 마을 사람 모형 / 우두머리 모형 |
 | gear.js / wear.js / job.js | 장비와 펫 옷 모형 / 옷장과 상점 / 직업 다섯의 공격 |
 | homely.js / room.js / inside.js | 가구 놓기 규칙 / 방과 가구 모형 / 집 안에서 하는 일 |
+| vein.js | 캔 광석이 다시 자라는 모습(밑동, 세 단계, 남은 시간). 시간은 실제로 흐른 시간 `E.real` 로 잰다 |
 | sky.js / music.js / horde.js / decor.js | 날씨와 하늘 / 음악 / 새 몬스터 무리 / 지역 꾸밈과 동물 |
 | story.js | 용의 기억 장면 9개와 앨범. 시험은 `window.noTale = 1` 로 저절로 나오는 장면을, `window.noGuide = 1` 로 첫 안내를 끈다 |
 | mount.js / care.js | 탈 펫 고르기 창과 길게 누르기 / 돌보기 창, 하루에 하고 싶은 일(`S.wish`), 첫 안내. 집에 있는 펫을 돌볼 때는 `borrow` 가 잠깐 '지금 펫' 자리에 놓는다(`pet.sub.care`) |
@@ -65,6 +67,9 @@
 | tips.js | 새 놀이를 처음 만났을 때 한 번만 나오는 작은 안내. 표 `TIPS`(이미 해 봤나 `did`, 지금인가 `when`, 할 말 `t`). 본 것은 `S.seen.tip_이름`. 시험에서는 `window.noGuide = 1` 로 꺼진다 |
 | react.js | **서로 반응하는 섬.** 불, 얼음, 번개, 풀(바람), 물이 몬스터, 물건, 땅에 닿았을 때의 규칙표 `RULE` 과 숫자 `N`. 기술을 더하면 `G.react.splash(x, z, 반지름)` 을 부른다. 비가 오면 밖의 것은 모두 젖은 것으로 본다 |
 | throw.js | 들어서 던지기: 물건 표 `KIND`, 놓는 자리 `spots()`, 날아가고 구르고 뜨는 움직임 `MODE`. 새로 들 것은 `add(종류, x, z)` |
+| fishbook.js / fishart.js / fishing.js / fishdex.js | 낚시: 물고기 24종과 때, 물, 날씨의 표(`FISH`, `list`) / 물고기, 낚싯대, 찌 모형 / 던지기부터 펫 주기까지, 얼음 구멍, 낚시꾼 여울(`FISHER`) / 물고기 도감, 선물, 어항. 기록은 `S.fd`, 낚싯대는 `S.rod` |
+| wing.js / foley.js / ver.js | 관절이 있는 날개(어깨, 팔꿈치, 손목) / 걷기, 헤엄, 물에 떨어지는 소리. 땅과 날씨에 맞춘다 / 판 날짜. 손으로 고치지 않고 `npm run stamp` 로 바꾼다 |
+| giantbook.js / giantart.js / giant.js | 거대 생물: 고래와 거북의 숫자, 길, **등의 높이표** / 모형 / 자리 계산(`G.big`), 등 위에서 함께 옮기기(`moving`), 고래 피리, 거북 깨우기, 인사와 먹이. 등도 땅이다: `floorAt` 이 `G.big.top` 을 함께 본다. 지금 올라탄 생물은 `me.big`. 저장은 `S.big` |
 | engine.js | 화면 그리기, 빛, 효과, 화질 단계, `compile(o)`(처음 보일 때 멈칫하지 않게 미리 준비) |
 | game.js / state.js | 조작, 행동 버튼 누름(`tryAct`: 타고 있으면 내려서 이어 한다, 맞으면 멈춘다), 주인공 상태, 칼, 펫 공격(`petHit`, `petSkill`), 타기, 카메라 / 함께 쓰는 `G`, `me`, `pet` |
 | play.js | 할 수 있는 행동 찾기(`findCtx` → `G.ctx`, 그림은 ui.js 의 `ACT`), 몬스터 행동, 우두머리, 물건 줍기, 마을, 코스, 링, 할 일(`step`: 모자란 것부터 한 줄로 안내, `goalBeam`: 목적지 빛기둥) |
@@ -99,4 +104,4 @@ net.mjs 와 rules.mjs 는 진짜 창고 대신 내 컴퓨터의 시험용 창고
 
 ## 배포
 
-main 에 올리면 GitHub Pages 가 몇 분 안에 반영한다. 큰 변경은 가지(branch)를 만들어 확인을 받은 뒤 합친다.
+공개하기 바로 전에 `npm run stamp` 로 판 날짜를 바꾼다(설정 화면에 보인다). main 에 올리면 GitHub Pages 가 몇 분 안에 반영한다. 큰 변경은 가지(branch)를 만들어 확인을 받은 뒤 합친다.
