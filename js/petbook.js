@@ -109,6 +109,13 @@ const MYTH = { // 신수의 재주(데리고 다닐 때)
 // 위의 map 이 MYTH 보다 먼저 돌므로 여기서 채운다
 for (const p of PETS) if (p.line === 'myth') p.talent = MYTH[p.id];
 export const PET = Object.fromEntries(PETS.map(p => [p.id, p]));
+// ---------- 특기 ---------- 잘 맞는 무기. 계열(신수는 id)마다 정해져 있고 자라도 바뀌지 않는다. 나머지(운명의 펫과 황룡)는 모두
+const FITL = { blade: ['skull', 'aurum', 'sea', 'panda', 'deer', 'baekho', 'haetae', 'bulgasari', 'fenrir'], bow: ['volt', 'azul', 'leaf', 'owl', 'rabbit', 'jujak', 'griffin', 'pegasus', 'samjok'], magic: ['fire', 'ice', 'star', 'fox', 'turtle', 'azure', 'hyeonmu', 'girin', 'bonghwang'] };
+export const FIT = { blade: { n: '칼', k: ['sword', 'rogue', 'tamer'], d: '검과 쌍단검', c: '#ff8a6a' }, bow: { n: '활', k: ['archer', 'tamer'], d: '활', c: '#7ed06a' }, magic: { n: '마법', k: ['mage', 'tamer'], d: '지팡이', c: '#b08aff' }, all: { n: '모두', k: ['sword', 'archer', 'rogue', 'mage', 'tamer'], d: '모든 무기', c: '#ffd23a' } };
+export const fitOf = id => { const p = PET[id]; if (!p) return 'all'; const k = p.line === 'myth' ? p.id : p.line; return Object.keys(FITL).find(f => FITL[f].includes(k)) || 'all'; }, fits = (id, kind) => FIT[fitOf(id)].k.includes(kind);
+// 맞을 때 더해지는 펫 공격. 봉은 조련사의 힘이 이미 있어 더하지 않는다
+export const fitMul = (id, kind) => kind === 'tamer' || !fits(id, kind) ? 1 : fitOf(id) === 'all' ? 1.05 : 1.15;
+export const fitSay = id => { const f = fitOf(id); return f === 'all' ? '어떤 무기와도 잘 맞는 아이입니다.' : f === 'magic' ? '지팡이와 잘 맞는 아이입니다.' : f === 'bow' ? '활과 잘 맞는 아이입니다.' : '검, 쌍단검과 잘 맞는 아이입니다.'; };
 export const RIDE = p => p.line === 'myth' || p.st === 3; // 다 자란 펫과 신수는 탈 수 있다
 export const FLY = p => ['azure', 'gold', 'jujak', 'bonghwang', 'samjok', 'griffin', 'pegasus', 'owl3', 'dragon'].includes(p.id) || (DRAKE.includes(p.line) && p.st === 3);
 // 싸움 힘. 이야기 펫과 견주어 비슷하게, 전설이라도 1.25배를 넘지 않게 해서 아끼는 펫을 계속 쓸 수 있게 한다

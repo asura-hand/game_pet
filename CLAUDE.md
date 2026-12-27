@@ -47,6 +47,7 @@
 | beast.js / baked.js / anim.js / cast.js / pack.js / bosses.js | 미리 구운 펫 읽기와 만들기 / 필요한 모형만 받기(`prep`) / 뼈대 동작 / 주인공 새 모습 / 몬스터와 마을 사람 모형 / 우두머리 모형 |
 | gear.js / wear.js / job.js | 장비와 펫 옷 모형, 손에 쥐이기 / 옷장과 상점 / 무기 다섯 종류의 공격과 옷 모양 다섯(직업은 없앴다. `S.hero.job` 은 옷 모양이다) |
 | armory.js / arms.js / hands.js / smithy.js | **무기 56가지.** 표와 규칙(화면 없음. 가리키는 이름은 `sword.4` 나 `#번호`) / 모형 / 바꿔 들기, 특별한 힘, 세상에서 쓰는 법, 얻기, 찜 / 대장간 화면과 진열벽. 모형을 바꾸면 `node tools/bakearms.mjs` 로 작은 그림을 다시 만든다 |
+| pair.js / kit.js | 함께 기술 셋(펫의 특기는 petbook.js 의 `FIT`) / 무기마다 한 벌(`S.kit`), 추천 카드, 펫과 옷 바꾸기. 시험에서는 `window.kitCard = 1` 이어야 카드가 나온다 |
 | fit.js | 이 기기에 맞는 화질 찾기('자동'일 때만). 값은 기기에만 둔다 |
 | homely.js / room.js / inside.js | 가구 놓기 규칙 / 방과 가구 모형 / 집 안에서 하는 일 |
 | vein.js | 캔 광석이 다시 자라는 모습(밑동, 세 단계, 남은 시간). 시간은 실제로 흐른 시간 `E.real` 로 잰다 |

@@ -1,6 +1,6 @@
 # 앞으로 할 일
 
-1단계(그래픽, 스태미나, 던지기, 반응하는 섬, 눈, 펫이 되기)와 2단계(낚시와 도감, 하늘 고래, 숲 거북)는 끝났다. 설계는 [PLAY-1.md](PLAY-1.md)와 [PLAY-2.md](PLAY-2.md), 정한 까닭은 [PROGRESS.md](PROGRESS.md)에 있다.
+1단계(그래픽, 스태미나, 던지기, 반응하는 섬, 눈, 펫이 되기), 2단계(낚시와 도감, 하늘 고래, 숲 거북), 무기 56가지와 펫의 특기, 한 벌은 끝났다. 설계는 [PLAY-1.md](PLAY-1.md), [PLAY-2.md](PLAY-2.md), [WEAPON.md](WEAPON.md), 정한 까닭은 [PROGRESS.md](PROGRESS.md)에 있다.
 
 ## 다음 단계
 
