@@ -17,7 +17,7 @@
 | 자동 시험 | `npm install` 한 번, 그다음 `npm test` (설치된 크롬 사용, 화면은 tests/out). tests/all.mjs 의 목록(약 50묶음)을 셋씩 함께 돌린다. 15~20분 걸리니 뒤에서 돌리고, **도는 동안 js 파일을 고치지 않는다** |
 | 한 부분만 시험 | `node tests/bond.mjs 돌보기` 처럼 파일 이름 뒤에 부분 이름. 뒤에 `390 844` 를 붙이면 휴대폰 크기 |
 | 그림 여러 장 모아 보기 | `node tests/sheet.mjs z1:4:그림이름,그림이름` → tests/out/z1.png |
-| 무거운 곳 다섯 재기 | `node tests/perf.mjs` |
+| 무거운 곳 다섯 재기 | `node tests/perf.mjs`. 90만과 400을 넘으면 떨어지는 시험은 `node tests/weight.mjs [hi\|low]` |
 | 도감 그림 다시 만들기 | `node tools/bakepics.mjs` (펫 모양을 바꿨을 때) |
 | 진짜 창고의 규칙 확인 | 환경변수 `LIVE=1` 을 주고 `node tests/rules.mjs` (시험 기록이 조금 남는다. 규칙을 게시한 뒤에만) |
 | 파일 연결 검사 | `npm run check` |
