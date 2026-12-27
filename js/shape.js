@@ -1,7 +1,9 @@
 // 재질과 모형 도구. 모든 물체는 여기서 매끈한 3D 애니메이션 느낌으로 만든다.
 import * as THREE from 'three';
 
-export const U = { time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color(1, 1, 1) }, fogSun: { value: new THREE.Color(1, 0.8, 0.6) }, rim: { value: new THREE.Color(0.5, 0.6, 0.8) }, glow: { value: 1 }, bump: { value: 1 }, foc: { value: new THREE.Vector3(0, 0, -999) } };
+export const U = { time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color(1, 1, 1) }, fogSun: { value: new THREE.Color(1, 0.8, 0.6) }, rim: { value: new THREE.Color(0.5, 0.6, 0.8) }, glow: { value: 1 }, bump: { value: 1 }, foc: { value: new THREE.Vector3(0, 0, -999) }, night: { value: 0 }, lamp: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, cover: { value: 0 }, spots: [], map: { value: null }, trail: { value: null }, trailC: { value: new THREE.Vector2(1e6, 0) } };
+// 불빛이 나는 자리를 적어 둔다(모형, 그 안의 자리, 번짐의 크기, 세기)
+export const spot = (o, x, y, z, r = 1.7, k = 1) => { U.spots.push([new WeakRef(o), new THREE.Vector3(x, y, z), r, k]); return o; };
 export const uCave = { day: { value: new THREE.Color() }, inn: { value: 0 }, lamp: { value: 1 } }; // 광산 안의 빛: 입구 햇빛, 안에 있는 정도, 등불 흔들림
 const ld = new THREE.TextureLoader(), url = n => new URL('../tex/' + n, import.meta.url).href; export const loading = [];
 function tex(n, { srgb = false, wrap = true } = {}) { let ok; loading.push(new Promise(r => ok = r)); const t = ld.load(url(n), ok, undefined, ok); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -12,7 +14,11 @@ const COMMON = `
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uFogSun; uniform vec3 uRim; uniform float uTime;
 float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
- return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
+ return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
+// 바위 덩어리: 가까운 두 칸까지의 거리와 그 칸의 제비뽑기 값(xy 거리, zw 값). 가벼우려고 여덟 칸만 본다
+vec4 blocks(vec3 p, out vec3 rd){ vec3 b = floor(p - .5), f = p - b; float a = 9., c = 9.; vec3 id = vec3(0.); for (int i = 0; i < 8; i++) { vec3 o = vec3(i & 1, (i >> 1) & 1, (i >> 2) & 1), q = b + o; vec3 r = vec3(h31(q + .13), h31(q.yzx + 7.7), h31(q.zxy + 3.1)); vec3 e = o + .5 + (r - .5) * .72 - f; float d = dot(e, e); if (d < a) { c = a; a = d; id = r; } else if (d < c) c = d; } rd = id; return vec4(sqrt(a), sqrt(c), id.xy); }
+// 구름 그림자: 해를 가린 구름이 땅 위로 천천히 지나간다
+float cloudSh(vec3 w){ vec2 q = w.xz * .011 + vec2(uTime * .010, uTime * .004); return smoothstep(.50, .70, vn(vec3(q, 1.7)) * .72 + vn(vec3(q * 2.9, 5.3)) * .28); }`;
 export const WINDV = `
   float ph = 0.0;
   #ifdef USE_INSTANCING
@@ -21,33 +27,35 @@ export const WINDV = `
   float hh = max(0.0, transformed.y - 0.8);
   float wv = sin(uTime * 1.2 + ph) * 0.5 + sin(uTime * 2.3 + ph * 1.7) * 0.22;
   transformed.xz += vec2(1., .6) * wv * hh * uWind; transformed += sin(uTime * 3.1 + position.yzx * 3.7 + ph) * uWind * 1.1 * step(.8, position.y);`;
+const s0 = m => { const o = m.onBeforeCompile; m.onBeforeCompile = s => { o(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += uSunCol * spk * 5.;\n#include <opaque_fragment>'); }; };
 export function film(m, { rim = 0.5, back = 0.3, wind = 0, surf = '', vhead = '', vbody = '', fhead = '', normal = '', key = '', uni = {} } = {}) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uTime: U.time, uSunDir: U.sunDir, uSunCol: U.sunCol, uFogSun: U.fogSun, uRim: U.rim, uBump: U.bump, uWind: { value: wind }, tClay: { value: TEX.clay }, tWood: { value: TEX.wood } }, uni);
+    Object.assign(s.uniforms, { uTime: U.time, uSunDir: U.sunDir, uSunCol: U.sunCol, uFogSun: U.fogSun, uRim: U.rim, uBump: U.bump, uNight: U.night, uCover: U.cover, uLamp: U.lamp, uWind: { value: wind }, tClay: { value: TEX.clay }, tWood: { value: TEX.wood } }, uni);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform float uWind; varying vec3 vP; varying vec3 vPN;\n' + vhead).replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = position; vPN = normal;' + vbody + (wind ? WINDV : ''));
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP; varying vec3 vPN; uniform float uBump; uniform sampler2D tClay; uniform sampler2D tWood;\n' + COMMON + fhead)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP; varying vec3 vPN; uniform float uBump; uniform float uNight; uniform float uCover; uniform vec4 uLamp[8]; uniform sampler2D tClay; uniform sampler2D tWood;\n' + COMMON + fhead)
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + surf).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal)
       .replace('#include <opaque_fragment>', `
  vec3 sdV = normalize((viewMatrix * vec4(uSunDir, 0.)).xyz); vec3 vd = normalize(vViewPosition);
  float fr = pow(1. - max(0., dot(normal, vd)), 3.); float upk = .5 + .5 * dot(normal, normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz));
  outgoingLight += (diffuseColor.rgb * .6 + .12) * uRim * fr * upk * ${rim.toFixed(2)} * 1.6;
  outgoingLight += diffuseColor.rgb * uSunCol * (max(0., dot(-normal, sdV) * .5 + .3) * ${back.toFixed(2)} * (.4 + 1.1 * pow(max(0., dot(-vd, sdV)), 3.)));
+{ vec3 wpos = cameraPosition - vViewPosition * mat3(viewMatrix); if (uBump > .5) outgoingLight *= 1. - .34 * cloudSh(wpos) * clamp(uSunCol.g, 0., 1.); if (uNight > .02) { vec3 lw = vec3(0.); for (int i = 0; i < 8; i++) { vec4 l = uLamp[i]; if (l.w < .01) continue; vec3 dl = l.xyz - wpos; float r2 = dot(dl, dl); if (r2 > 90.) continue; float at = 1. - r2 / 90.; vec3 dv = normalize((viewMatrix * vec4(dl, 0.)).xyz); lw += at * at * at * l.w * (.35 + .75 * max(0., dot(normal, dv))) / (1. + r2 * .06); } outgoingLight += diffuseColor.rgb * vec3(1., .56, .22) * lw * uNight * 1.15; } }
 #include <opaque_fragment>`)
       .replace('#include <fog_fragment>', `
 #ifdef USE_FOG
  float ff = 1. - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth); float sg = pow(max(0., dot(-vd, sdV)), 6.);
- gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, uFogSun, sg * .75), ff);
+ gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, uFogSun, sg * .75), clamp(ff + (1. - ff) * .26 * smoothstep(35., 190., vFogDepth) * exp(-.05 * max(0., (cameraPosition - vViewPosition * mat3(viewMatrix)).y)), 0., 1.));
 #endif`);
-  }; m.customProgramCacheKey = () => 'film' + key + rim + back + (wind ? 1 : 0); return m;
+  }; if (key.startsWith('land')) s0(m); m.customProgramCacheKey = () => 'film' + key + rim + back + (wind ? 1 : 0); return m;
 }
 // 표면 질감: 면 방향에 맞춰 재질 그림 한 장을 입힌다
 const DET = (t, sc, k, tone) => ({ surf: `
- vec3 an = abs(vPN); vec2 duv = an.y > max(an.x, an.z) ? vP.xz : an.x > an.z ? vP.zy : vP.xy; vec3 dt = texture2D(${t}, duv * ${sc}).rgb; diffuseColor.rgb *= mix(1., .62 + dt.b * .76, ${tone});`,
+ vec3 an = abs(vPN); vec2 duv = an.y > max(an.x, an.z) ? vP.xz : an.x > an.z ? vP.zy : vP.xy; vec3 dt = texture2D(${t}, duv * ${sc}).rgb; diffuseColor.rgb *= mix(1., .62 + dt.b * .76, ${tone}); if (uCover > .01) { float up = dot(normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.90, .95, 1.), smoothstep(.95 - uCover * .5, 1.12 - uCover * .5, up + dt.b * .22) * .94); }`,
   normal: ` { vec2 g = (dt.rg - .5) * ${k} * uBump; vec3 tx = normalize(dFdx(vViewPosition) + 1e-6), ty = normalize(cross(normal, tx)); normal = normalize(normal + tx * g.x + ty * g.y); }` });
 const std = o => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, ...o });
 export const solid = film(std(), { ...DET('tClay', '.55', '.9', '.7'), key: 's' });
 export const wood = film(std(), { ...DET('tWood', 'vec2(.9,.35)', '.9', '1.'), key: 'w' });
-export const leafM = film(std({ map: TEX.leaves, alphaTest: 0.42 }), { rim: 0.12, back: 0.85, wind: 0.03, key: 'l' });
+export const leafM = film(std({ map: TEX.leaves, alphaTest: 0.42 }), { rim: 0.12, back: 0.85, wind: 0.03, key: 'l', uni: { uMap: U.map }, fhead: 'uniform sampler2D uMap;', surf: ' { vec3 wq = cameraPosition - vViewPosition * mat3(viewMatrix); vec4 mc = texture2D(uMap, (wq.xz + 256.) / 512.); float sn = max(smoothstep(.62, .8, min(mc.r, mc.b)), uCover); if (sn > .01) { float up = dot(normalize(vNormal), normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz)); float cv = smoothstep(.18, .5, up + (diffuseColor.g - .35) * .5 + (vn(wq * 1.6) - .5) * .5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.90, .95, 1.), cv * sn * .92); } }' });
 { const o = leafM.onBeforeCompile; leafM.onBeforeCompile = s => { o(s); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;').replace('#include <map_fragment>', 'float cd = length(vViewPosition), ig = fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584)))); if (cd < 4.6 && ig > smoothstep(3., 4.6, cd)) discard; { float ft = dot(-vViewPosition, uFoc) / dot(uFoc, uFoc); if (ft < 1.05 && ig > smoothstep(1.3, 2.3, length(-vViewPosition - uFoc * ft))) discard; }\n#include <map_fragment>').replace('#include <common>', '#include <common>\nuniform vec3 uFoc;'); s.uniforms.uFoc = U.foc; }; }
 // 카메라 앞을 가리는 것은 비치게(광산의 기둥, 등불, 돌). ds 는 카메라까지 거리
 export const FADE = 'float ig = fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584)))), ft = dot(-vViewPosition, uFoc) / dot(uFoc, uFoc); if (ig > smoothstep(.8, 1.9, ds) || (ft < .9 && ig > smoothstep(.75, 1.35, length(-vViewPosition - uFoc * ft)))) discard;';

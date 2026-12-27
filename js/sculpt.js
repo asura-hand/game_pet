@@ -1,7 +1,7 @@
 // 점토를 빚듯 덩어리를 부드럽게 이어 붙여 캐릭터를 만든다.
 // 덩어리(공, 관)의 거리 함수를 합친 뒤 표면을 뽑아내고, 관절에 자동으로 연결한다.
 import * as THREE from 'three';
-import { film, U } from './shape.js';
+import { MR } from './water.js'; import { film, U } from './shape.js';
 const C = new THREE.Color();
 export const ball = (e, r, c, b, o = {}) => ({ e, r: typeof r === 'number' ? [r, r, r] : r, c, b, k: 0.08, ...o });
 export const tube = (a, z, ra, rb, c, b, o = {}) => ({ a, z, ra, rb, c, b, k: 0.08, ...o });
@@ -44,11 +44,14 @@ const lenU = [], furUni = { uLen: { value: 0.09 }, uDen: { value: 74 } };
 const furBase = film(new THREE.MeshLambertMaterial({ vertexColors: true }), { rim: 0.5, back: 0.3, key: 'furb', surf: ' diffuseColor.rgb *= .62 + .3 * vn(vP * 50.);' });
 const furM = film(new THREE.MeshLambertMaterial({ vertexColors: true }), { rim: 0.9, back: 0.55, key: 'furs', ...FURV, uni: furUni, fhead: 'varying float vS; varying float vF; uniform float uDen;', surf: ` { float s = vn(vP * uDen) * .68 + vn(vP * uDen * 2.1 + 7.) * .32; if (vF < .04 || s < mix(.27, .74, vS)) discard; float t = vn(vP * 9.); diffuseColor.rgb *= mix(.66, 1.2, vS) * (.9 + .2 * t); }` });
 export const furSet = { shells: 14 };
+// 털은 겹겹이 그려서 가장 무겁다. 화면 뒤쪽이면 그리지 않고, 멀거나 물에 비친 모습이면 몇 겹만 그린다
+function furLod(r, s, c, g) { const m = this.matrixWorld.elements, e = c.matrixWorld.elements, x = m[12] - e[12], y = m[13] - e[13], z = m[14] - e[14], d = Math.hypot(x, y, z), f = -(x * e[8] + y * e[9] + z * e[10]), n = this.keep = g.instanceCount; g.instanceCount = f < -4 - Math.hypot(m[0], m[1], m[2]) * 3 ? 0 : MR.pass || d > 44 ? Math.min(n, 2) : d > 26 ? Math.ceil(n / 2) : n; }
+function furBack(r, s, c, g) { g.instanceCount = this.keep; }
 // 뼈대: [{p:[x,y,z], parent}]
 export function rig(geo, defs, { fur = false, scale = false, cast = true } = {}) {
   const bones = defs.map((d, i) => { const b = new THREE.Bone(), q = d.parent !== undefined ? defs[d.parent].p : [0, 0, 0]; b.position.set(d.p[0] - q[0], d.p[1] - q[1], d.p[2] - q[2]); b.userData.o = b.position.clone(); return b; }); const root = new THREE.Group(); defs.forEach((d, i) => d.parent !== undefined ? bones[d.parent].add(bones[i]) : root.add(bones[i])); root.updateMatrixWorld(true);
-  const sk = new THREE.Skeleton(bones), m = new THREE.SkinnedMesh(geo, fur ? furBase : scale ? scaleM : skinM); m.bind(sk, new THREE.Matrix4()); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; root.add(m); let shells = null;
-  if (fur && furSet.shells > 0) { const n = furSet.shells, g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setAttribute('shell', new THREE.InstancedBufferAttribute(Float32Array.from({ length: n }, (_, i) => (i + 1) / n), 1)); g.instanceCount = n; shells = new THREE.SkinnedMesh(g, furM); shells.bind(sk, new THREE.Matrix4()); shells.receiveShadow = true; shells.frustumCulled = false; shells.castShadow = false; root.add(shells); }
+  const sk = new THREE.Skeleton(bones), m = new THREE.SkinnedMesh(geo, fur ? furBase : scale ? scaleM : skinM); m.bind(sk, new THREE.Matrix4()); m.castShadow = cast; m.receiveShadow = true; /* 화면 밖에 있으면 그리지 않게 넉넉한 공으로 어림한다(움직임과 날개까지 들어가게) */ if (!geo.boundingSphere) geo.computeBoundingSphere(); const BS = geo.boundingSphere.clone(); BS.radius = BS.radius * 1.8 + 0.4; m.boundingSphere = BS; root.add(m); let shells = null;
+  if (fur && furSet.shells > 0) { const n = furSet.shells, g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setAttribute('shell', new THREE.InstancedBufferAttribute(Float32Array.from({ length: n }, (_, i) => (i + 1) / n), 1)); g.instanceCount = n; shells = new THREE.SkinnedMesh(g, furM); shells.bind(sk, new THREE.Matrix4()); shells.receiveShadow = true; shells.boundingSphere = BS; shells.castShadow = false; shells.onBeforeRender = furLod; shells.onAfterRender = furBack; root.add(shells); }
   const attach = (b, o, p) => { const w = defs[b].p; o.position.set(p[0] - w[0], p[1] - w[1], p[2] - w[2]); bones[b].add(o); return o; }; return { root, bones, mesh: m, shells, attach };
 }
 export const freeRig = o => o?.traverse(m => { if (m.isMesh) { if (!m.geometry.userData.keep) m.geometry.dispose(); m.skeleton?.dispose(); } });
