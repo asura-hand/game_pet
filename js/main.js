@@ -62,6 +62,8 @@ async function load(slots) { if (opening) return; let i, k, o, s; const FULL = '
 // 저장이 바뀌었을 때: 처음 화면이면 칸을 다시 그리고, 놀던 중이면 새 저장으로 다시 연다
 const moved = (i, slots, H) => { if (G.mode !== 'title') { UI.flash('고른 저장으로 다시 엽니다'); sessionStorage.setItem('go', i); setTimeout(() => location.reload(), 900); } else if (!opening && !$('title').hidden) UI.title(slots, H); };
 // 새 모험을 누르면 인물을 고르기 전에 시작 장면부터 본다
+// 앨범에서 시작 장면 다시 보기. 끝나면 하던 자리로 돌아온다
+G.replay = async () => { if (G.mode !== 'play') return false; G.save(1); UI.hud(false); await Op.warm(); const full = await Op.play({ again: 1 }); await UI.fade(() => { Op.close(); camS.snap(); G.calm = E.time + 2.5; UI.hud(true); }); return full; };
 async function opening1() { const S = G.S; G.S ||= R.newGame({ id: 'riya', job: 'sword' }, ''); actors.forEach(a => a.visible = false); UI.wait?.(1); await Op.warm(); const full = await Op.play(); await UI.fade(() => { Op.close(); G.S = S; }); return full; }
 // 장면이 끝난 바위 앞에서 정한다. 0 이면 첫 화면으로 돌아간다
 function camp(k) { const d = Op.camp(k); if (d) TP.set(d.x, d.y, d.z); else TP.copy(TP0); if (G.tHero) G.tHero.visible = !!k; if (!k) { camp0 = 0; showId = ''; } lodT = 0; }
