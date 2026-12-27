@@ -1,7 +1,7 @@
 // 자라는 장면과 새 모습을 만나는 장면. 언제 자라는지는 raise.js(grew)와 grow.js(nextReady)가 정한다
 import { E, $, TAU, lerp, ss, rnd, wait, quiet, scene, cam, burst, ring, spark, snapshot } from './engine.js';
 import { heightAt } from './land.js'; import * as R from './rules.js'; import * as A from './grow.js'; import { PET } from './petbook.js'; import * as Snd from './audio.js'; import * as UI from './ui.js'; import { buildAura } from './models.js'; import { freeRig } from './sculpt.js'; import { josa } from './life.js';
-import { G, me, pet } from './state.js'; import { hold, later, unride, evoRef, ride, camS } from './game.js'; import * as Q from './raise.js';
+import { G, me, pet } from './state.js'; import { hold, later, unride, evoRef, ride, camS } from './game.js'; import * as Q from './raise.js'; import { hold as shadow, sneeze } from './same.js'; import { tx } from './again.js';
 const { FORMS } = R, S = () => G.S; let skip = 0;
 // 기다리되, 건너뛰기를 누르면 바로 넘어간다
 const gw = s => new Promise(r => { let t = quiet ? s * 0.25 : s; const f = () => { t -= 0.05; if (t <= 0 || skip) r(); else later(0.05, f); }; later(0.05, f); });
@@ -16,8 +16,8 @@ function finish(V) { scene.remove(V.au); evoRef.v = null; pet.act = null; pet.tw
 
 // 새 모습: 언제나 아기로 만난다
 export async function evolve(k) {
-  G.bond?.note('evolve'); const s = S(), F = FORMS[k], w0 = Q.read(s); if (!w0.p) Q.mark(w0, w0.age, pet.u.top); const from = w0.p ? '' : w0.name; if (w0.p) { s.out = -1; await Q.bring(); } const V = stage(pet.u.top); Snd.play('evolve'); A.startForm(s, k); const w = Q.read(s), mk = Q.make(w); await glow(V, 1, 1.7); const o = await mk; await gw(0.25); Q.setPet(o, w); pet.o.position.copy(pet.p); V.to = pet.u.top; pose('howl'); pet.u.squash(5); Snd.play('win'); flash(1); Q.mark(w, 1, pet.u.top); await glow(V, 0, 0.7); await gw(0.9);
-  const [y, a] = A.plan(k, s.fs[k]); await UI.evolved({ name: w.kind, skill: from ? josa(`다 자란 ${from}(이)가 새 모습으로 깨어났습니다`) : '새로운 모습', field: josa(`소년이 되면(${A.lvT(y)}) ${F.skill}: ${F.field}`), act: `${A.lvT(a)}에 어른이 됩니다`, small: '다시 아기부터' }, k); finish(V); if (F.ride) UI.flash(josa(`${w.name}(은)는 아직 어려서 못 탑니다. ${A.atLv(y)} 태워 줍니다`));
+  G.bond?.note('evolve'); const s = S(), F = FORMS[k], w0 = Q.read(s); if (!w0.p) Q.mark(w0, w0.age, pet.u.top); const from = w0.p ? '' : w0.name; if (w0.p) { s.out = -1; await Q.bring(); } const V = stage(pet.u.top); shadow(0.95); Snd.play('evolve'); A.startForm(s, k); const w = Q.read(s), mk = Q.make(w); await glow(V, 1, 1.7); const o = await mk; await gw(0.25); Q.setPet(o, w); pet.o.position.copy(pet.p); V.to = pet.u.top; pose('howl'); pet.u.squash(5); Snd.play('win'); flash(1); Q.mark(w, 1, pet.u.top); await glow(V, 0, 0.7); await gw(0.9);
+  const [y, a] = A.plan(k, s.fs[k]); await UI.evolved({ name: w.kind, skill: tx(from ? josa(`다 자란 ${from}(이)가 새 모습으로 깨어났습니다`) : '새로운 모습', from ? josa(`다 자란 ${from}(이)가 힘을 하나 되찾았습니다`) : '힘을 하나 되찾았습니다'), field: josa(`소년이 되면(${A.lvT(y)}) ${F.skill}: ${F.field}`), act: `${A.lvT(a)}에 어른이 됩니다`, small: tx('다시 아기부터', '힘을 하나 되찾았다') }, k); shadow(0); finish(V); if (tx(0, 1)) later(1.1, () => sneeze()); if (F.ride) UI.flash(josa(`${w.name}(은)는 아직 어려서 못 탑니다. ${A.atLv(y)} 태워 줍니다`));
 }
 // 나이를 먹는 장면: 기지개 → 몸이 부풀 듯 자란다 → 한 바퀴 → 새로 할 수 있는 일
 export async function growUp() {
@@ -36,4 +36,4 @@ const card = ({ k, n, pics, d, nx, ride: rd }) => new Promise(r => { const e = $
 export function tickGrow() { const s = S(); if (Q.grew()) { growUp(); return true; } if (A.nextReady(s) && s.later !== s.top + 1) { meetAsk(); return true; } const w = { f: s.top }; if ((s.out >= 0 || s.form !== s.top) && Q.growLeft(w) && told !== s.top + '/' + A.formAge(s, s.top)) { told = s.top + '/' + A.formAge(s, s.top); UI.flash(josa(`${Q.formName(s, s.top)}(이)가 자랄 준비를 마쳤습니다. 펫 창에서 함께 다녀 보세요`)); } return false; }
 let told = '';
 // 새 모습 만나기: 스스로 고른다. 이전 펫은 그대로 있어서 언제든 바꿀 수 있다
-export function meetAsk() { const s = S(), k = s.top + 1, F = FORMS[k], to = A.nameAt(F.id, 1, 1); Snd.play('quest'); return UI.choice('새 모습', josa(`${Q.formName(s, s.top)}(이)가 다 자랐습니다. 새로운 모습, ${to}(을)를 만날까요? 지금 펫은 사라지지 않습니다. 펫 창에서 언제든 다시 바꿀 수 있습니다.`), [['새 모습 만나기', josa(`${to}(과)와 처음부터 함께 자랍니다`), () => { s.later = 0; later(0.1, () => evolve(k)); }], ['지금 펫과 더 지내기', '나중에 메뉴의 펫 창에서 만날 수 있습니다', () => { s.later = k; G.save(1); UI.flash('메뉴의 펫 창에서 언제든 새 모습을 만날 수 있습니다'); }]]); }
+export function meetAsk() { const s = S(), k = s.top + 1, F = FORMS[k], to = A.nameAt(F.id, 1, 1); Snd.play('quest'); return UI.choice(tx('새 모습', '힘을 되찾을 때'), josa(tx(`${Q.formName(s, s.top)}(이)가 다 자랐습니다. 새로운 모습, ${to}(을)를 만날까요? 지금 펫은 사라지지 않습니다. 펫 창에서 언제든 다시 바꿀 수 있습니다.`, `${s.n0 || Q.formName(s, s.top)}의 힘이 하나 돌아오려고 합니다. ${to}의 모습이 될까요? 지금 펫은 사라지지 않습니다. 언제든 이 모습으로 돌아올 수 있습니다.`)), [['새 모습 만나기', josa(`${to}(과)와 처음부터 함께 자랍니다`), () => { s.later = 0; later(0.1, () => evolve(k)); }], ['지금 펫과 더 지내기', '나중에 메뉴의 펫 창에서 만날 수 있습니다', () => { s.later = k; G.save(1); UI.flash('메뉴의 펫 창에서 언제든 새 모습을 만날 수 있습니다'); }]]); }

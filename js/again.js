@@ -5,3 +5,5 @@ export const ON = OPEN || /[?&]again=1(&|$)/.test(location.search), TEST = ON &&
 export const KEY = TEST ? 'dragon-again-test' : 'mouse-dragon-v1', TITLE = '드래곤 어게인', SUB = '내 용이 작아졌다';
 // 이야기에 나오는 이름. 여기만 고치면 모두 바뀐다
 export const FRIEND = '시온', WHITE = '하늬', FOE = '녹스';
+// 문이 열리기 전에는 옛 글, 열린 뒤에는 새 글
+export const tx = (old, now) => ON ? now : old;
