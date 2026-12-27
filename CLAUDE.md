@@ -61,7 +61,7 @@
 | game.js / state.js | 조작, 주인공 상태, 칼, 펫 공격(`petHit`, `petSkill`), 타기, 카메라 / 함께 쓰는 `G`, `me`, `pet` |
 | play.js | 몬스터 행동, 우두머리, 물건 줍기, 마을, 코스, 링, 할 일(`step`: 모자란 것부터 한 줄로 안내, `goalBeam`: 목적지 빛기둥) |
 | ui.js / viewer.js / audio.js / save.js / main.js | 화면과 창 / 창 안의 3D 보기 / 소리 / 기기 저장과 저장 코드(`DRAGON1`) / 시작과 반복 |
-| net.js / netui.js | **인터넷 저장**(이름 + 숫자 4자리, Firebase Firestore) / 숫자판과 두 저장 고르는 창 |
+| net.js / netui.js | **인터넷 저장**(이름 + 숫자 4자리, Firebase Firestore) / 숫자판과 두 저장 고르는 창, 이어하기 칸에 쓴 것 나누기(`split`: 이름1234, 저장 코드) |
 
 `firestore.rules` 는 창고의 보안 규칙이다. 파일을 고쳐도 저절로 바뀌지 않는다. 시험을 통과시킨 뒤 Firebase 화면(프로젝트 gamepet-12feb, Firestore, 규칙)에 넣고 게시해야 한다.
 
