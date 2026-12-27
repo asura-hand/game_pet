@@ -1,7 +1,7 @@
 {
-  "name": "생쥐, 용이 되다",
-  "short_name": "생쥐와 용",
-  "description": "작은 생쥐를 용으로 키우는 3D 오픈월드 모험",
+  "name": "드래곤 어게인: 내 용이 작아졌다",
+  "short_name": "드래곤 어게인",
+  "description": "생쥐가 된 내 용을 다시 키우는 3D 오픈월드 모험",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
@@ -11,9 +11,9 @@
   "theme_color": "#14201f",
   "categories": ["games"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/again-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/again-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/again-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/again-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
