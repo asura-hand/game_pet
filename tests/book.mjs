@@ -1,6 +1,6 @@
 // 도감 시험: 새 저장, 이야기 중간, 모두 모은 저장에서 도감과 자세한 쪽, 보상, 데려가기
 import { kit, oldSave } from './kit.mjs';
-const K = await kit(8432), { pg, J, run, ok } = K, shot = async n => { for (let i = 0; i < 12; i++) { await J(() => { game.step(1 / 30); game.draw(); }); await pg.waitForTimeout(15); } await pg.screenshot({ path: `tests/out/${n}.png` }); };
+const K = await kit(8841), { pg, J, run, ok } = K, shot = async n => { for (let i = 0; i < 12; i++) { await J(() => { game.step(1 / 30); game.draw(); }); await pg.waitForTimeout(15); } await pg.screenshot({ path: `tests/out/${n}.png` }); };
 try {
   const s = oldSave(); Object.assign(s, { t: Date.now(), quest: 20, base: { x: 10, z: 62, ry: 0, lv: 2 }, nest: 1, towers: [0, 1, 2], tame: { rabbit: 1 }, pets: [{ i: 'fire1', n: '루비', l: 14, e: 0, h: 20, w: {}, tr: {}, g: [[1, 1, 0.6], [2, 2, 1.7]] }, { i: 'azure', n: '', l: 1, e: 0, h: 0, w: {}, tr: {}, g: [] }], eggs: [{ k: 'ice', i: 'ice1', w: 30, d: 1, c: 1, z: 0 }], star: 2, money: 700 });
   await K.open(s); await J(() => game.menu?.('pet')); await J(async () => (await import('./js/ui.js')).menu('pet')); await pg.waitForTimeout(700); await shot('도감-들어가기', 1); await pg.locator('#pbk').click(); await pg.waitForTimeout(500); await shot('도감-폰가로', 1);

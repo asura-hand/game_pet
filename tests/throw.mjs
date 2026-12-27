@@ -1,7 +1,7 @@
 // 들어서 던지기: 상자, 통, 돌, 바위, 기절한 몬스터를 진짜 버튼으로 들고 던진다:  node tests/throw.mjs [자리|상자|통과돌|몬스터|놓기|바위] [너비 높이]
 import { kit, oldSave } from './kit.mjs'; const NM = ['자리', '상자', '통과돌', '몬스터', '놓기', '바위'], part = process.argv.slice(2).find(a => !/^\d+$/.test(a)) || '', want = n => !part || part === n, [w, h] = process.argv.slice(2).filter(a => /^\d+$/.test(a)).map(Number);
 const K = await kit(8771 + Math.max(0, NM.indexOf(part)), w ? { w, h } : {}), { pg, J, run, shot, ok, open } = K;
-const base = (x = {}) => { const S = oldSave(); return { ...S, set: { ...S.set, q: 'mid' }, day: 9, clock: 60, form: 0, out: -1, hp: 10, maxHp: 10, ...x }; };
+const base = (x = {}) => { const S = oldSave(); return { ...S, set: { ...S.set, q: 'mid' }, day: 11, clock: 60, form: 0, out: -1, hp: 10, maxHp: 10, ...x }; };
 const btn = () => J(() => ({ c: document.getElementById('bC').hidden ? '' : document.querySelector('#bC span').textContent, a: document.querySelector('#bA span').textContent, lift: game.me.lift?.k || '', st: game.me.st }));
 const press = async k => { await J(k => { game.In[k] = 1; }, k); await run(0.1); };
 // 평평한 곳에 서서 물건 하나와 몬스터 하나를 앞에 둔다

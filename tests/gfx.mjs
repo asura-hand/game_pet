@@ -1,7 +1,7 @@
 // 그래픽: 화질 셋에서 여섯 곳을 찍고 그리는 양을 재고, 눈 쌓인 마을과 '자동' 화질이 한 단계씩 내려가는지 본다:  node tests/gfx.mjs [화질|눈|자동]
 import { kit, oldSave } from './kit.mjs'; const part = process.argv[2] || '', want = n => !part || part === n, [w, h] = process.argv.slice(3).map(Number);
 const K = await kit(8751 + Math.max(0, ['화질', '눈', '자동'].indexOf(part)), w ? { w, h } : {}), { pg, J, run, shot, ok, open } = K;
-const base = () => { const S = oldSave(); S.set = { ...S.set, q: 'hi' }; S.day = 9; S.clock = 60; S.base ||= { x: 34, z: 150, ry: 0, lv: 3 }; return S; };
+const base = () => { const S = oldSave(); S.set = { ...S.set, q: 'hi' }; S.day = 17; S.clock = 60; S.base ||= { x: 34, z: 150, ry: 0, lv: 3 }; return S; };
 // [이름, x, z, 보는 방향, 날, 시각]. 광산과 집 안은 따로
 const AT = [['호수', 30, 58, Math.PI / 2, 9, 60], ['바다', 30, 222, 0, 9, 240], ['비밤마을', 8, 122, Math.PI, 12, 380], ['눈밭', 84, -70, Math.PI, 9, 60]];
 const go = (x, z, r, d, c) => J(([x, z, r, d, c]) => { game.calm = 1e9; game.foes.forEach(f => f.B || f.gone()); Object.assign(game.S, { day: d, clock: c }); game.place(x, z, r); game.camS.yaw = r + Math.PI; game.camS.pitch = 0.2; game.camS.snap(); game.SKY.snap(); }, [x, z, r, d, c]);
