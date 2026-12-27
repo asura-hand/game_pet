@@ -1,8 +1,8 @@
 // 지금 데리고 있는 펫이 누구이고, 몇 살이고, 무엇을 할 수 있는지 한곳에서 정한다(운명의 펫과 친구 펫을 같은 모양으로 다룬다)
 //  pet.w 가 그 답이다. game.js, play.js, ui.js 는 FORMS[S.form] 대신 pet.w 를 본다. 규칙의 숫자는 grow.js 와 petbook.js 에 있다
-import * as R from './rules.js'; import * as A from './grow.js'; import { PET, EL, LINES, DRAKE, skills, stats, PMAX, pneed } from './petbook.js';
-import { buildPet } from './models.js'; import { buildBeast } from './beast.js'; import { prep, petKeys } from './baked.js'; import { freeRig } from './sculpt.js'; import { dressPet } from './gear.js'; import { shine } from './shiny.js'; import { petMul } from './job.js'; import { PETGEAR } from './gearbook.js';
-import { G, me, pet } from './state.js'; import { josa } from './life.js'; import { scene, lerp, clamp, dust } from './engine.js';
+import * as R from './rules.js'; import * as A from './grow.js'; import { fitMul, PET, EL, LINES, DRAKE, skills, stats, PMAX, pneed } from './petbook.js';
+import { buildPet } from './models.js'; import { buildBeast } from './beast.js'; import { prep, petKeys } from './baked.js'; import { freeRig } from './sculpt.js'; import { dressPet } from './gear.js'; import { shine } from './shiny.js'; import { petMul, jobId } from './job.js'; import { PETGEAR } from './gearbook.js';
+import { G, me, pet } from './state.js'; import { josa } from './life.js'; import { E, scene, lerp, clamp, dust } from './engine.js';
 const { FORMS } = R, S0 = () => G.S, root = id => id.replace(/\d$/, ''), first = id => id.replace(/\d$/, '1');
 // ---------- 친구 펫의 나이 ---------- 구미호와 달토끼는 레벨 말고도 조건(prog)을 채워야 셋째 모습이 된다
 export const wall3 = (S, p) => { const q = PET[root(p.i) + '3']; if (!/^(fox|rabbit)/.test(p.i) || !q?.prog) return null; const [a, b] = q.prog(S); return a < b ? { a, b, how: q.how } : null; };
@@ -20,7 +20,7 @@ const base = (l, eff) => (5 + l * 1.5) * (1 + eff * 0.35), medal = S => 1 + (S.s
 export const formAtkOf = (S, i = S.form) => base(S.lvl, A.formAtk(S, i)) * medal(S) * A.trainMul(S.tr).pow * heartMul(S.h0);
 // 갓 깨어난 아기도 주인 곁에서는 조금 힘을 낸다(레벨 차이의 40%를 메운다)
 export const palAtkOf = (S, p) => { const l = p.l + Math.max(0, S.lvl - p.l) * 0.4, P = PET[palId(S, p)]; return base(l, curve(l)) * stats(P, l).atk / (10 + l * 2.1) * medal(S) * A.trainMul(p.tr).pow * heartMul(p.h); };
-export const petAtk = (S = S0()) => Math.max(1, Math.round((pet.w?.p ? palAtkOf(S, pet.w.p) : formAtkOf(S, pet.w?.f ?? S.form)) * petMul(S) * (1 + gearSt('atk'))));
+export const petAtk = (S = S0()) => Math.max(1, Math.round((pet.w?.p ? palAtkOf(S, pet.w.p) : formAtkOf(S, pet.w?.f ?? S.form)) * petMul(S) * fitMul(pet.w?.id, jobId(S)) * (1 + gearSt('atk'))));
 // 펫 옷의 힘: 이름은 gearbook.js PETGEAR 의 st
 export const gearSt = k => { const S = S0(), w = pet.w; if (!S || !w) return 0; const q = w.p ? w.p.w : S.wear0; let v = 0; for (const s of ['hat', 'neck', 'back']) v += PETGEAR[q?.[s]]?.st?.[k] || 0; return v; };
 
@@ -58,10 +58,17 @@ const shape = w => { const s = pet.small ? 1 : 0, t = s ? 0.12 : w.t, k = s ? 1 
 // 거대한 펫은 마을, 광산, 집에서는 작은 모습의 그림자로 따라온다
 export function mini(on) { if (!!pet.small === !!on) return; pet.small = on ? 1 : 0; pet.alt = 0; dust(pet.p.x, pet.p.y + 0.6, pet.p.z, 12, 2.4, '#fff0c8'); shape(pet.w); }
 
+// ---------- 한 벌로 바꾸기 ---------- 다른 무기의 짝을 한가할 때 하나만 미리 만들어 두고, 바꾸는 순간에는 자리만 바꾼다
+const SP = { k: '', key: '', o: null }, CDS = {}; let parking = 0; export const spare = SP;
+const dropSpare = () => { if (SP.o && SP.o !== pet.o) freeRig(SP.o); Object.assign(SP, { k: '', key: '', o: null }); };
+export async function park(k) { if (!k || k === mine() || parking) return null; const w = readK(k), key = keyOf(w); if (SP.o && SP.key === key) return null; parking = 1; try { const o = await make(w); if (!S0() || k === mine() || keyOf(readK(k)) !== key) { freeRig(o); return null; } dropSpare(); Object.assign(SP, { k, key, o }); return o; } finally { parking = 0; } }
+export const parked = k => !!SP.o && SP.key === keyOf(readK(k));
+// 자리 바꾸기. 물러난 펫의 기다리는 시간은 계속 흐른다
+export function change(k) { const S = S0(), w = readK(k), key = keyOf(w); if (!SP.o || SP.key !== key || pet.sub || pet.busy) return false; const old = { k: mine(), key: pet.key, o: pet.o }, o = SP.o; CDS[old.k] = { c: { ...pet.cds }, cd: pet.cd, g: pet.gcd || 0, t: E.time }; if (k[0] === 'p') S.out = +k.slice(1); else { S.out = -1; S.form = +k.slice(1); } A.shapeAge(o, w.t, w.k); wearOn(o, suit(w)); attach(o, w, key); Object.assign(SP, old); const c = CDS[k], d = c ? E.time - c.t : 0; pet.cds = c ? Object.fromEntries(Object.entries(c.c).map(([n, v]) => [n, v - d])) : {}; pet.cd = c ? c.cd - d : 0; pet.gcd = c ? c.g - d : 0; pet.act = null; pet.small = 0; pet.alt = 0; pet.hide = 0; pet.lap = 0; pet.sky = 0; pet.o.visible = true; if (w.ride) S.mnt = k; return true; }
 // ---------- 예전 모습이 잠깐 나와 돕는다 ----------
 const pool = {}; export const poolOf = i => pool[i]?.o;
 async function ready(i) { const w = read(S0(), i), key = w.mid; if (pool[i]?.key === key) return pool[i]; const o = await make(w); if (pool[i] && pool[i].o !== pet.o) freeRig(pool[i].o); return pool[i] = { o, key }; }
-export const clearPool = () => { if (pet.sub?.care) pet.sub.care(); for (const i in pool) { if (pool[i].o !== pet.o) freeRig(pool[i].o); delete pool[i]; } pet.sub = pet.main = null; };
+export const clearPool = () => { dropSpare(); for (const k in CDS) delete CDS[k]; if (pet.sub?.care) pet.sub.care(); for (const i in pool) { if (pool[i].o !== pet.o) freeRig(pool[i].o); delete pool[i]; } pet.sub = pet.main = null; };
 // 탈 수 없는 펫과 다닐 때 대신 태워 줄 펫을 미리 준비해 둔다(부를 때 멈칫하지 않게)
 export function warm() { const k = pick(); if (k && k !== 'ask' && k !== mine()) readyK(k).catch(() => { }); }
 // 데려온 펫도 잠깐 나와 태워 준다. 모형은 하나만 남겨 둔다
@@ -95,7 +102,7 @@ export function when(n) { const S = S0(), F = FORMS[n]; if ((S.top || 0) < n) re
 // ---------- 경험치 ---------- 데리고 다니는 친구는 모두, 집에 있는 친구는 20%(돌볼 것이 있으면 조금 더)
 export const homeRate = S => Math.min(0.5, 0.2 + 0.05 * ['petbed', 'petplay', 'bed_princess', 'kitchen'].filter(k => S.room?.items?.some(q => q[0] === k)).length + (S.build?.some(b => b.k === 'kennel') ? 0.05 : 0));
 export function feedPal(S, p, n) { if (p.l >= PMAX) { p.e = 0; return 0; } const a = p.l; p.e = (p.e || 0) + n; while (p.l < PMAX && p.e >= pneed(p.l)) { p.e -= pneed(p.l); p.l++; } if (p.l >= PMAX) p.e = 0; p.e = Math.round(p.e * 10) / 10; return p.l - a; }
-export function share(n) { const S = S0(), g = 1 + tal('gold') * 0.3, L = []; (S.pets || []).forEach((p, i) => { const out = i === S.out, k = (out ? 1 : homeRate(S)) * A.catchUp(p.l, S.lvl) * g, up = feedPal(S, p, n * k); if (up) L.push({ p, up, out }); }); return L; }
+export function share(n) { const S = S0(), g = 1 + tal('gold') * 0.3, L = []; (S.pets || []).forEach((p, i) => { const out = i === S.out, tg = G.tagged, k = (tg ? out ? 0.5 : Math.max(tg.i === i ? 0.5 : 0, homeRate(S)) : out ? 1 : homeRate(S)) * A.catchUp(p.l, S.lvl) * g, up = feedPal(S, p, n * k); if (up) L.push({ p, up, out }); }); return L; }
 
 // ---------- 자란 기록 ---------- [날, 나이, 키(m), 모습 번호]. 처음 만난 날과 견주고, 키 재기 기둥에 남긴다
 export const logOf = w => { const S = S0(); return w.p ? (w.p.g ||= []) : (S.fg ||= []).filter(q => q[3] === w.f); };

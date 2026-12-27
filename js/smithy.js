@@ -6,7 +6,7 @@ export const cell = r => { const p = parse(r), i = p.named !== undefined ? 50 + 
 // ---------- 화면 ----------
 let kd = 'sword'; export const kindTab = k => { if (k) kd = k; return kd; }, openAt = () => { const p = Ar.cur(S()); kd = p.named !== undefined ? 'named' : p.k; };
 export const kindSeg = () => `<div class="seg ks">${[...KINDS.map(k => [k, KIND[k].n]), ['named', '이름난 무기']].map(([k, n]) => `<button data-kd="${k}" class="${k === kd ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-export const head = () => { const s = S(), t = Ar.title(s); return `<p class="ah"><b>모은 무기 ${Ar.count(s)} / ${Ar.TOTAL}</b>${t ? ` · ${t[1]}` : ''}</p>`; };
+export const head = () => { const s = S(), t = Ar.title(s); return `<p class="ah"><b>모은 무기 ${Ar.count(s)} / ${Ar.TOTAL}</b>${t ? ` · ${t[1]}` : ''}</p>${kd === 'named' ? '' : G.kit.line(kd)}`; };
 const force = r => Math.round(MAT[Ar.power(S(), r)].dmg * JOB[parse(r).k].atk);
 export const list = () => (kd === 'named' ? NAMED.map((_, i) => '#' + i) : MAT.map((_, m) => ref(kd, m))).map(r => ({ k: r, n: Ar.nameOf(r) }));
 export const badge = r => { const s = S(), h = s.hand.indexOf(r); return h === 0 ? '손에 들었음' : h === 1 ? '뒤에 멨음' : Ar.owns(s, r) ? '가지고 있음' : Ar.lock(s, r) ? '잠김' : R.won(Ar.price(s, r).cost); };

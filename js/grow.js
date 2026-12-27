@@ -6,7 +6,7 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) =>
 // ---------- 운명의 펫(FORMS 10종) ---------- S.fs[번호] = 그 모습이 된 레벨. 0 이면 예전에 이미 다 키운 것
 // gv 1: 아기, 소년, 어른을 장면으로 하나씩 보여 주는 규칙. 이 규칙이 생기기 전의 저장은 데리고 있지 않은 펫의 나이를 지금 그대로 적어 두어 어려지지 않게 한다
 export const migrate = S => { if (!S.fs) { S.fs = {}; for (let i = 0; i <= S.form; i++) S.fs[i] = 0; } S.top = Math.max(S.top || 0, S.form); if (!S.gv) { S.gv = 1; S.fg ||= []; for (let i = 0; i <= S.top; i++) if (i !== S.form || S.pets?.[S.out] || !logs(S, i).length) for (let g = 1; g <= formRaw(S, i); g++) logForm(S, i, g, 0, null); (S.pets || []).forEach((p, i) => { if (i === S.out || !PET[p?.i] || !p.g?.length) return; for (let g = 1; g <= age(PET[p.i], p.l); g++) if (!p.g.some(q => q[1] === g)) p.g.push([S.day || 1, g, 0]); }); } return S; }; // 예전 저장: 지금까지의 모습은 모두 어른으로 친다(잃는 것이 없게)
-export const startForm = (S, i) => { S.fs[i] = lvNow(S); S.top = Math.max(S.top || 0, i); S.form = i; }; // 새 모습은 언제나 아기부터
+export const startForm = (S, i) => { for (const q of Object.values(S.kit || {})) if (q.p === 'f' + S.form) q.p = 'f' + i; /* 한 벌의 운명의 펫도 새 모습을 따라간다 */ S.fs[i] = lvNow(S); S.top = Math.max(S.top || 0, i); S.form = i; }; // 새 모습은 언제나 아기부터
 export function plan(i, from) { // [소년이 되는 레벨, 어른, 거대]. 늦게 만나도 아기 시절을 건너뛰지 않되 금방 따라잡는다
   if (!from) return [0, 0, i === 9 ? 58 : 99]; const nx = FORMS[i + 1]?.lv ?? 51, a = Math.max(from + 2, nx - 1), y = Math.max(from + 1, Math.round(from + (a - from) * 0.4)); return [y, a, i === 9 ? Math.max(58, a + 1) : 99]; }
 // 가장 높은 레벨(60) 뒤에도 경험치가 쌓일 때마다 한 번씩 더 자란다(S.ov). 늦게 만난 펫도 끝까지 키울 수 있다
