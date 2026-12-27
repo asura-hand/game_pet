@@ -1,7 +1,8 @@
 // 재질과 모형 도구. 모든 물체는 여기서 매끈한 3D 애니메이션 느낌으로 만든다.
 import * as THREE from 'three';
 
-export const U = { time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color(1, 1, 1) }, fogSun: { value: new THREE.Color(1, 0.8, 0.6) }, rim: { value: new THREE.Color(0.5, 0.6, 0.8) }, glow: { value: 1 }, bump: { value: 1 }, foc: { value: new THREE.Vector3(0, 0, -999) }, night: { value: 0 }, lamp: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, cover: { value: 0 }, spots: [], map: { value: null }, trail: { value: null }, trailC: { value: new THREE.Vector2(1e6, 0) }, burnt: { value: null } };
+export const U = { time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color(1, 1, 1) }, fogSun: { value: new THREE.Color(1, 0.8, 0.6) }, rim: { value: new THREE.Color(0.5, 0.6, 0.8) }, glow: { value: 1 }, bump: { value: 1 }, foc: { value: new THREE.Vector3(0, 0, -999) }, night: { value: 0 }, lamp: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, cover: { value: 0 }, spots: [], map: { value: null }, trail: { value: null }, trailC: { value: new THREE.Vector2(1e6, 0) }, burnt: { value: null }, vol: { value: null } };
+{ const n = 32, D = new Uint8Array(n * n * n * 4); let s = 20261227; for (let i = 0; i < D.length; i++) { s = Math.imul(s ^ s >>> 15, 1 | s); s = (s + 0x6D2B79F5) | 0; D[i] = (s ^ s >>> 14) >>> 24; } const t = new THREE.Data3DTexture(D, n, n, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; U.vol.value = t; }
 // 불빛이 나는 자리를 적어 둔다(모형, 그 안의 자리, 번짐의 크기, 세기)
 export const spot = (o, x, y, z, r = 1.7, k = 1) => { U.spots.push([new WeakRef(o), new THREE.Vector3(x, y, z), r, k]); return o; };
 export const uCave = { day: { value: new THREE.Color() }, inn: { value: 0 }, lamp: { value: 1 } }; // 광산 안의 빛: 입구 햇빛, 안에 있는 정도, 등불 흔들림
@@ -11,12 +12,12 @@ export const TEX = { grass: tex('grass.webp'), dirt: tex('dirt.webp'), clay: tex
 
 // 공통 빛: 테두리 빛, 뒤에서 비치는 빛, 햇빛이 스민 안개
 const COMMON = `
-uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uFogSun; uniform vec3 uRim; uniform float uTime;
+uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uFogSun; uniform vec3 uRim; uniform float uTime; uniform highp sampler3D uVol;
 float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
- return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
+// 무늬의 밑천: 제비뽑기 값을 미리 적어 둔 32칸짜리 입체 그림(uVol). 점마다 여덟 번 계산하던 것을 한 번 읽는 것으로 끝낸다
+float vn(vec3 p){ vec3 i = floor(p), f = p - i; f = f*f*(3.-2.*f); return textureLod(uVol, (i + f + .5) * .03125, 0.).r; }
 // 바위 덩어리: 가까운 두 칸까지의 거리와 그 칸의 제비뽑기 값(xy 거리, zw 값). 가벼우려고 여덟 칸만 본다
-vec4 blocks(vec3 p, out vec3 rd){ vec3 b = floor(p - .5), f = p - b; float a = 9., c = 9.; vec3 id = vec3(0.); for (int i = 0; i < 8; i++) { vec3 o = vec3(i & 1, (i >> 1) & 1, (i >> 2) & 1), q = b + o; vec3 r = vec3(h31(q + .13), h31(q.yzx + 7.7), h31(q.zxy + 3.1)); vec3 e = o + .5 + (r - .5) * .72 - f; float d = dot(e, e); if (d < a) { c = a; a = d; id = r; } else if (d < c) c = d; } rd = id; return vec4(sqrt(a), sqrt(c), id.xy); }
+vec4 blocks(vec3 p, out vec3 rd){ vec3 b = floor(p - .5), f = p - b; float a = 9., c = 9.; vec3 id = vec3(0.); ivec3 ib = ivec3(b); for (int i = 0; i < 8; i++) { ivec3 o = ivec3(i & 1, (i >> 1) & 1, (i >> 2) & 1); vec3 r = texelFetch(uVol, (ib + o) & 31, 0).gba, e = vec3(o) + .5 + (r - .5) * .72 - f; float d = dot(e, e); if (d < a) { c = a; a = d; id = r; } else if (d < c) c = d; } rd = id; return vec4(sqrt(a), sqrt(c), id.xy); }
 // 구름 그림자: 해를 가린 구름이 땅 위로 천천히 지나간다
 float cloudSh(vec3 w){ vec2 q = w.xz * .011 + vec2(uTime * .010, uTime * .004); return smoothstep(.50, .70, vn(vec3(q, 1.7)) * .72 + vn(vec3(q * 2.9, 5.3)) * .28); }`;
 export const WINDV = `
@@ -30,7 +31,7 @@ export const WINDV = `
 const s0 = m => { const o = m.onBeforeCompile; m.onBeforeCompile = s => { o(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += uSunCol * spk * 5.;\n#include <opaque_fragment>'); }; };
 export function film(m, { rim = 0.5, back = 0.3, wind = 0, surf = '', vhead = '', vbody = '', fhead = '', normal = '', key = '', uni = {} } = {}) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uTime: U.time, uSunDir: U.sunDir, uSunCol: U.sunCol, uFogSun: U.fogSun, uRim: U.rim, uBump: U.bump, uNight: U.night, uCover: U.cover, uLamp: U.lamp, uWind: { value: wind }, tClay: { value: TEX.clay }, tWood: { value: TEX.wood } }, uni);
+    Object.assign(s.uniforms, { uTime: U.time, uSunDir: U.sunDir, uSunCol: U.sunCol, uFogSun: U.fogSun, uRim: U.rim, uVol: U.vol, uBump: U.bump, uNight: U.night, uCover: U.cover, uLamp: U.lamp, uWind: { value: wind }, tClay: { value: TEX.clay }, tWood: { value: TEX.wood } }, uni);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform float uWind; varying vec3 vP; varying vec3 vPN;\n' + vhead).replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = position; vPN = normal;' + vbody + (wind ? WINDV : ''));
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP; varying vec3 vPN; uniform float uBump; uniform float uNight; uniform float uCover; uniform vec4 uLamp[8]; uniform sampler2D tClay; uniform sampler2D tWood;\n' + COMMON + fhead)
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + surf).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal)
@@ -39,7 +40,7 @@ export function film(m, { rim = 0.5, back = 0.3, wind = 0, surf = '', vhead = ''
  float fr = pow(1. - max(0., dot(normal, vd)), 3.); float upk = .5 + .5 * dot(normal, normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz));
  outgoingLight += (diffuseColor.rgb * .6 + .12) * uRim * fr * upk * ${rim.toFixed(2)} * 1.6;
  outgoingLight += diffuseColor.rgb * uSunCol * (max(0., dot(-normal, sdV) * .5 + .3) * ${back.toFixed(2)} * (.4 + 1.1 * pow(max(0., dot(-vd, sdV)), 3.)));
-{ vec3 wpos = cameraPosition - vViewPosition * mat3(viewMatrix); if (uBump > .5) outgoingLight *= 1. - .34 * cloudSh(wpos) * clamp(uSunCol.g, 0., 1.); if (uNight > .02) { vec3 lw = vec3(0.); for (int i = 0; i < 8; i++) { vec4 l = uLamp[i]; if (l.w < .01) continue; vec3 dl = l.xyz - wpos; float r2 = dot(dl, dl); if (r2 > 90.) continue; float at = 1. - r2 / 90.; vec3 dv = normalize((viewMatrix * vec4(dl, 0.)).xyz); lw += at * at * at * l.w * (.35 + .75 * max(0., dot(normal, dv))) / (1. + r2 * .06); } outgoingLight += diffuseColor.rgb * vec3(1., .56, .22) * lw * uNight * 1.15; } }
+{ vec3 wpos = cameraPosition - vViewPosition * mat3(viewMatrix); if (uBump > .5) outgoingLight *= 1. - .34 * cloudSh(wpos) * clamp(uSunCol.g, 0., 1.); if (uNight > .02) { vec3 lw = vec3(0.); for (int i = 0; i < 8; i++) { vec4 l = uLamp[i]; if (l.w < .01) break; vec3 dl = l.xyz - wpos; float r2 = dot(dl, dl); if (r2 > 90.) continue; float at = 1. - r2 / 90.; vec3 dv = normalize((viewMatrix * vec4(dl, 0.)).xyz); lw += at * at * at * l.w * (.35 + .75 * max(0., dot(normal, dv))) / (1. + r2 * .06); } outgoingLight += diffuseColor.rgb * vec3(1., .56, .22) * lw * uNight * 1.15; } }
 #include <opaque_fragment>`)
       .replace('#include <fog_fragment>', `
 #ifdef USE_FOG

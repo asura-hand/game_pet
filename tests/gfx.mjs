@@ -1,6 +1,6 @@
-// 그래픽: 화질 셋에서 여섯 곳을 찍고 그리는 양을 재고, 눈 쌓인 마을과 '자동' 화질이 한 단계씩 내려가는지 본다:  node tests/gfx.mjs [화질|눈|자동]
+// 그래픽: 화질 셋에서 여섯 곳을 찍고 그리는 양을 재고, 눈 쌓인 마을과 '자동' 화질이 한 단계씩 내려가는지 본다:  node tests/gfx.mjs [화질|눈|자동|직접]
 import { kit, oldSave } from './kit.mjs'; const part = process.argv[2] || '', want = n => !part || part === n, [w, h] = process.argv.slice(3).map(Number);
-const K = await kit(8751 + Math.max(0, ['화질', '눈', '자동'].indexOf(part)), w ? { w, h } : {}), { pg, J, run, shot, ok, open } = K;
+const K = await kit(8751 + Math.max(0, ['화질', '눈', '자동', '직접'].indexOf(part)), w ? { w, h } : {}), { pg, J, run, shot, ok, open } = K;
 const base = () => { const S = oldSave(); S.set = { ...S.set, q: 'hi' }; S.day = 17; S.clock = 60; S.base ||= { x: 34, z: 150, ry: 0, lv: 3 }; return S; };
 // [이름, x, z, 보는 방향, 날, 시각]. 광산과 집 안은 따로
 const AT = [['호수', 30, 58, Math.PI / 2, 9, 60], ['바다', 30, 222, 0, 9, 240], ['비밤마을', 8, 122, Math.PI, 12, 380], ['눈밭', 84, -70, Math.PI, 9, 60]];
@@ -17,4 +17,7 @@ if (want('자동')) { const S = base(); S.set.q = 'auto'; await open(S); await g
   ok('비치는 풍경을 먼저 줄이고 한 단계씩 내려간다', JSON.stringify(L.slice(0, 7)) === JSON.stringify([['hi', 1, 1], ['hi', 1, 0.5], ['hi', 0.72, 0.5], ['mid', 1, 0.5], ['mid', 0.72, 0.5], ['low', 1, 0.5], ['low', 0.6, 0.5]])); ok('가장 낮은 단계에서 멈춘다', L[8][0] === 'low' && L[8][1] === 0.6);
   ok('빠른 기기는 그대로 둔다', await J(() => { const a = game.quality().join(); for (let k = 0; k < 9; k++) { game.E.fps = 58; game.tune(); } return a === game.quality().join(); }));
   await go(...AT[0].slice(1)); await run(1); await shot('gfx-자동-낮음'); }
+if (want('직접')) { const S = base(); S.set.q = 'hi'; await open(S); await go(...AT[0].slice(1)); await run(0.5); await J(() => game.draw()); // 화질을 직접 고른 사람: 화질은 그대로, 점의 수만 줄었다 늘었다 한다
+  const f = fps => J(fps => { for (let k = 0; k < 3; k++) { game.E.fps = fps; game.tune(); } game.step(0.001); game.draw(); return [game.E.q, +game.E.res.toFixed(2), game.E.mir]; }, fps), L = []; for (let i = 0; i < 6; i++) L.push(await f(20)); console.log(L.map(q => q.join('/')).join(' → ')); ok('직접 고른 화질은 그대로 두고 점의 수만 0.7까지 줄인다', L.every(l => l[0] === 'hi') && L[0][2] === 0.5 && L[5][1] === 0.7);
+  let r; for (let i = 0; i < 30; i++) r = await f(60); ok('넉넉해지면 점의 수를 되돌린다', r[1] === 1); }
 await K.end();
