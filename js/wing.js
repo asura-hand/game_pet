@@ -22,12 +22,12 @@ class Skin { // 꼭짓점마다 뼈 무게를 함께 적는다
 const add = (...l) => { const o = {}; for (const [w, k] of l) for (const b in w) o[b] = (o[b] || 0) + w[b] * k; return o; }, fw = (i, k) => { const t = ss(0.3, 0.72, k); return { [4 + i]: 1 - t, [8 + i]: t }; };
 const GEO = {}; // 같은 모양은 한 번만 빚는다
 export function makeWing(W, s, bone) {
-  const D = W.t === 'feather' ? BIRD : BAT, key = [W.t, ...W.c, bone, s].join(), g = GEO[key] ||= (W.t === 'feather' ? feathers : web)(new Skin(s), D, W.c, bone).geo();
+  const D = W.t === 'feather' ? BIRD : BAT, key = [W.t, ...W.c, bone, s, W.crack || ''].join(), g = GEO[key] ||= (W.t === 'feather' ? feathers : web)(new Skin(s), D, W.c, bone, W.crack).geo();
   const B = Array.from({ length: 12 }, () => new THREE.Bone()), at = (b, p, q = [0, 0, 0]) => b.position.set((p[0] - q[0]) * s, p[1] - q[1], p[2] - q[2]); B[0].add(B[1]); B[1].add(B[2]); B[2].add(B[3]); at(B[2], D.E); at(B[3], D.W, D.E); D.F.forEach((f, i) => { const m = bow(D.W, f, 0.5, 0.05); B[3].add(B[4 + i]); B[4 + i].add(B[8 + i]); at(B[8 + i], m, D.W); }); for (const b of [1, 2, 3]) B[b].rotation.order = 'YZX';
   const o = new THREE.Group(), m = new THREE.SkinnedMesh(g, W.t === 'feather' ? quillM : skinM); o.add(B[0], m); o.updateMatrixWorld(true); m.bind(new THREE.Skeleton(B), new THREE.Matrix4()); m.castShadow = m.receiveShadow = true; o.userData = { s, B, D, wk: W.k || 1, bird: W.t === 'feather', len: hypot(D.F[0][0], D.F[0][2]) }; return o;
 }
 // ---------- 가죽 날개 ----------
-function web(K, D, c, bone) {
+function web(K, D, c, bone, crack) {
   const [c0, c1] = c, cm = c[2] || mixc(c0, c1, 0.5), S = [0, 0, 0], fin = (i, k) => bow(D.W, D.F[i], k, 0.05), tint = (e, r) => { const t = ss(0.15, 1, e); return mixc(t < 0.6 ? mixc(c1, cm, t / 0.6) : mixc(cm, c0, (t - 0.6) / 0.4), c1, r); };
   for (let i = 0; i < 3; i++) { const cut = (t, k) => k * (1 - 0.2 * sin(t * PI) * k * k); K.sheet((t, k) => { const q = cut(t, k), p = mix3(fin(i, q), fin(i + 1, q), t); p[1] -= sin(t * PI) * k * 0.1; return p; }, (t, k) => add([fw(i, cut(t, k)), 1 - t], [fw(i + 1, cut(t, k)), t]), (t, k) => tint(k, 0.35 * (1 - ss(0, 0.16, min(t, 1 - t)))), 6, 7); }
   // 팔과 몸 사이의 넓은 막. 두 번 오목하게 들어간다
@@ -36,6 +36,8 @@ function web(K, D, c, bone) {
   const f = (pts, w0, w1, col, wf) => { const q = new Shape(); q.loft(pts.map((p, i) => ({ x: p[0], y: p[1], z: p[2], w: lp(w0, w1, i / (pts.length - 1)), h: lp(w0, w1, i / (pts.length - 1)) })), 7, col, { up: [0.1, 0.2, 1] }); K.shape(q, wf); }, near = (a, b) => p => { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), l = d.lengthSq(); return V(p[0] - a[0], p[1] - a[1], p[2] - a[2]).dot(d) / l; };
   const n1 = near(S, D.E), n2 = near(D.E, D.W); f([[-0.12, -0.06, 0], mix3(S, D.E, 0.4), D.E], 0.24, 0.145, bone, p => { const t = ss(0.8, 1.1, n1(p)); return add([{ 1: 1 }, 1 - t * 0.5], [{ 2: 1 }, t * 0.5]); }); f([D.E, mix3(D.E, D.W, 0.5), D.W], 0.15, 0.11, bone, p => { const t = 1 - ss(-0.1, 0.2, n2(p)); return add([{ 1: 1 }, t * 0.5], [{ 2: 1 }, 1 - t * 0.5]); });
   for (let i = 0; i < 4; i++) { const n = near(D.W, D.F[i]); f([0, 0.25, 0.5, 0.75, 1].map(k => { const p = fin(i, k); p[1] += 0.012; return p; }), [0.1, 0.085, 0.08, 0.075][i], 0.016, k => mixc(bone, c1, 0.25), p => fw(i, n(p))); }
+  // 물든 날개: 갈라진 틈으로 본래의 하늘빛이 비친다(위아래 두 겹의 가는 띠)
+  if (crack) { const lit = '#' + new THREE.Color(crack).getHexString(), at = (i, t, k, up) => { const q = k * (1 - 0.2 * sin(t * PI) * k * k), p = mix3(fin(i, q), fin(i + 1, q), t); p[1] += up - sin(t * PI) * k * 0.1; return [p, add([fw(i, q), 1 - t], [fw(i + 1, q), t])]; }; for (let i = 0; i < 3; i++) for (const [line, w] of [[[[0.3, 0.12], [0.44, 0.3], [0.3, 0.46], [0.52, 0.64], [0.42, 0.86]], 0.03], [[[0.44, 0.3], [0.7, 0.42], [0.66, 0.6]], 0.02], [[[0.52, 0.64], [0.78, 0.76], [0.72, 0.95]], 0.018]]) for (const up of [0.02, -0.02]) for (let j = 0; j < line.length - 1; j++) { const [a, b] = [line[j], line[j + 1]], e = [1 - j / line.length, 1 - (j + 1) / line.length].map(v => w * v), Q = [[a, e[0]], [a, -e[0]], [b, e[1]], [b, -e[1]]].map(([[t, k], d]) => at(i, t + d, k, up)); for (const n of [0, 1, 2, 1, 3, 2]) K.v(Q[n][0], [0, 1, 0], lit, Q[n][1]); } }
   const q = new Shape(); q.loft([[0, 0, 0, 0.1], [0.05, 0.1, 0.1, 0.07], [0.04, 0.17, 0.22, 0.008]].map(([x, y, z, w]) => ({ x: D.W[0] + x, y: D.W[1] + y, z: D.W[2] + z, w, h: w })), 7, i => i ? '#fff3dc' : '#e8d8b8', { up: [1, 0, 0] }); q.ball(0.075, bone, bone, { x: D.W[0], y: D.W[1], z: D.W[2] }).ball(0.085, bone, bone, { x: D.E[0], y: D.E[1], z: D.E[2] }); K.shape(q, p => p[0] < 0.9 ? { 1: 0.5, 2: 0.5 } : { 3: 1 }); return K;
 }
 // ---------- 깃 날개 ---------- 첫째 줄은 긴 날개깃, 그 위에 짧은 덮깃을 겹겹이
