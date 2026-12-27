@@ -1,6 +1,7 @@
 // 사진기: 버튼을 숨기고 카메라를 돌려 자세를 고르고 찍는다. 사진은 이 기기에만(IndexedDB) 최대 20장. 인터넷 저장에는 넣지 않는다
+import { TEST } from './again.js';
 import * as THREE from 'three'; import { E, $, PI, clamp, damp, angTo, cam, ren, pop } from './engine.js'; import { heightAt, waterAt } from './land.js'; import * as Snd from './audio.js'; import * as UI from './ui.js'; import { G, me, pet } from './state.js'; import { camS, hold, petAnim, petLoco, LOCO } from './game.js'; import { inMine } from './mine.js';
-export const MAX = 20, WIDE = 480; const S = () => G.S, NAME = 'mouse-dragon-photos';
+export const MAX = 20, WIDE = 480; const S = () => G.S, NAME = TEST ? 'dragon-again-photos' : 'mouse-dragon-photos';
 // ---------- 사진 창고 ----------
 let dbp = null; const db = () => dbp ||= new Promise((ok, no) => { const q = indexedDB.open(NAME, 1); q.onupgradeneeded = () => q.result.createObjectStore('p', { keyPath: 'id' }); q.onsuccess = () => ok(q.result); q.onerror = () => { dbp = null; no(q.error); }; });
 const ask = async (mode, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('p', mode), q = f(t.objectStore('p')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); };

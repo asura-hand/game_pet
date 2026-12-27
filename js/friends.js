@@ -1,7 +1,7 @@
 // 이야기의 인물: 시온, 하늬(시온의 흰 용), 녹스, 그리고 투구를 쓴 나. 이름은 여기 한곳에 모아 둔다
 //  sion({ dark, young }) 시온 / rider() 투구를 쓴 나 / nox() 녹스 / whiten(펫) 흰 털과 하늘빛 눈 / smoke(펫) 등에서 나는 검은 연기
 import * as THREE from 'three'; import { buildCast } from './cast.js'; import { buildBeast } from './beast.js'; import { buildPet } from './models.js'; import { Shape, solid, metal, glow, mixc, U as SU } from './shape.js'; import { BACK } from './gear.js'; import { prep, petKeys, heroKeys } from './baked.js'; import { shapeAge } from './grow.js';
-export const NAMES = { friend: '시온', white: '하늬', foe: '녹스' };
+export { FRIEND, WHITE, FOE } from './again.js';
 const { sin, cos, PI, min, max, abs } = Math, TAU = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lp = (a, b, t) => a + (b - a) * t;
 export const keys = [...petKeys('white'), ...petKeys('black'), ...petKeys('dragon'), ...petKeys('mouse'), ...heroKeys({ id: 'sion', job: 'rogue' }), ...heroKeys({ id: 'jun', job: 'archer', look: 1 })];
 export const ready = () => prep(keys);
