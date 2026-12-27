@@ -18,10 +18,11 @@ export function picked() { if (!S()) return; if (st.was && st.was !== kind()) re
 // how: all 추천대로, pet 펫만, now 지금 모습을 한 벌로, none 무기만
 export function choose(kd, how) { const s = S(), r = best(kd), p = how === 'all' ? r.p || Q.mine() : how === 'pet' ? r.p : how === 'now' ? Q.mine() : '', c = how === 'all' ? kd : how === 'now' ? s.hero.job : ''; K()[kd] = { p, c, a: 9 }; st.ask = ''; hide(); if (kd === kind()) set(p, c); G.save(1); }
 // ---------- 갈아입기와 펫 바꾸기 ----------
+const face = async o => { if (!o) return; await compile(o); const i = await UI.petFace(o); if (Q.spare.o === o) Q.spare.img = i; }; // 얼굴 그림도 미리 찍어 둔다
 const free = () => G.mode === 'play' && !G.shot && !evoRef.v && !UI.isOpen() && !me.be && !G.inn && !G.race && !G.trial && !G.bond?.duo?.on;
 const canPet = () => free() && st.cool <= 0 && !pet.sub && !pet.busy && !me.riding && me.st !== 'ride' && !pet.act?.pair && !pet.sky && me.st !== 'swim' && me.st !== 'down';
 function petGo(k) { const s = S(), i = +k.slice(1); if (k[0] === 'p' && !s.pets[i] || k[0] === 'f' && i > s.top) { st.p = ''; return; } if (k[0] === 'p' && away(i)) { st.p = ''; UI.flash(josa(`${Q.palName(s, s.pets[i])}(은)는 ${whereIs(i)}에 가 있습니다. 지금 펫과 계속합니다`)); return; }
-  if (!Q.parked(k)) { if (!st.busy) { st.busy = 1; Q.park(k).then(o => o && compile(o)).catch(() => { st.p = ''; }).finally(() => { st.busy = 0; }); } return; }
+  if (!Q.parked(k)) { if (!st.busy) { st.busy = 1; Q.park(k).then(face).catch(() => { st.p = ''; }).finally(() => { st.busy = 0; }); } return; }
   const c0 = pet.w.col, P = pet.p, x0 = P.x, y0 = P.y, z0 = P.z, i0 = s.out; if (!Q.change(k)) return; st.p = ''; st.cool = N.again; if (st.quiet < 2) G.tagged = { i: i0 }; // 이 싸움의 경험치는 둘이 나눈다
   ring(x0, y0, z0, 1.8, c0, 0.4); spark(x0, y0 + 0.7, z0, 2, c0); for (let q = 0; q < 14; q++) { const a = q / 14 * TAU; dust(x0 + sin(a) * 0.5, y0 + q * 0.09, z0 + cos(a) * 0.5, 1, 0.3, q % 2 ? c0 : '#ffffff', 1.6); }
   const a = me.ry + 2.2, R = 1.5 + pet.u.wide * 0.55, x1 = me.p.x + sin(a) * R, z1 = me.p.z + cos(a) * R, sx = x1 + sin(a) * 4.5, sz = z1 + cos(a) * 4.5; P.set(sx, floorAt(sx, sz, me.p.y + 1.5), sz); pet.ry = a + PI; pet.vy = 0; Snd.play('unfold'); const c1 = pet.w.col, y1 = P.y;
@@ -29,7 +30,7 @@ function petGo(k) { const s = S(), i = +k.slice(1); if (k[0] === 'p' && !s.pets[
   UI.pet(); G.home?.repals?.(); G.save(); }
 function wearGo(c) { const s = S(); st.c = ''; s.hero.job = c; s.hp = min(s.hp, maxHp(s)); G.setHero(); const P = me.p; Snd.play('wash'); ring(P.x, P.y, P.z, 1.6, '#fff0b0', 0.6); for (let q = 0; q < 26; q++) { const a = q / 26 * TAU * 2; dust(P.x + sin(a) * 0.65, P.y + q / 26 * 1.7, P.z + cos(a) * 0.65, 1, 0.12, q % 2 ? '#ffe9a0' : '#ffffff', 0.5); } burst(P.x, P.y + 1, P.z, ['#fff', '#ffe27a'], 10, 1.6, 2); G.save(); }
 // 뒤에 멘 무기의 짝을 한가할 때 미리 만든다
-function ready() { const s = S(), b = Ar.parse(s.hand[1])?.k, k = st.p || b && b !== kind() && K()[b]?.p; if (!k || st.busy || pet.sub || pet.busy || k === Q.mine() || Q.parked(k)) return; if (k[0] === 'p' ? !s.pets[+k.slice(1)] : +k.slice(1) > s.top) return; st.busy = 1; Q.park(k).then(o => o && compile(o)).catch(() => { }).finally(() => { st.busy = 0; }); }
+function ready() { const s = S(), b = Ar.parse(s.hand[1])?.k, k = st.p || b && b !== kind() && K()[b]?.p; if (!k || st.busy || pet.sub || pet.busy || k === Q.mine() || Q.parked(k)) return; if (k[0] === 'p' ? !s.pets[+k.slice(1)] : +k.slice(1) > s.top) return; st.busy = 1; Q.park(k).then(face).catch(() => { }).finally(() => { st.busy = 0; }); }
 // ---------- 카드 ----------
 const hide = () => { if (!st.card) return; st.card = null; $('kit').hidden = true; };
 function card(kd, better) { const s = S(), r = best(kd), cl = s.hero.job !== kd && !better, few = !s.pets.length, e = $('kit'); if (better ? !r.p : !r.p && !cl) { if (!better && K()[kd]?.o) K()[kd].a = 9; return false; }
