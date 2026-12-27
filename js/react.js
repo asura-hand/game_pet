@@ -21,7 +21,7 @@ const el0 = o => o.el || (o.pet && E.time < (pet.skT || 0) ? pet.w?.el : o.burn 
 export function hit(f, d, kb, o) { const el = el0(o), r = RULE[el]; if (!r || f.myth) return [d, kb, o]; const q = r.foe(f, o, d); if (o.burn && q.burn) o = { ...o, burn: q.burn }; return [d * (q.mul || 1), Math.max(kb, q.kb || 0), o]; }
 export const burnFoe = f => RULE.fire.foe(f); // 불길 무기
 // 기술이 땅에 닿은 자리
-export function splash(x, z, r = 1, el = pet.w?.el) { const q = RULE[el]; if (!q || M.m || G.inn) return; for (const o of items.slice()) if (!o.gone && !o.up && !o.fly && Math.hypot(o.x - x, o.z - z) < r + (o.R ?? KIND[o.k].r) + 0.2) q.item(o, x, z); q.ground(x, z, r); }
+export function splash(x, z, r = 1, el = pet.w?.el) { const q = RULE[el]; if (!q || M.m || G.inn) return; for (const o of items.slice()) if (!o.gone && !o.up && !o.fly && Math.hypot(o.x - x, o.z - z) < r + (o.R ?? KIND[o.k].r) + 0.2) q.item(o, x, z); if (el === 'fire' || el === 'ice') G.snowy?.heat(x, z, r, el); q.ground(x, z, r); }
 export function cone(x, z, ry, l, el) { for (let d = 1.6; d < l; d += 1.9) splash(x + Math.sin(ry) * d, z + Math.cos(ry) * d, 0.9, el); }
 export const touch = (o, f) => { if (o.fire > 0) RULE.fire.foe(f); };
 export function pass(o) { for (const f of G.fires) if (!f.off && !f.cell && Math.hypot(f.x - o.p.x, f.z - o.p.z) < 1.3 && Math.abs(f.y + 0.6 - o.p.y) < 1.7) light(o); if (o.fire > 0 && o.mode === 'roll') ignite(o.p.x, o.p.z); return false; }
