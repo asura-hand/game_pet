@@ -5,12 +5,12 @@ export const AGE = ['', '아기', '소년', '어른', '거대'];
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 // ---------- 운명의 펫(FORMS 10종) ---------- S.fs[번호] = 그 모습이 된 레벨. 0 이면 예전에 이미 다 키운 것
 // gv 1: 아기, 소년, 어른을 장면으로 하나씩 보여 주는 규칙. 이 규칙이 생기기 전의 저장은 데리고 있지 않은 펫의 나이를 지금 그대로 적어 두어 어려지지 않게 한다
-export const migrate = S => { if (!S.fs) { S.fs = {}; for (let i = 0; i <= S.form; i++) S.fs[i] = 0; } S.top = Math.max(S.top || 0, S.form); if (!S.gv) { S.gv = 1; S.fg ||= []; for (let i = 0; i <= S.top; i++) if (i !== S.form || S.pets?.[S.out]) for (let g = 1; g <= formRaw(S, i); g++) logForm(S, i, g, 0, null); (S.pets || []).forEach((p, i) => { if (i === S.out || !PET[p?.i] || !p.g?.length) return; for (let g = 1; g <= age(PET[p.i], p.l); g++) if (!p.g.some(q => q[1] === g)) p.g.push([S.day || 1, g, 0]); }); } return S; }; // 예전 저장: 지금까지의 모습은 모두 어른으로 친다(잃는 것이 없게)
+export const migrate = S => { if (!S.fs) { S.fs = {}; for (let i = 0; i <= S.form; i++) S.fs[i] = 0; } S.top = Math.max(S.top || 0, S.form); if (!S.gv) { S.gv = 1; S.fg ||= []; for (let i = 0; i <= S.top; i++) if (i !== S.form || S.pets?.[S.out] || !logs(S, i).length) for (let g = 1; g <= formRaw(S, i); g++) logForm(S, i, g, 0, null); (S.pets || []).forEach((p, i) => { if (i === S.out || !PET[p?.i] || !p.g?.length) return; for (let g = 1; g <= age(PET[p.i], p.l); g++) if (!p.g.some(q => q[1] === g)) p.g.push([S.day || 1, g, 0]); }); } return S; }; // 예전 저장: 지금까지의 모습은 모두 어른으로 친다(잃는 것이 없게)
 export const startForm = (S, i) => { S.fs[i] = lvNow(S); S.top = Math.max(S.top || 0, i); S.form = i; }; // 새 모습은 언제나 아기부터
 export function plan(i, from) { // [소년이 되는 레벨, 어른, 거대]. 늦게 만나도 아기 시절을 건너뛰지 않되 금방 따라잡는다
   if (!from) return [0, 0, i === 9 ? 58 : 99]; const nx = FORMS[i + 1]?.lv ?? 51, a = Math.max(from + 2, nx - 1), y = Math.max(from + 1, Math.round(from + (a - from) * 0.4)); return [y, a, i === 9 ? Math.max(58, a + 1) : 99]; }
 // 가장 높은 레벨(60) 뒤에도 경험치가 쌓일 때마다 한 번씩 더 자란다(S.ov). 늦게 만난 펫도 끝까지 키울 수 있다
-export const lvNow = S => S.lvl + (S.ov || 0), lvT = l => l > 60 ? `레벨 60에서 ${l - 60}번 더` : `레벨 ${l}`;
+export const lvNow = S => S.lvl + (S.ov || 0), atLv = l => l > 60 ? `레벨 60 뒤에 경험치를 ${l - 60}번 더 채우면` : `레벨 ${l}${'013678'.includes(l % 10) ? '이' : '가'} 되면`, lvT = l => l > 60 ? `레벨 60에서 ${l - 60}번 더` : `레벨 ${l}`;
 // 자란 기록 S.fg: [날, 나이, 키, 모습 번호, 그때 레벨]. 장면으로 본 나이가 곧 지금 나이다
 const logs = (S, i) => (S.fg || []).filter(q => q[3] === i);
 export function logForm(S, i, g, top = 0, lv = lvNow(S)) { const L = S.fg ||= [], q = L.find(q => q[3] === i && q[1] === g), t = Math.round(top * 100) / 100; if (q) { if (t && !q[2]) q[2] = t; return; } L.push([S.day || 1, g, t, i, lv]); }
@@ -25,7 +25,7 @@ export const formAtk = (S, i = S.form) => lerp(FORMS[Math.max(0, i - 1)].atk, FO
 export const formRide = (S, i = S.form) => { const F = FORMS[i], g = formAge(S, i); return !F.ride || g < 2 ? 0 : F.ride * (g === 2 ? 0.8 : g === 4 ? 1.2 : 1); };
 export const formFly = (S, i = S.form) => { const F = FORMS[i], g = formAge(S, i); return !F.fly || g < 2 ? null : g === 2 ? { sp: F.fly * 0.75, sec: 12 } : { sp: F.fly * (g === 4 ? 1.25 : 1), sec: 0 }; }; // 소년은 12초 날면 내려와 숨을 고른다
 // 지형을 푸는 능력(타기 3, 바위 4, 가시 5, 절벽 6, 물 7, 얼음 8, 하늘 9)은 소년부터. 지금 데리고 있는 펫이 못 하면 할 수 있는 예전 모습이 잠깐 나와 돕는다
-export const helper = (S, k) => formAge(S, k) >= 2 ? k : k === 3 ? [...Array((S.top || 0) + 1).keys()].reverse().find(i => formRide(S, i)) ?? -1 : -1;
+export const helper = (S, k) => formAge(S, k) >= 2 ? k : -1; // 타는 펫은 raise.js 의 mounts 에서 고른다
 // ---------- 친구 펫과 신수 ---------- 저마다 제 레벨이 있다
 const isDrake = p => DRAKE.includes(p.line), big = p => isDrake(p) || p.line === 'myth';
 export const steps = p => p.line === 'myth' ? [1, 12, 28, 42] : [...LINES[p.line].lv, isDrake(p) ? 42 : 40];

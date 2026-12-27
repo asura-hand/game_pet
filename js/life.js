@@ -49,4 +49,4 @@ const T3 = [{ id: 'win', n: '몬스터 {q}마리 이기기', q: [5, 8, 12] }, { 
 export function today(day, lv = 1, can = {}) { const L = T3.filter(t => can[t.id] !== false), out = [], k = lv < 10 ? 0 : lv < 22 ? 1 : 2; for (let i = 0; out.length < 3 && i < 40; i++) { const t = pickBy(L, hash(day, 100 + i)); if (!out.some(o => o.id === t.id)) out.push({ id: t.id, q: t.q[k], n: t.n.replace('{q}', t.q[k]) }); } return out; }
 export const TODAY_GIFT = { each: { money: 15, exp: 0.12 }, all: { money: 40, petgearBox: 1 } }; // exp 는 다음 레벨까지의 비율
 // 이/가, 을/를, 과/와처럼 앞 글자에 맞춰 고르기
-export const josa = s => s.replace(/([가-힣])\((이|을|은|과)\)(가|를|는|와)/g, (_, c, a, b) => c + ((c.charCodeAt(0) - 44032) % 28 ? a : b)), fill = (s, v) => josa(s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ''));
+export const josa = s => s.replace(/([가-힣0-9])\((이|을|은|과)\)(가|를|는|와)/g, (_, c, a, b) => c + ((c < ':' ? '013678'.includes(c) : (c.charCodeAt(0) - 44032) % 28) ? a : b)), fill = (s, v) => josa(s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ''));
