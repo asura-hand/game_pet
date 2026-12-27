@@ -1,7 +1,7 @@
 // 이야기 장면: 우두머리를 이기면 용의 기억 한 조각을 본다. 글은 life.js 의 STORY, 여기는 카메라와 두 용의 그림자와 펫의 몸짓
 import * as THREE from 'three'; import { E, TAU, clamp, lerp, ss, rnd, wait, scene, cam, burst, ring, spark, dust, compile } from './engine.js';
 import { STORY, fill } from './life.js'; import { PLACE, heightAt, waterAt } from './land.js'; import { G, me, pet } from './state.js'; import { place, unride, hold, camS, evoRef, later } from './game.js';
-import * as UI from './ui.js'; import * as Snd from './audio.js'; import * as Q from './raise.js'; import { buildPet } from './models.js'; import { buildBeast } from './beast.js'; import { prep, petKeys } from './baked.js'; import { inMine } from './mine.js';
+import * as UI from './ui.js'; import * as Snd from './audio.js'; import * as Q from './raise.js'; import { buildPet } from './models.js'; import { buildBeast } from './beast.js'; import { prep, petKeys } from './baked.js'; import { inMine } from './mine.js'; import { ON } from './again.js'; import * as Mem from './memory.js';
 const S = () => G.S, sin = Math.sin, cos = Math.cos;
 export const NAME = { intro: '아침이 사라진 날', b0: '들판의 기억', b1: '고원의 기억', b2: '벚꽃의 기억', b3: '협곡의 기억', b4: '눈꽃의 기억', before: '봉우리에서', b5: '나란히 달린 새벽', after: '별똥별 인사' }, ORDER = Object.keys(NAME);
 // 줄마다 무엇을 비출지. 하늘 그림자: day 검은 용, night 보랏빛 용, both 둘, race 나란히 날기, dark 어둠, shard 부서지는 빛 / 땅: pet:몸짓, foe 우두머리, isle 섬 둘러보기
@@ -26,7 +26,7 @@ const lift = (tx, ty, tz) => { const c = cam.position; for (let n = 0; n < 12; n
 const hideWhale = h => { const w = G.big?.Wh?.a?.g; if (w) w.visible = !h; }; // 이야기 장면의 하늘에는 두 용만
 let on = 0; export const busy = () => !!on;
 const legs = { look: ['howl', 0.5], whine: ['idle2', 0.8], down: ['bow', 0.7], turn: ['sit', 0.9], small: ['idle', 0.5], touch: ['sit', 0.7], step: ['idle', 0.4], talk: ['sit', 0.4], sleep: ['sleep', 0.5] };
-export async function play(k, { album, done } = {}) {
+export async function play(k, { album, done } = {}) { if (ON) return Mem.play(k, { album, done });
   if (on || !STORY[k] || !S()) return false; if (album && (G.inn || inMine() || G.boss || G.trial || G.race || G.arena)) { UI.flash('들판으로 나가면 볼 수 있습니다'); return false; } on = 1; const s = S(), T = STORY[k], B = k[0] === 'b' && k !== 'before' ? +k[1] : -1, at = k === 'before' || B === 5 ? PLACE.peak : B >= 0 ? PLACE['b' + B] : null; const ds = await ready();
   const far = album && at && Math.hypot(me.p.x - at.x, me.p.z - at.z) > 40, back = [me.p.x, me.p.z, me.ry]; evoRef.v = 1; G.calm = E.time + 90; me.inv = 90; if (me.riding) unride(); if (pet.sub) Q.giveBack(); if (far) await UI.fade(() => place(at.x, at.z + (B === 5 || k === 'before' ? 4 : 9), Math.atan2(at.x, at.z) || 0));
   me.st = 'pose'; hold(0); me.vx = me.vz = me.vy = 0; me.p.y = heightAt(me.p.x, me.p.z); me.u.an.play('idle'); pet.hide = pet.lap = pet.sky = 0; if (pet.small) Q.mini(0); pet.o.visible = true; UI.hud(false); G.tale = T.music; const clock = s.clock;
@@ -52,4 +52,4 @@ export async function play(k, { album, done } = {}) {
 export function pending() { const s = S(); if (window.noTale || on) return null; for (let i = 0; i < 6; i++) if (s.boss.includes(i) && !s.story.includes('b' + i)) return 'b' + i; if (s.boss.includes(5) && !s.story.includes('after')) return 'after'; if (s.boss.length === 5 && !s.boss.includes(5) && !s.story.includes('before') && Math.hypot(me.p.x - PLACE.peak.x, me.p.z - PLACE.peak.z + 6) < 40 && heightAt(me.p.x, me.p.z) > 50) return 'before'; return null; }
 export function tickStory(end) { const k = pending(); if (!k) return false; play(k).then(r => { if (r && k === 'b5') end(); }); return true; }
 export const open = (s, k) => k === 'intro' || (k === 'after' ? s.boss.includes(5) : k === 'before' ? s.story.includes('before') || s.boss.includes(5) : s.boss.includes(+k[1]));
-export const album = () => { const s = S(); return `<h3>기억 앨범</h3><p class="dim">우두머리를 이기면 용의 기억이 한 조각씩 돌아옵니다</p><div class="alb">${ORDER.map((k, i) => open(s, k) ? `<button data-tale="${k}"><b>${NAME[k]}</b></button>` : `<button disabled><b>${i + 1}번째 기억</b></button>`).join('')}</div>`; };
+export const album = () => { if (ON) return Mem.album(); const s = S(); return `<h3>기억 앨범</h3><p class="dim">우두머리를 이기면 용의 기억이 한 조각씩 돌아옵니다</p><div class="alb">${ORDER.map((k, i) => open(s, k) ? `<button data-tale="${k}"><b>${NAME[k]}</b></button>` : `<button disabled><b>${i + 1}번째 기억</b></button>`).join('')}</div>`; };

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Quad } from './toy.js';
 import { Shape, solid, wood, glow, shine, gem, metal, film, shade, mixc, group, U } from './shape.js';
 import { ball, tube, mold, rig, eye } from './sculpt.js';
-import { TIERS } from './rules.js';
+import { TIERS } from './rules.js'; import { ON } from './again.js';
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), C = new THREE.Color(), piv = (x, y, z, ...ch) => { const g = group(...ch); g.position.set(x, y, z); return g; };
 const lin = c => { C.set(c); return [C.r, C.g, C.b]; }, mixTo = (a, b, t) => { for (let i = 0; i < 3; i++) a[i] += (b[i] - a[i]) * t; }, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
@@ -23,6 +23,7 @@ const A = {
   dark: { s: 2.2, a: '#2c2440', u: '#6a4a8a', e: '#8a3a9a', nose: '#1a1228', iris: '#ff2a5a', len: 1.45, girth: 0.92, leg: 0.5, lw: 0.21, neck: 0.8, head: 0.68, muz: 0.32, ear: 'fin', es: 0.3, tail: 'dragon', tl: 1.7, fur: 0, wings: ['#7a3aa0', '#2c2440'], horns: '#b8a8d8', spine: '#a04ac8', lit: 1 },
 };
 // 어릴 때 생김새가 다른 펫: 아기 사자는 갈기가 없고, 소년 사자는 짧다. 뿔도 작게 돋는다(hk). 몸매는 grow.js 의 shapeAge 가 바꾼다
+if (ON) for (const k in A) if (k !== 'dark') A[k].iris = '#ffc42a'; /* 모습이 바뀌어도 눈은 언제나 같은 금빛: 같은 용이라는 표시 */
 A.lion0 = { ...A.lion, mane: '', tail: 'long', tl: 0.95, es: 0.2, a: '#e6b465' }; A.lion1 = { ...A.lion, mk: 0.62 }; A.unicorn0 = { ...A.unicorn, hk: 0.45 }; A.unicorn1 = { ...A.unicorn, hk: 0.75 };
 const cone = (r, h, c, tip, bend = 0) => new Shape().loft([0, 0.3, 0.6, 0.85, 1].map(t => ({ x: 0, y: h * t, z: -bend * t * t, w: 2 * r * (1 - t) + 0.008, h: 2 * r * (1 - t) + 0.008 })), 10, i => mixc(c, tip, i / 4)).mesh(solid);
 

@@ -1,13 +1,14 @@
 // 인터넷 저장: 이름 + 숫자 4자리. Firebase Firestore 를 주소로 직접 부른다(따로 받는 프로그램 없음)
 // 프로젝트 이름은 비밀이 아니다. 지키는 일은 firestore.rules 가 한다. 관리자 열쇠는 쓰지 않는다
+import { TEST } from './again.js';
 const PID = 'gamepet-12feb', ROOT = `projects/${PID}/databases/(default)/documents`, HOST = 'https://firestore.googleapis.com/v1/';
 const KEY = 'mouse-dragon-net-v1', MIN = 60000, GAP = MIN, SOON = 8000, ROLL = 10 * MIN;
 let L = [], host = null; const wait = {}; // L 칸마다 연결 정보, wait 칸마다 { t 마지막으로 올린 때, b 이때까지 쉼, busy, tm, st }
 const W = i => wait[i] ||= { t: 0, b: 0, busy: 0, tm: 0, st: '' }, sleep = t => new Promise(r => setTimeout(r, t));
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ slots: L })); } catch { } };
 // h: slot(i) 저장, put(i, s) 저장을 갈아 끼움, ok(s), fix(s), ask(이 기기 것, 인터넷 것, 시각) 고르기, moved(i) 저장이 바뀜, idle() 놀고 있지 않은가, ui() 화면 새로
-export function init(h) { host = h; try { L = JSON.parse(localStorage.getItem(KEY))?.slots || []; } catch { L = []; } L = [0, 1, 2, 3].map(i => { const q = L[i], s = h.slot(i); return q?.v && s && q.nick === s.nick ? q : null; }); }
-export const link = i => L[i] || null, able = () => !!globalThis.crypto?.subtle, find = k => L.findIndex(q => q && q.id === k.id);
+export function init(h) { host = h; if (TEST) return; try { L = JSON.parse(localStorage.getItem(KEY))?.slots || []; } catch { L = []; } L = [0, 1, 2, 3].map(i => { const q = L[i], s = h.slot(i); return q?.v && s && q.nick === s.nick ? q : null; }); }
+export const link = i => L[i] || null, able = () => !TEST && !!globalThis.crypto?.subtle, find = k => L.findIndex(q => q && q.id === k.id);
 export const unlink = i => { if (!L[i]) return; clearTimeout(W(i).tm); L[i] = null; delete wait[i]; keep(); };
 
 // ---------- 이름과 숫자를 되돌리기 어려운 값으로 ----------
