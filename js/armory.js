@@ -7,7 +7,7 @@ Object.assign(KIND.sword, { from: '처음부터 들고 있습니다', use: '날�
 export const MAT = [
   { id: 'wood', n: '나무', dmg: 8, c: '#c89a62', from: '처음 얻는 무기', fx: '숲 냄새', d: '펫이 좋아해 친밀도가 5% 더 오른다' },
   { id: 'stone', n: '돌', dmg: 11, c: '#a9b0b6', cost: 10, need: { stone: 8, wood: 4 }, fx: '묵직함', d: '마지막 공격에 적이 오래 비틀거린다' },
-  { id: 'emerald', n: '에메랄드', dmg: 15, c: '#2fc48a', cost: 30, need: { emerald: 4, wood: 8 }, fx: '초록 행운', d: '몬스터가 주는 돈이 10% 많다' },
+  { id: 'emerald', n: '에메랄드', dmg: 15, c: '#2fc48a', cost: 30, need: { emerald: 4, wood: 8 }, fx: '초록 행운', d: '줍는 돈이 10% 많다' },
   { id: 'silver', n: '은', dmg: 20, c: '#dfe8fa', cost: 60, need: { silver: 6 }, r: '보리네 상점에서 제작법 사기', fx: '달빛', d: '밤의 몬스터와 해골에게 1.3배' },
   { id: 'steel', n: '강철', dmg: 25, c: '#8fb0d8', cost: 90, need: { iron: 6, horn: 6 }, fx: '푸른 바람', d: '마지막 공격에 둘레 피해 20%' },
   { id: 'bone', n: '뼈', dmg: 32, c: '#efe4c6', cost: 150, need: { bone: 14, silk: 6 }, r: '밤에 해골 15마리 이기기', fx: '뼈의 기운', d: '이길 때 가끔 하트 반 칸이 찬다' },
@@ -24,9 +24,10 @@ export const NIGHTS = 15, KNIFE = 40, SILVER_DAY = 3, SILVER_COST = 15, RECIPE =
 export const ref = (k, m) => k + '.' + m, parse = r => { if (!r) return null; if (r[0] === '#') { const i = +r.slice(1), q = NAMED[i]; return q ? { r, named: i, k: q.k, m: q.m } : null; } const [k, m] = r.split('.'); return KIND[k] && MAT[m] ? { r, k, m: +m } : null; };
 export const owns = (S, r) => { const p = parse(r); return !!p && (p.named !== undefined ? S.named?.[p.named] !== undefined : !!S.arms?.[p.k]?.includes(p.m)); };
 export const best = S => Math.max(0, ...Object.values(S.arms || {}).flat()), all = S => [...KINDS.flatMap(k => [...(S.arms?.[k] || [])].sort((a, b) => a - b).map(m => ref(k, m))), ...NAMED.map((_, i) => '#' + i).filter(r => owns(S, r))], count = S => all(S).length;
-export const cur = S => parse(S.hand?.[0]) || parse('sword.0'), kindOf = S => cur(S).k;
+export const BOR = { r: '' }; // 잠깐 빌려 든 무기(과녁 다섯). 저장하지 않는다
+export const cur = S => parse(BOR.r) || parse(S.hand?.[0]) || parse('sword.0'), kindOf = S => cur(S).k;
 // 쓰는 힘의 재질 번호. 이름난 무기는 벼린 만큼
-export const power = (S, r) => { const p = parse(r); return p.named !== undefined ? S.named?.[p.named] ?? p.m : p.m; }, dmg = (S, r = cur(S).r) => MAT[power(S, r)].dmg;
+export const power = (S, r) => { const p = parse(r); return p.named !== undefined ? S.named?.[p.named] ?? p.m : p.m; }, more = (S, r) => { const p = parse(r); return p.named !== undefined ? power(S, r) - p.m : 0; }, armOf = (S, r = cur(S).r) => { const p = parse(r); return [p.k, p.m, p.named, more(S, r)]; }, dmg = (S, r = cur(S).r) => MAT[power(S, r)].dmg;
 export const nameOf = r => { const p = parse(r); return !p ? '' : p.named !== undefined ? NAMED[p.named].n : MAT[p.m].n + ' ' + KIND[p.k].n; }, colorOf = r => { const p = parse(r); return p.named !== undefined ? NAMED[p.named].c : MAT[p.m].c; }, sayOf = r => { const p = parse(r); return p.named !== undefined ? NAMED[p.named].d : `${MAT[p.m].fx}: ${MAT[p.m].d}`; };
 // ---------- 만들기 ---------- 한 번 만들어 본 재질은 다른 종류를 만들 때 반값
 export const made = (S, m) => Object.values(S.arms || {}).some(l => l.includes(m)), knows = (S, m) => !MAT[m].r || S.recipe?.includes(m) || made(S, m);

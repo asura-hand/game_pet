@@ -1,12 +1,13 @@
 // 주인공 장비, 펫 장비, 가구의 값과 힘. 생김새는 gear.js, room.js 에 있고 id 가 서로 같다. 돈 단위는 만원
-// ---------- 직업 ---------- atk 공격력 곱, hp 하트 더하기, pet 펫 공격 곱, cd 필살기 대기 곱. 공격은 동작 이름과 맞는 순간(초)
+// ---------- 무기 종류마다 싸우는 법 ---------- (hp 는 모두 같다) atk 공격력 곱, hp 하트 더하기, pet 펫 공격 곱, cd 필살기 대기 곱. 공격은 동작 이름과 맞는 순간(초)
 export const JOB = {
-  sword: { n: '검사', hp: 2, atk: 1, pet: 1, cd: 1, combo: ['swA', 'swB', 'swC'], hit: [0.13, 0.14, 0.3], tip: '기본에 충실한 직업. 처음 하는 분께 좋다' },
-  archer: { n: '궁수', hp: 0, atk: 0.85, pet: 1, cd: 1, range: 17, combo: ['shoot'], hit: [0.34], big: 'shootBig', bigHit: 0.8, tip: '가까운 적을 저절로 겨눈다. 길게 누르면 꿰뚫는 화살(2.4배)' },
-  mage: { n: '마법사', hp: -2, atk: 0.95, pet: 1, cd: 1, range: 12, area: 2.2, combo: ['cast'], hit: [0.3], big: 'castBig', bigHit: 0.86, tip: '구슬이 터지며 둘레까지 맞는다. 길게 누르면 큰 마법(반지름 4.5m, 2.2배)' },
-  rogue: { n: '도적', hp: 0, atk: 0.66, pet: 1, cd: 1, combo: ['dualA', 'dualB', 'dualA', 'dualC'], hit: [0.12, 0.12, 0.12, 0.2], crit: 0.25, roll: 1.8, tip: '가장 빠르다. 구르기 바로 뒤 첫 공격은 1.8배' },
-  tamer: { n: '조련사', hp: 0, atk: 0.58, pet: 1.35, cd: 0.7, combo: ['swA', 'swB', 'whistle'], hit: [0.13, 0.14, 0.3], tip: '펫이 1.35배 세고 필살기가 30% 빨리 돌아온다. 셋째 공격은 펫과 함께 친다' } };
-// ---------- 옷 ---------- buildCast 의 look 값
+  sword: { n: '검', hp: 2, atk: 1, pet: 1, cd: 1, combo: ['swA', 'swB', 'swC'], hit: [0.13, 0.14, 0.3], tip: '세 번 이어서 벤다. 셋째 베기가 가장 세다' },
+  archer: { n: '활', hp: 2, atk: 0.85, pet: 1, cd: 1, range: 17, combo: ['shoot'], hit: [0.34], big: 'shootBig', bigHit: 0.8, tip: '가까운 적을 저절로 겨눈다. 길게 누르면 꿰뚫는 화살(2.4배)' },
+  mage: { n: '지팡이', hp: 2, atk: 0.95, pet: 1, cd: 1, range: 12, area: 2.2, combo: ['cast'], hit: [0.3], big: 'castBig', bigHit: 0.86, tip: '구슬이 터지며 둘레까지 맞는다. 길게 누르면 큰 마법(반지름 4.5m, 2.2배)' },
+  rogue: { n: '쌍단검', hp: 2, atk: 0.66, pet: 1, cd: 1, combo: ['dualA', 'dualB', 'dualA', 'dualC'], hit: [0.12, 0.12, 0.12, 0.2], crit: 0.25, roll: 1.8, tip: '가장 빠르다. 구르기 바로 뒤 첫 공격은 1.8배' },
+  tamer: { n: '봉', hp: 2, atk: 0.58, pet: 1.35, cd: 0.7, combo: ['swA', 'swB', 'whistle'], hit: [0.13, 0.14, 0.3], tip: '펫이 1.35배 세고 필살기가 30% 빨리 돌아온다. 셋째 공격은 펫과 함께 친다' } };
+// ---------- 옷 ---------- FORM 옷 모양(hero.job. 무기와 상관없이 마음대로 고른다), OUTFIT 옷 등급(buildCast 의 look 값)
+export const FORM = { sword: { n: '기사 옷', d: '어깨와 무릎에 갑옷을 댄 옷' }, archer: { n: '사냥꾼 옷', d: '숲을 달리기 좋은 가벼운 옷' }, mage: { n: '마법 옷', d: '소매가 넓은 긴 옷' }, rogue: { n: '그림자 옷', d: '몸에 붙는 날랜 옷' }, tamer: { n: '조련 옷', d: '펫과 뒹굴어도 편한 옷' } };
 export const OUTFIT = [{ n: '여행자 옷', hp: 0 }, { n: '정예 옷', hp: 4, cost: 180, need: { iron: 6, silk: 6 }, lv: 12 }, { n: '전설 옷', hp: 8, cost: 700, need: { gold: 10, dia: 4, core: 4 }, lv: 28, aura: 1 }];
 // ---------- 머리와 등 ---------- fx 가 있으면 특수효과가 돈다
 export const HATS = {
@@ -15,9 +16,6 @@ export const HATS = {
 export const BACKS = {
   cape: { n: '붉은 망토', cost: 40, need: { silk: 4 }, d: '활공이 5% 길어진다' }, leafcape: { n: '나뭇잎 망토', cost: 120, need: { silk: 8, emerald: 4 }, d: '채집 재료가 가끔 하나 더', fx: 1 }, firecape: { n: '불꽃 망토', cost: 400, need: { core: 5, silk: 10 }, d: '눈 덮인 땅에서 기운이 20% 덜 준다', fx: 1 }, starcape: { n: '별밤 망토', cost: 600, need: { dia: 5, silk: 12 }, d: '구르기 거리가 15% 길어진다', fx: 1 },
   fairy: { n: '요정 날개', cost: 300, need: { honey: 10, emerald: 8 }, d: '높이뛰기 10% 증가', fx: 1 }, angel: { n: '천사 날개', cost: 800, need: { dia: 6, silk: 15 }, d: '활공할 때 기운이 절반만 준다', fx: 1 }, phoenix: { n: '불새 날개', d: '떠오르는 바람을 만든다(하루 5번)', fx: 1, from: '주작을 얻으면' }, dragonwing: { n: '용의 날개', d: '공중에서 한 번 더 뛴다', fx: 1, from: '밤을 삼킨 용을 이기면' } };
-// 무기는 지금의 SWORD 다섯 단계 값(피해, 돈, 재료)을 직업 모두가 같이 쓴다. 직업을 바꾸면 같은 단계의 그 직업 무기가 된다
-export const WEAPON_FX = [null, null, { n: '푸른 바람', d: '마지막 공격에 둘레 피해 20%' }, { n: '불길', d: '맞은 적이 3초 동안 불에 탄다' }, { n: '별의 칼끝', d: '공격할 때 가끔 별이 떨어진다' }]; // 단계 번호 = SWORD 번호
-export const WEAPON_N = { sword: ['나무 검', '에메랄드 검', '강철 검', '불꽃 검', '용의 검'], archer: ['나무 활', '에메랄드 활', '강철 활', '불꽃 활', '용의 활'], mage: ['나무 지팡이', '에메랄드 지팡이', '강철 지팡이', '불꽃 지팡이', '용의 지팡이'], rogue: ['나무 단검', '에메랄드 쌍단검', '강철 쌍단검', '불꽃 쌍단검', '용의 쌍단검'], tamer: ['나무 봉', '에메랄드 봉', '강철 봉', '불꽃 봉', '용의 봉'] };
 // ---------- 펫 장비와 꾸미기 ---------- slot 자리. 힘은 작게, 모양이 먼저
 export const PETGEAR = {
   ribbon: { slot: 'hat', n: '리본', cost: 10 }, flower: { slot: 'hat', n: '꽃 화관', cost: 18, need: { berry: 3 } }, straw: { slot: 'hat', n: '밀짚모자', cost: 22 }, wizard: { slot: 'hat', n: '별 고깔', cost: 60, need: { silk: 4 }, st: { cd: -0.05 } }, helm: { slot: 'hat', n: '뿔투구', cost: 110, need: { iron: 6 }, st: { def: 0.08 } }, crown: { slot: 'hat', n: '작은 왕관', cost: 300, need: { gold: 5 }, st: { atk: 0.05 } }, flamecrown: { slot: 'hat', n: '불꽃 왕관', cost: 420, need: { core: 5 }, st: { atk: 0.08 } }, halo: { slot: 'hat', n: '빛고리', from: '도감 45종', st: { hp: 0.1 } },
