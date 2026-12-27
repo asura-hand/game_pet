@@ -1,7 +1,7 @@
 // 이야기 장면: 우두머리를 이기면 용의 기억 한 조각을 본다. 글은 life.js 의 STORY, 여기는 카메라와 두 용의 그림자와 펫의 몸짓
 import * as THREE from 'three'; import { E, TAU, clamp, lerp, ss, rnd, wait, scene, cam, burst, ring, spark, dust, compile } from './engine.js';
 import { STORY, fill } from './life.js'; import { PLACE, heightAt, waterAt } from './land.js'; import { G, me, pet } from './state.js'; import { place, unride, hold, camS, evoRef, later } from './game.js';
-import * as UI from './ui.js'; import * as Snd from './audio.js'; import * as Q from './raise.js'; import { buildPet } from './models.js'; import { buildBeast } from './beast.js'; import { prep, petKeys } from './baked.js'; import { inMine } from './mine.js'; import { ON } from './again.js'; import * as Mem from './memory.js';
+import * as Dusk from './dusk.js'; import * as UI from './ui.js'; import * as Snd from './audio.js'; import * as Q from './raise.js'; import { buildPet } from './models.js'; import { buildBeast } from './beast.js'; import { prep, petKeys } from './baked.js'; import { inMine } from './mine.js'; import { ON } from './again.js'; import * as Mem from './memory.js';
 const S = () => G.S, sin = Math.sin, cos = Math.cos;
 export const NAME = { intro: '아침이 사라진 날', b0: '들판의 기억', b1: '고원의 기억', b2: '벚꽃의 기억', b3: '협곡의 기억', b4: '눈꽃의 기억', before: '봉우리에서', b5: '나란히 달린 새벽', after: '별똥별 인사' }, ORDER = Object.keys(NAME);
 // 줄마다 무엇을 비출지. 하늘 그림자: day 검은 용, night 보랏빛 용, both 둘, race 나란히 날기, dark 어둠, shard 부서지는 빛 / 땅: pet:몸짓, foe 우두머리, isle 섬 둘러보기
@@ -49,7 +49,7 @@ export async function play(k, { album, done } = {}) { if (ON) return Mem.play(k,
   if (!s.story.includes(k)) s.story.push(k); G.calm = E.time + 2.5; if (k !== 'intro') UI.hud(true); G.save(1); return true;
 }
 // ---------- 언제 볼까 ---------- 이긴 우두머리의 장면을 아직 못 봤으면 조용해졌을 때 보여 준다
-export function pending() { const s = S(); if (window.noTale || on) return null; for (let i = 0; i < 6; i++) if (s.boss.includes(i) && !s.story.includes('b' + i)) return 'b' + i; if (s.boss.includes(5) && !s.story.includes('after')) return 'after'; if (s.boss.length === 5 && !s.boss.includes(5) && !s.story.includes('before') && Math.hypot(me.p.x - PLACE.peak.x, me.p.z - PLACE.peak.z + 6) < 40 && heightAt(me.p.x, me.p.z) > 50) return 'before'; return null; }
-export function tickStory(end) { const k = pending(); if (!k) return false; play(k).then(r => { if (r && k === 'b5') end(); }); return true; }
+export function pending() { if (ON) return Mem.pending(); const s = S(); if (window.noTale || on) return null; for (let i = 0; i < 6; i++) if (s.boss.includes(i) && !s.story.includes('b' + i)) return 'b' + i; if (s.boss.includes(5) && !s.story.includes('after')) return 'after'; if (s.boss.length === 5 && !s.boss.includes(5) && !s.story.includes('before') && Math.hypot(me.p.x - PLACE.peak.x, me.p.z - PLACE.peak.z + 6) < 40 && heightAt(me.p.x, me.p.z) > 50) return 'before'; return null; }
+export function tickStory(end) { if (ON) return Mem.tickStory(end) || Dusk.tickStory(); const k = pending(); if (!k) return false; play(k).then(r => { if (r && k === 'b5') end(); }); return true; }
 export const open = (s, k) => k === 'intro' || (k === 'after' ? s.boss.includes(5) : k === 'before' ? s.story.includes('before') || s.boss.includes(5) : s.boss.includes(+k[1]));
 export const album = () => { if (ON) return Mem.album(); const s = S(); return `<h3>기억 앨범</h3><p class="dim">우두머리를 이기면 용의 기억이 한 조각씩 돌아옵니다</p><div class="alb">${ORDER.map((k, i) => open(s, k) ? `<button data-tale="${k}"><b>${NAME[k]}</b></button>` : `<button disabled><b>${i + 1}번째 기억</b></button>`).join('')}</div>`; };
