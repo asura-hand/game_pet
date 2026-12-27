@@ -81,6 +81,8 @@ export const learned = i => (S0().top || 0) >= i && A.formAge(S0(), i) >= 2;
 export const mine = () => { const S = S0(); return S.pets?.[S.out] ? 'p' + S.out : 'f' + S.form; };
 export const readK = k => { const S = S0(), i = +k.slice(1); return k[0] === 'p' ? read({ ...S, out: i }) : read(S, i); };
 export const mounts = () => { const S = S0(), away = i => (S.trip || []).some(t => t.pets.includes(i)), L = [...S.pets.keys()].filter(i => !away(i)).map(i => 'p' + i); for (let i = S.top || 0; i >= 0; i--) if (A.formRide(S, i)) L.push('f' + i); const m = mine(); return L.map(k => ({ k, w: readK(k) })).filter(q => q.w.ride > 0).sort((a, b) => (b.k === m) - (a.k === m)); };
+// 될 수 있는 펫: 탐험을 간 펫만 빼고 모두(아기와 생쥐도)
+export const beings = () => { const S = S0(), away = i => (S.trip || []).some(t => t.pets.includes(i)), L = [...S.pets.keys()].filter(i => !away(i)).map(i => 'p' + i); for (let i = S.top || 0; i >= 0; i--) L.push('f' + i); const m = mine(); return L.map(k => ({ k, w: readK(k) })).sort((a, b) => (b.k === m) - (a.k === m) || (b.w.ride > 0) - (a.w.ride > 0)); };
 // 타기를 짧게 눌렀을 때 올 펫: 마지막에 고른 펫, 없으면 지금 펫. 한 번도 고르지 않았으면 'ask', 탈 펫이 없으면 null
 let mk = '', mks = []; const keys = () => { const S = S0(), k = [S.t0, S.hero?.id, S.out, S.form, S.top, S.fg?.length, (S.trip || []).map(t => t.pets.join()).join('/'), S.pets.map(p => p.l + '.' + (p.g?.length || 0)).join()].join('|'); if (k !== mk) { mk = k; mks = mounts().map(q => q.k); } return mks; }; // 매 순간 부르므로 바뀐 것이 있을 때만 다시 센다
 export const pick = () => { const S = S0(), L = keys(), m = mine(); return L.includes(S.mnt) ? S.mnt : L.includes(m) ? m : L.length ? 'ask' : null; };
