@@ -6,7 +6,9 @@ import { G, me, pet } from './state.js'; import { josa } from './life.js'; impor
 const { FORMS } = R, S0 = () => G.S, root = id => id.replace(/\d$/, ''), first = id => id.replace(/\d$/, '1');
 // ---------- 친구 펫의 나이 ---------- 구미호와 달토끼는 레벨 말고도 조건(prog)을 채워야 셋째 모습이 된다
 export const wall3 = (S, p) => { const q = PET[root(p.i) + '3']; if (!/^(fox|rabbit)/.test(p.i) || !q?.prog) return null; const [a, b] = q.prog(S); return a < b ? { a, b, how: q.how } : null; };
-export const lvOf = (S, p) => { const s3 = A.steps(PET[p.i])[2]; return p.l >= s3 && wall3(S, p) ? s3 - 1 : p.l; }; // 몸이 자란 만큼의 레벨
+const rawLv = (S, p) => { const s3 = A.steps(PET[p.i])[2]; return p.l >= s3 && wall3(S, p) ? s3 - 1 : p.l; }; export const palRaw = (S, p) => A.age(PET[p.i], rawLv(S, p)); // 레벨로 따진 나이
+export const palSeen = (S, p) => p.g?.length ? Math.max(...p.g.map(q => q[1])) : palRaw(S, p); // 자라는 장면까지 본 나이. 집에 있는 동안 큰 만큼은 함께 다닐 때 하나씩 보여 준다
+export const lvOf = (S, p) => Math.min(rawLv(S, p), (A.steps(PET[p.i])[palSeen(S, p)] ?? PMAX + 1) - 1); // 몸이 자란 만큼의 레벨
 export const palAge = (S, p) => A.age(PET[p.i], lvOf(S, p)), palId = (S, p) => A.idAt(p.i, lvOf(S, p));
 export const palName = (S, p) => p.n || A.nameAt(palId(S, p), p.l, palAge(S, p)), formName = (S, i = S.form) => A.nameAt(FORMS[i].id, 1, Math.max(1, A.formAge(S, i)));
 export const hearts4 = h => Math.min(4, Math.floor((h || 0) / 25)), heartMul = h => 1 + hearts4(h) * 0.02;
@@ -77,7 +79,7 @@ export const canRide = () => { const r = rider(); return r === null || r >= 0; }
 // 막힌 길(4 바위, 5 가시, 8 얼음)을 누가 푸나: null 지금 펫이, 번호 대신 나올 모습, -1 아무도
 export const breaker = n => { const w = pet.w; if (w.brk === n || (w.f >= n && w.age > 1)) return null; return learned(n) ? n : -1; };
 // 왜 못 하는지, 언제 되는지
-export function when(n) { const S = S0(), F = FORMS[n]; if ((S.top || 0) < n) return josa(`${F.name}(이)가 되면`); const [y] = A.plan(n, S.fs[n] || F.lv); return josa(`${formName(S, n)}(이)가 소년이 되면(레벨 ${y})`); }
+export function when(n) { const S = S0(), F = FORMS[n]; if ((S.top || 0) < n) return josa(`${F.name}(이)가 되면`); if (growLeft({ f: n })) return josa(`펫 창에서 ${formName(S, n)}(을)를 불러 함께 다니면`); const [y] = A.plan(n, S.fs[n] || F.lv); return josa(`${formName(S, n)}(이)가 소년이 되면(${A.lvT(y)})`); }
 
 // ---------- 경험치 ---------- 데리고 다니는 친구는 모두, 집에 있는 친구는 20%(돌볼 것이 있으면 조금 더)
 export const homeRate = S => Math.min(0.5, 0.2 + 0.05 * ['petbed', 'petplay', 'bed_princess', 'kitchen'].filter(k => S.room?.items?.some(q => q[0] === k)).length + (S.build?.some(b => b.k === 'kennel') ? 0.05 : 0));
@@ -86,9 +88,11 @@ export function share(n) { const S = S0(), g = 1 + tal('gold') * 0.3, L = []; (S
 
 // ---------- 자란 기록 ---------- [날, 나이, 키(m), 모습 번호]. 처음 만난 날과 견주고, 키 재기 기둥에 남긴다
 export const logOf = w => { const S = S0(); return w.p ? (w.p.g ||= []) : (S.fg ||= []).filter(q => q[3] === w.f); };
-export const lastAge = w => { const L = logOf(w), S = S0(); return L.length ? Math.max(...L.map(q => q[1])) : w.p ? 1 : S.fs[w.f] ? 1 : 3; };
-export function mark(w, age, top) { const S = S0(), e = [S.day, age, Math.round(top * 100) / 100]; if (w.p) { const L = w.p.g ||= []; if (!L.some(q => q[1] === age)) L.push(e); } else { const L = S.fg ||= []; e.push(w.f); if (!L.some(q => q[3] === w.f && q[1] === age)) L.push(e); } }
+export function mark(w, age, top = 0) { const S = S0(), t = Math.round(top * 100) / 100; if (!w.p) return A.logForm(S, w.f, age, top); const L = w.p.g ||= [], q = L.find(q => q[1] === age); if (q) { if (t && !q[2]) q[2] = t; } else L.push([S.day, age, t]); }
 export const joinLv = () => stepsOf(pet.w).find(q => q.n === '함께 싸우기')?.lv ?? 99;
 export const stepsOf = w => w.p ? A.ladder(PET[w.p.i]) : A.formLadder(w.f, S0().fs[w.f]);
 // 지금 데리고 있는 펫이 나이를 먹었나
-export const grew = () => { const S = S0(); if (!S || pet.sub || pet.busy) return 0; const w = read(S); return w.age > lastAge(w) ? w.age : 0; };
+// 아기, 소년, 어른을 건너뛰지 않게 바로 다음 나이만 돌려준다. left 는 그 뒤에 남은 장면 수
+const wait1 = (S, p, i) => { const r = p ? palRaw(S, p) : A.formRaw(S, i), g = p ? palSeen(S, p) : A.formAge(S, i); return Math.max(0, r - g); };
+export const grew = () => { const S = S0(); if (!S || pet.sub || pet.busy) return 0; const p = S.pets?.[S.out]; return wait1(S, p, S.form) ? (p ? palSeen(S, p) : A.formAge(S)) + 1 : 0; };
+export const growLeft = w => wait1(S0(), w.p, w.f); // 이 펫에게 아직 보여 주지 않은 자라는 장면의 수

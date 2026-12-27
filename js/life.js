@@ -48,5 +48,5 @@ export const isShiny = (S, rnd = Math.random) => { const n = S.dry = (S.dry || 0
 const T3 = [{ id: 'win', n: '몬스터 {q}마리 이기기', q: [5, 8, 12] }, { id: 'fish', n: '물고기 {q}마리 잡기', q: [2, 3, 4] }, { id: 'ore', n: '광석 {q}개 캐기', q: [4, 6, 10] }, { id: 'care', n: '펫 돌보기 {q}번', q: [2, 3, 4] }, { id: 'cook', n: '요리 {q}번 하기', q: [1, 2, 3] }, { id: 'glide', n: '활공으로 {q}m 가기', q: [150, 300, 500] }, { id: 'ride', n: '펫을 타고 {q}m 달리기', q: [400, 800, 1500] }, { id: 'help', n: '마을 부탁 {q}번 들어주기', q: [1, 1, 2] }, { id: 'photo', n: '펫 사진 {q}장 찍기', q: [1, 1, 1] }];
 export function today(day, lv = 1, can = {}) { const L = T3.filter(t => can[t.id] !== false), out = [], k = lv < 10 ? 0 : lv < 22 ? 1 : 2; for (let i = 0; out.length < 3 && i < 40; i++) { const t = pickBy(L, hash(day, 100 + i)); if (!out.some(o => o.id === t.id)) out.push({ id: t.id, q: t.q[k], n: t.n.replace('{q}', t.q[k]) }); } return out; }
 export const TODAY_GIFT = { each: { money: 15, exp: 0.12 }, all: { money: 40, petgearBox: 1 } }; // exp 는 다음 레벨까지의 비율
-// 이/가, 을/를처럼 앞 글자에 맞춰 고르기
-export const josa = s => s.replace(/([가-힣])\((이|을|은)\)(가|를|는)/g, (_, c, a, b) => c + ((c.charCodeAt(0) - 44032) % 28 ? a : b)), fill = (s, v) => josa(s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ''));
+// 이/가, 을/를, 과/와처럼 앞 글자에 맞춰 고르기
+export const josa = s => s.replace(/([가-힣])\((이|을|은|과)\)(가|를|는|와)/g, (_, c, a, b) => c + ((c.charCodeAt(0) - 44032) % 28 ? a : b)), fill = (s, v) => josa(s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ''));

@@ -4,14 +4,23 @@ import { FORMS } from './rules.js'; import { LINES, PET, EL, skills, PMAX, DRAKE
 export const AGE = ['', '아기', '소년', '어른', '거대'];
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 // ---------- 운명의 펫(FORMS 10종) ---------- S.fs[번호] = 그 모습이 된 레벨. 0 이면 예전에 이미 다 키운 것
-export const migrate = S => { if (!S.fs) { S.fs = {}; for (let i = 0; i <= S.form; i++) S.fs[i] = 0; } S.top = Math.max(S.top || 0, S.form); return S; }; // 예전 저장: 지금까지의 모습은 모두 어른으로 친다(잃는 것이 없게)
-export const startForm = (S, i) => { S.fs[i] = S.lvl; S.top = Math.max(S.top || 0, i); S.form = i; }; // 새 모습은 언제나 아기부터
+// gv 1: 아기, 소년, 어른을 장면으로 하나씩 보여 주는 규칙. 이 규칙이 생기기 전의 저장은 데리고 있지 않은 펫의 나이를 지금 그대로 적어 두어 어려지지 않게 한다
+export const migrate = S => { if (!S.fs) { S.fs = {}; for (let i = 0; i <= S.form; i++) S.fs[i] = 0; } S.top = Math.max(S.top || 0, S.form); if (!S.gv) { S.gv = 1; S.fg ||= []; for (let i = 0; i <= S.top; i++) if (i !== S.form || S.pets?.[S.out]) for (let g = 1; g <= formRaw(S, i); g++) logForm(S, i, g, 0, null); (S.pets || []).forEach((p, i) => { if (i === S.out || !PET[p?.i] || !p.g?.length) return; for (let g = 1; g <= age(PET[p.i], p.l); g++) if (!p.g.some(q => q[1] === g)) p.g.push([S.day || 1, g, 0]); }); } return S; }; // 예전 저장: 지금까지의 모습은 모두 어른으로 친다(잃는 것이 없게)
+export const startForm = (S, i) => { S.fs[i] = lvNow(S); S.top = Math.max(S.top || 0, i); S.form = i; }; // 새 모습은 언제나 아기부터
 export function plan(i, from) { // [소년이 되는 레벨, 어른, 거대]. 늦게 만나도 아기 시절을 건너뛰지 않되 금방 따라잡는다
-  if (!from) return [0, 0, i === 9 ? 58 : 99]; const nx = FORMS[i + 1]?.lv ?? 51, a = Math.max(from + 2, nx - 1), y = Math.max(from + 1, Math.round(from + (a - from) * 0.4)); return [y, a, i === 9 ? 58 : 99]; }
-export const formAge = (S, i = S.form) => { if (i > (S.top || 0) || S.fs?.[i] === undefined) return 0; const [y, a, g] = plan(i, S.fs[i]); return S.lvl >= g ? 4 : S.lvl >= a ? 3 : S.lvl >= y ? 2 : 1; };
-export const formT = (S, i = S.form, need = 1) => { const f = S.fs?.[i]; if (!f) return 1; const [, a] = plan(i, f); return cl((S.lvl + Math.min(1, S.exp / need) - f) / (a - f)); }; // 0 갓 만남 ~ 1 다 자람. 경험치가 찰 때마다 조금씩 커진다
-// 다음 모습은 지금 모습이 어른이 된 뒤에만 온다(키우지 않고 건너뛰지 않게)
-export const nextReady = S => { const n = FORMS[(S.top || 0) + 1]; return !!n && formAge(S, S.top) >= 3 && S.lvl >= n.lv && S.boss.length >= n.mem; };
+  if (!from) return [0, 0, i === 9 ? 58 : 99]; const nx = FORMS[i + 1]?.lv ?? 51, a = Math.max(from + 2, nx - 1), y = Math.max(from + 1, Math.round(from + (a - from) * 0.4)); return [y, a, i === 9 ? Math.max(58, a + 1) : 99]; }
+// 가장 높은 레벨(60) 뒤에도 경험치가 쌓일 때마다 한 번씩 더 자란다(S.ov). 늦게 만난 펫도 끝까지 키울 수 있다
+export const lvNow = S => S.lvl + (S.ov || 0), lvT = l => l > 60 ? `레벨 60에서 ${l - 60}번 더` : `레벨 ${l}`;
+// 자란 기록 S.fg: [날, 나이, 키, 모습 번호, 그때 레벨]. 장면으로 본 나이가 곧 지금 나이다
+const logs = (S, i) => (S.fg || []).filter(q => q[3] === i);
+export function logForm(S, i, g, top = 0, lv = lvNow(S)) { const L = S.fg ||= [], q = L.find(q => q[3] === i && q[1] === g), t = Math.round(top * 100) / 100; if (q) { if (t && !q[2]) q[2] = t; return; } L.push([S.day || 1, g, t, i, lv]); }
+export const formRaw = (S, i = S.form) => { if (i > (S.top || 0) || S.fs?.[i] === undefined) return 0; const [y, a, g] = plan(i, S.fs[i]), l = lvNow(S); return l >= g ? 4 : l >= a ? 3 : l >= y ? 2 : 1; }; // 레벨로 따진 나이
+export const formAge = (S, i = S.form) => i > (S.top || 0) || S.fs?.[i] === undefined ? 0 : Math.max(S.fs[i] ? 1 : 3, ...logs(S, i).map(q => q[1])); // 자라는 장면까지 본 나이
+export const formT = (S, i = S.form, need = 1) => { const f = S.fs?.[i]; if (!f) return 1; const [y, a] = plan(i, f), g = formAge(S, i); return g > 2 ? 1 : cl((Math.min(lvNow(S) + Math.min(1, S.exp / need), g === 2 ? a : y) - f) / (a - f)); }; // 0 갓 만남 ~ 1 다 자람. 경험치가 찰 때마다 조금씩 커진다
+// 다음 모습은 지금 모습이 어른이 되고 적어도 한 레벨을 함께 지낸 뒤에만 온다(키우지 않고 건너뛰지 않게)
+export const nextAt = S => { const t = S.top || 0, n = FORMS[t + 1]; if (!n) return null; const f = S.fs?.[t], q = logs(S, t).find(q => q[1] === 3), a = f ? (q?.[4] ?? plan(t, f)[1]) : 0; return { lv: Math.max(n.lv, a ? a + 1 : 0), mem: n.mem }; };
+export const nextReady = S => { const n = nextAt(S); return !!n && formAge(S, S.top) >= 3 && lvNow(S) >= n.lv && S.boss.length >= n.mem; };
+export const MEET = FORMS.map((F, i) => i).reduce((L, i) => { L.push(i ? Math.max(FORMS[i].lv, plan(i - 1, L[i - 1])[1] + 1) : 1); return L; }, []); // 가장 빨리 만날 수 있는 레벨
 export const formAtk = (S, i = S.form) => lerp(FORMS[Math.max(0, i - 1)].atk, FORMS[i].atk, formT(S, i)); // 아기라고 갑자기 약해지지 않는다: 앞 모습의 힘에서 시작해 자란다
 export const formRide = (S, i = S.form) => { const F = FORMS[i], g = formAge(S, i); return !F.ride || g < 2 ? 0 : F.ride * (g === 2 ? 0.8 : g === 4 ? 1.2 : 1); };
 export const formFly = (S, i = S.form) => { const F = FORMS[i], g = formAge(S, i); return !F.fly || g < 2 ? null : g === 2 ? { sp: F.fly * 0.75, sec: 12 } : { sp: F.fly * (g === 4 ? 1.25 : 1), sec: 0 }; }; // 소년은 12초 날면 내려와 숨을 고른다
@@ -34,7 +43,7 @@ const BRK = { 8: '얼음벽을 녹인다', 4: '금 간 바위를 부순다', 5: 
 // 자라는 순서표: 도감과 펫 화면에 그대로 보여 준다. 다음에 무엇이 생기는지 언제나 보이게
 export function ladder(p) { const [, y, a, g] = steps(p), id3 = p.line === 'myth' ? p : PET[p.id.replace(/\d$/, '3')], K = skills(id3), t = p.talent, L = [[1, '만남', `${K[0].n}. 품에 안겨 다니고, 재주 "${t[0]}"의 절반`], [5, '첫 심부름', '하루 한 번 재료를 물어 온다'], [y, '소년', `${K[1].n}. 재주가 온전해진다${ride(p, y) ? '. 등에 탈 수 있다' : ''}${fly(p, y) ? '. 10초 동안 난다' : ''}`], [Math.round((y + a) / 2), '함께 싸우기', '주인이 3연속으로 베면 이어서 친다'], [a, '어른', `필살기 ${K.at(-1).n}. ${ride(p, y) ? '더 빠르게 달린다' : '등에 탈 수 있다'}${fly(p, a) ? '. 마음껏 난다' : ''}${BREAK[p.el] ? `. ${BRK[BREAK[p.el]]}` : ''}`], [g, '거대', big(p) ? '집채만 해진다. 내려앉을 때 땅이 울려 둘레의 몬스터가 쓰러지고, 약한 몬스터는 먼저 달아난다' : '무리의 대장이 된다. 달리면 부딪힌 몬스터가 날아간다']]; return L.map(([lv, n, d]) => ({ lv, n, d })); }
 // from 이 0 이면 예전에 다 키운 펫: 아기, 소년, 어른이 모두 이미 된 것(레벨 0)으로 나온다. 아직 못 만난 펫(없음)만 만날 레벨로 셈한다
-export function formLadder(i, from) { const F = FORMS[i], [y, a, g] = plan(i, from ?? F.lv), L = [{ lv: from ?? F.lv, n: '아기', d: '주인 머리나 품에 올라탄다. 살살 깨문다' }, { lv: y, n: '소년', d: i === 3 ? '등에 타기: 아직 천천히, 그래도 등에 태워 준다' : `${F.skill}: ${F.field}${F.ride ? '. 등에 탈 수 있다' : ''}` }, { lv: a, n: '어른', d: `필살기 ${F.act}${F.ride ? '. 온 힘으로 달린다' : ''}${F.fly ? '. 쉬지 않고 난다' : ''}` }]; if (g < 99) L.push({ lv: g, n: '거대', d: '섬에서 가장 큰 용. 날개를 펴면 밤이 걷힌다' }); return L; }
+export function formLadder(i, from) { const F = FORMS[i], [y, a, g] = plan(i, from ?? MEET[i]), L = [{ lv: from ?? MEET[i], n: '아기', d: '주인 머리나 품에 올라탄다. 살살 깨문다' }, { lv: y, n: '소년', d: i === 3 ? '등에 타기: 아직 천천히, 그래도 등에 태워 준다' : `${F.skill}: ${F.field}${F.ride ? '. 등에 탈 수 있다' : ''}` }, { lv: a, n: '어른', d: `필살기 ${F.act}${F.ride ? '. 온 힘으로 달린다' : ''}${F.fly ? '. 쉬지 않고 난다' : ''}` }]; if (g < 99) L.push({ lv: g, n: '거대', d: '섬에서 가장 큰 용. 날개를 펴면 밤이 걷힌다' }); return L; }
 const NM = { dog: ['꼬물이 강아지', '강아지', '의젓한 강아지'] };
 export const nameAt = (id, l, g) => { const p = PET[id], k = g ?? age(p, l), n = p.n; if (p.line === 'story') return NM[id]?.[k - 1] || (k === 1 ? '아기 ' : k === 2 ? '어린 ' : k === 4 ? '거대한 ' : '') + n; return p.line === 'myth' ? (k === 1 ? '아기 ' : k === 2 ? '어린 ' : k === 4 ? '거대한 ' : '') + n : (k === 4 ? '거대한 ' : '') + PET[id.replace(/\d$/, Math.min(3, k))].n; };
 // ---------- 키우는 방법에 따라 달라진다 ---------- 먹인 음식마다 하나씩 쌓인다. 펫마다 tr: {pow,spd,hp,skl}, 하나 최대 12, 모두 24
