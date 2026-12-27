@@ -1,7 +1,7 @@
 // 재질과 모형 도구. 모든 물체는 여기서 매끈한 3D 애니메이션 느낌으로 만든다.
 import * as THREE from 'three';
 
-export const U = { time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color(1, 1, 1) }, fogSun: { value: new THREE.Color(1, 0.8, 0.6) }, rim: { value: new THREE.Color(0.5, 0.6, 0.8) }, glow: { value: 1 }, bump: { value: 1 }, foc: { value: new THREE.Vector3(0, 0, -999) }, night: { value: 0 }, lamp: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, cover: { value: 0 }, spots: [], map: { value: null }, trail: { value: null }, trailC: { value: new THREE.Vector2(1e6, 0) } };
+export const U = { time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color(1, 1, 1) }, fogSun: { value: new THREE.Color(1, 0.8, 0.6) }, rim: { value: new THREE.Color(0.5, 0.6, 0.8) }, glow: { value: 1 }, bump: { value: 1 }, foc: { value: new THREE.Vector3(0, 0, -999) }, night: { value: 0 }, lamp: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, cover: { value: 0 }, spots: [], map: { value: null }, trail: { value: null }, trailC: { value: new THREE.Vector2(1e6, 0) }, burnt: { value: null } };
 // 불빛이 나는 자리를 적어 둔다(모형, 그 안의 자리, 번짐의 크기, 세기)
 export const spot = (o, x, y, z, r = 1.7, k = 1) => { U.spots.push([new WeakRef(o), new THREE.Vector3(x, y, z), r, k]); return o; };
 export const uCave = { day: { value: new THREE.Color() }, inn: { value: 0 }, lamp: { value: 1 } }; // 광산 안의 빛: 입구 햇빛, 안에 있는 정도, 등불 흔들림
