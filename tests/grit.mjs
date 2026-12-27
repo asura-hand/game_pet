@@ -14,7 +14,7 @@ if (want('호수')) {
   await open(base()); const [bx, bz] = [64, 58];
   for (const fast of [0, 1]) { await put(18, 58, Math.PI / 2); const a = await go(bx, bz, { run: 1, stop: "me.st === 'swim'", jump: 1 }); ok(`달려와서 물에 든다(남은 힘 ${a.stam.toFixed(0)}, ${show(a)})`, a.ok && a.st === 'swim' && a.L.ground > 1.5); if (!fast) await shot('기운-호수들어감'); const b = await go(112, 58, { run: fast, stop: "me.st === 'ground' && me.p.x > 70 || me.st === 'tow'", max: 60 }); ok(`달려온 뒤에도 큰 호수를 ${fast ? '빠르게' : '그냥'} 헤엄쳐 건넌다(${show(b)})`, b.st === 'ground' && b.p[0] > 80 && !b.lost && !b.L.tow); }
   // 거의 빈 힘으로 들어가도 떠서 쉬면 다시 찬다
-  await put(64, 58); await run(0.5); await J(() => { game.me.stam = 8; game.S.cnt.float = 0; }); await run(0.2); const t = await J(() => document.getElementById('flash').textContent); ok('힘이 적으면 떠서 쉬라고 알려 준다: ' + t, /둥둥 떠서/.test(t)); await shot('기운-떠서쉬기'); await run(5); const f = await J(() => [game.me.stam, game.me.st]); ok(`가만히 떠 있으면 5초에 약 40 찬다(${f[0].toFixed(0)})`, f[0] > 42 && f[0] < 56 && f[1] === 'swim');
+  await put(64, 58); await run(0.5); await J(() => { game.me.stam = 8; game.S.cnt.float = 0; }); await run(0.2); const t = await J(() => game.said()); ok('힘이 적으면 떠서 쉬라고 알려 준다: ' + t, /둥둥 떠서/.test(t)); await shot('기운-떠서쉬기'); await run(5); const f = await J(() => [game.me.stam, game.me.st]); ok(`가만히 떠 있으면 5초에 약 40 찬다(${f[0].toFixed(0)})`, f[0] > 42 && f[0] < 56 && f[1] === 'swim');
 }
 
 if (want('구조')) {

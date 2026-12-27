@@ -45,6 +45,7 @@
 | beast.js / baked.js / anim.js / cast.js / pack.js / bosses.js | 미리 구운 펫 읽기와 만들기 / 필요한 모형만 받기(`prep`) / 뼈대 동작 / 주인공 새 모습 / 몬스터와 마을 사람 모형 / 우두머리 모형 |
 | gear.js / wear.js / job.js | 장비와 펫 옷 모형 / 옷장과 상점 / 직업 다섯의 공격 |
 | homely.js / room.js / inside.js | 가구 놓기 규칙 / 방과 가구 모형 / 집 안에서 하는 일 |
+| vein.js | 캔 광석이 다시 자라는 모습(밑동, 세 단계, 남은 시간). 시간은 실제로 흐른 시간 `E.real` 로 잰다 |
 | sky.js / music.js / horde.js / decor.js | 날씨와 하늘 / 음악 / 새 몬스터 무리 / 지역 꾸밈과 동물 |
 | story.js | 용의 기억 장면 9개와 앨범. 시험은 `window.noTale = 1` 로 저절로 나오는 장면을, `window.noGuide = 1` 로 첫 안내를 끈다 |
 | mount.js / care.js | 탈 펫 고르기 창과 길게 누르기 / 돌보기 창, 하루에 하고 싶은 일(`S.wish`), 첫 안내. 집에 있는 펫을 돌볼 때는 `borrow` 가 잠깐 '지금 펫' 자리에 놓는다(`pet.sub.care`) |
