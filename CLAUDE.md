@@ -60,6 +60,7 @@
 | sculpt.js / shape.js | 점토처럼 빚는 모형 제작기 / 단순 모형과 재질 |
 | water.js / glowfx.js / snowfx.js | 물 색과 비치는 풍경(`mirror`) / 밤 불빛과 반딧불 / 눈 덮임과 발자국(`G.snow` 0~1) |
 | grit.js | 스태미나: 힘이 다 빠지면 펫이 물가까지 끌어 주기(`sink`), 사범 아라의 기운 수련 다섯(`S.grit`) |
+| throw.js | 들어서 던지기: 물건 표 `KIND`, 놓는 자리 `spots()`, 날아가고 구르고 뜨는 움직임 `MODE`. 새로 들 것은 `add(종류, x, z)` |
 | engine.js | 화면 그리기, 빛, 효과, 화질 단계, `compile(o)`(처음 보일 때 멈칫하지 않게 미리 준비) |
 | game.js / state.js | 조작, 행동 버튼 누름(`tryAct`: 타고 있으면 내려서 이어 한다, 맞으면 멈춘다), 주인공 상태, 칼, 펫 공격(`petHit`, `petSkill`), 타기, 카메라 / 함께 쓰는 `G`, `me`, `pet` |
 | play.js | 할 수 있는 행동 찾기(`findCtx` → `G.ctx`, 그림은 ui.js 의 `ACT`), 몬스터 행동, 우두머리, 물건 줍기, 마을, 코스, 링, 할 일(`step`: 모자란 것부터 한 줄로 안내, `goalBeam`: 목적지 빛기둥) |

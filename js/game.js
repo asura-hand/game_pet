@@ -5,7 +5,7 @@ import { U, loading, solid } from './shape.js'; import * as L from './land.js'; 
 import { makeHero, onBack, jobId, job, MOVES, BIG, cdMul, loose, touch, swordDmg, maxHp, wears, clearBolts } from './job.js'; import { arm } from './gear.js'; import { buildTool } from './models.js'; import { FOES } from './foes.js'; import * as Snd from './audio.js'; import * as Save from './save.js'; import * as UI from './ui.js';
 const { heightAt, slopeAt, waterAt, PLACE } = L, { FORMS } = R;
 import { SKY } from './sky.js'; import { learned, joinLv, petAtk, tal, when, lendK, pick as mountPick, mine, readK, giveBack, mini, sync } from './raise.js'; import { mountWin } from './mount.js'; import { palSkill, coolPet, runPetFx, voice } from './petskill.js'; import { trainMul } from './grow.js'; import { DRAKE, PET } from './petbook.js'; import { josa } from './life.js';
-import { cozyUp } from './homely.js'; import { sink, towStep, towing } from './grit.js'; import { G, me, pet } from './state.js'; export { G, me, pet }; Object.assign(G, { R, E, L, Sp, W, MI: MI.M }); let S = null;
+import { cozyUp } from './homely.js'; import { toss, putDown } from './throw.js'; import { sink, towStep, towing } from './grit.js'; import { G, me, pet } from './state.js'; export { G, me, pet }; Object.assign(G, { R, E, L, Sp, W, MI: MI.M }); let S = null;
 const later = (t, f) => G.timers.push([t, f]); 
 
 // ---------- 조작 ----------
@@ -40,7 +40,7 @@ function gearUp() { for (const g of [me.sword, me.back]) g.clear(); const j = jo
 // 등에 망토나 날개를 달면 무기를 멜 자리가 없으므로 걸어 다닐 때도 손에 든다
 let drawn = 0; function hold(k) { if (!k && S.gear?.back && me.st === 'ground') k = 'sword'; const s = k === 'sword', bow = jobId(S) === 'archer'; drawn = s ? 5 : 0; for (const m of me.u.arms) m.visible = s; me.back.visible = !s && !S.gear?.back; for (const n in me.tools) me.tools[n].visible = n === k; me.u.an.item = s ? (bow ? null : me.blade) : k ? me.sword : null; me.u.an.armed = s && !bow; me.held = k; }
 G.gearUp = gearUp;
-export const target = (r = 9, arc = 9) => { let b = null, bd = 1e9; for (const f of G.foes) { if (f.dead || f.far) continue; const dx = f.p.x - me.p.x, dz = f.p.z - me.p.z, d = Math.hypot(dx, dz) - f.R; if (d > r || Math.abs(f.p.y - me.p.y) > 4 + f.R) continue; const a = Math.abs(angD(me.ry, Math.atan2(dx, dz))); if (a > arc) continue; const s = d + a * 1.6 - (f.boss ? 0.5 : 0); if (s < bd) { bd = s; b = f; } } return b; };
+export const target = (r = 9, arc = 9) => { let b = null, bd = 1e9; for (const f of G.foes) { if (f.dead || f.far || f.held) continue; const dx = f.p.x - me.p.x, dz = f.p.z - me.p.z, d = Math.hypot(dx, dz) - f.R; if (d > r || Math.abs(f.p.y - me.p.y) > 4 + f.R) continue; const a = Math.abs(angD(me.ry, Math.atan2(dx, dz))); if (a > arc) continue; const s = d + a * 1.6 - (f.boss ? 0.5 : 0); if (s < bd) { bd = s; b = f; } } return b; };
 const hearts = n => { S.hp = clamp(S.hp + n, 0, maxHp(S)); UI.hearts(); };
 export function hurt(d, x, z, big) {
   if (me.inv > 0 || me.st === 'down' || G.mode !== 'play' || evo) return false;
@@ -87,7 +87,7 @@ const LOCO = [['walk', 1.5, 1.35], ['runF', 5, 4.4], ['sprint', 9.4, 8]];
 function movePlayer(dt) {
   const [ix, iy, m] = axis(), an = me.u.an, dirA = Math.atan2(ix, iy) + camYaw, dx = Math.sin(dirA), dz = Math.cos(dirA), P = me.p; me.t += dt; me.t2 = Math.max(0, (me.t2 || 0) - dt); me.inv -= dt; me.flurry = Math.max(0, (me.flurry || 0) - dt); for (const k in me.buff) me.buff[k] -= dt; if (drawn > 0 && me.st !== 'atk') { drawn -= dt; if (drawn <= 0 && !target(10)) hold(0); else if (drawn <= 0) drawn = 1; } const wy = waterAt(P.x, P.z);
   me.stT = (me.stT || 0) - dt; if (me.stT < 0 && ['ground', 'atk', 'ride', 'hit', 'pose'].includes(me.st)) { me.stam = Math.min(S.maxSt, me.stam + 34 * dt); if (me.tired && me.stam > S.maxSt * 0.4) me.tired = 0; }
-  const jump = In.jump, roll = In.roll, atk = In.atk; In.jump = In.roll = 0; tryAct(dt);
+  const jump = In.jump; let roll = In.roll, atk = In.atk; In.jump = In.roll = 0; tryAct(dt); if (me.lift && (atk || roll)) { if (atk) toss(); else putDown(); atk = roll = In.atk = 0; }
   if (me.st === 'tow') { me.inv = 0.5; In.atk = In.pet = In.act = 0; return towStep(dt); } if (me.st === 'ride') return movePetRide(dt, ix, iy, m, dirA, jump, roll);
   const ice = tal('ice') * 5, gf = () => { const g = floorAt(P.x, P.z, P.y + 0.1); if (!ice || heightAt(P.x, P.z) > wy - 0.05) { if (g > wy) me.iceT = 0; return g; } if ((me.iceT || 0) > ice || P.y < wy - 0.7) return g; me.iceT = (me.iceT || 0) + dt; if (Math.random() < dt * 14) { ring(P.x, wy + 0.04, P.z, 1.3, '#c8f0ff', 0.6); burst(P.x, wy + 0.1, P.z, ['#dff6ff', '#fff'], 2, 1, 1.2, 0.6); } return Math.max(g, wy + 0.03); }; let fl = me.st === 'ground' ? gf() : floorAt(P.x, P.z, P.y + 0.1);
   if (me.st === 'ground') {
@@ -221,7 +221,7 @@ function movePetRide(dt, ix, iy, m, dirA, jump, roll) {
   if (pet.act) { pet.act.t += dt; pet.act.run(dt, pet.act) === false && (pet.act = null); } pet.u.gear?.(dt); pet.p.copy(P); pet.o.position.copy(P); pet.o.rotation.set(pet.pitch, pet.ry, pet.roll || 0, 'YXZ'); me.ry = pet.ry; me.u.an.play('mount', { fade: 0.2 }); me.fallY = P.y;
 }
 
-export { ride as petRide, LOCO, petAnim, petLoco, power, mineStep, gearUp, movePlayer, movePet, petHit, poseMe, runTrees, hold, hearts, useSt, floorAt, push, area, cone, later, ride, home, solidTop, setHero, axis, sun0 };
+export { swordDmg, ride as petRide, LOCO, petAnim, petLoco, power, mineStep, gearUp, movePlayer, movePet, petHit, poseMe, runTrees, hold, hearts, useSt, floorAt, push, area, cone, later, ride, home, solidTop, setHero, axis, sun0 };
 export const camS = { get yaw() { return camYaw; }, set yaw(v) { camYaw = v; }, get pitch() { return camPitch; }, set pitch(v) { camPitch = v; }, snap() { snap = true; } };
 export const bindS = s => { S = s; G.S = s; };
 // ---------- 카메라 ----------
