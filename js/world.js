@@ -1,7 +1,7 @@
 // 오픈월드의 겉모습: 지형, 숲 5종, 바다, 하늘, 풀, 건물
 import * as THREE from 'three';
 import { Shape, solid, wood, glow, shine, gem, metal, film, leafM, TEX, U, rng, shade, mixc, group, sign, spot } from './shape.js';
-import { SIZE, HALF, N, S, SEA, TAU, hash, noise, fbm, ss, BIOMES, biomeAt, PLACE, LAKES, onPath, grid, hg, heightAt, slopeAt, waterAt } from './land.js'; import { cleared } from './spots.js'; import { mines, yard } from './mine.js'; import { WU, FRAG } from './water.js';
+import { SIZE, HALF, N, S, SEA, TAU, hash, noise, fbm, ss, BIOMES, biomeAt, PLACE, LAKES, onPath, grid, hg, heightAt, slopeAt, waterAt } from './land.js'; import { treeless as cleared } from './spots.js'; import { mines, yard } from './mine.js'; import { WU, FRAG } from './water.js';
 
 const NM = 512, MAP = new Uint8Array(NM * NM * 4); let mapTex; const DV = [PLACE.village, PLACE.start, PLACE.b0, PLACE.b1, PLACE.b2, PLACE.b3, PLACE.b4];
 function terrain(scene) {

@@ -50,7 +50,7 @@ export function film(m, { rim = 0.5, back = 0.3, wind = 0, surf = '', vhead = ''
   }; if (key.startsWith('land')) s0(m); m.customProgramCacheKey = () => 'film' + key + rim + back + (wind ? 1 : 0); return m;
 }
 // 표면 질감: 면 방향에 맞춰 재질 그림 한 장을 입힌다
-const DET = (t, sc, k, tone, cover = 1) => ({ surf: `
+export const DET = (t, sc, k, tone, cover = 1) => ({ surf: `
  vec3 an = abs(vPN); vec2 duv = an.y > max(an.x, an.z) ? vP.xz : an.x > an.z ? vP.zy : vP.xy; vec3 dt = texture2D(${t}, duv * ${sc}).rgb; diffuseColor.rgb *= mix(1., .62 + dt.b * .76, ${tone}); ${cover ? `if (uCover > .01) { float up = dot(normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.90, .95, 1.), smoothstep(.95 - uCover * .5, 1.12 - uCover * .5, up + dt.b * .22) * .94); }` : ''}`,
   normal: ` { vec2 g = (dt.rg - .5) * ${k} * uBump; vec3 tx = normalize(dFdx(vViewPosition) + 1e-6), ty = normalize(cross(normal, tx)); normal = normalize(normal + tx * g.x + ty * g.y); }` });
 const std = o => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, ...o });

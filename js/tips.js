@@ -6,6 +6,8 @@ export const TIPS = [
   { id: 'lift', did: s => s.cnt.lift > 0, when: () => out() && items.some(o => !o.gone && !o.fly && o.k !== 'snow' && o.k !== 'boulder' && near(o, 5)), t: '상자, 통, 돌은 노란 버튼으로 듭니다. 든 채로 공격을 누르면 던집니다' },
   { id: 'rod', did: s => s.rod > 0, when: s => out() && s.quest > 2 && near(FISHER, 34), t: '호숫가의 낚시꾼 여울이 손을 흔듭니다. 말을 걸면 낚싯대를 줍니다' },
   { id: 'cast', did: s => (s.cnt.rod || 0) > 0, when: s => out() && s.rod > 0 && !!G.fishing.shore(), t: '물가에서 노란 버튼을 누르고 있다가 떼면 낚싯줄이 날아갑니다' },
+  { id: 'whale', did: s => !!s.seen.whale, when: () => out() && G.big.Wh.ready && G.big.Wh.hi < 0.3 && G.big.Wh.d < 60, t: '저 위에 누가 삽니다. 벚꽃 바람탑이나 용의 봉우리에서 활공하면 등에 닿습니다' },
+  { id: 'turtle', did: s => s.big?.up === 7, when: () => out() && G.big.Tu.ready && near(G.big.Tu.p, 24), t: '이 언덕, 숨을 쉽니다. 등에 박힌 바위 셋을 치워 보세요' },
   { id: 'rain', did: () => false, when: () => out() && ['rain', 'storm'].includes(SKY.k), t: '비가 오면 몬스터도 젖습니다. 젖은 몬스터에게는 번개와 얼음 기술이 더 잘 듣습니다' },
   { id: 'snow', did: s => s.smd > 0, when: s => out() && snowDay(s.day) && G.snow > 0.45, t: '온 섬에 눈이 쌓였습니다. 노란 버튼으로 눈을 굴려 두 개를 쌓으면 눈사람이 됩니다' },
   { id: 'grit', did: s => (s.grit || 0) > 0 || !!s.cnt.grit, when: s => s.cnt.village && s.cnt.elder && near(PLACE.village, 34), t: "사범 아라에게 말을 걸면 '기운 수련'을 받습니다. 끝낼 때마다 스태미나가 커집니다" },

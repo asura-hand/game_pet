@@ -1,5 +1,5 @@
 // 섬 곳곳에 놓이는 것들의 자리. 씨앗이 같아 모두에게 같은 섬이 된다
-import { mines, toW, yard } from './mine.js'; export { mines };
+import { mines, toW, yard } from './mine.js'; export { mines }; import { TU, TLEN, turtleAt } from './giantbook.js';
 import { PLACE, LAKES, BIOMES, biomeAt, heightAt, slopeAt, waterAt, onPath, flat, TAU } from './land.js';
 let sd = 20261; const R = () => { sd |= 0; sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const P = Object.entries(PLACE), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), used = [];
@@ -38,7 +38,10 @@ for (const m of mines) m.spots.forEach((o, k) => { const [x, z] = toW(m, o.w, o.
 // 추천 집터: 넓고 평평한 땅. ry 는 현관이 보는 쪽이고, 팻말은 현관 앞에 선다
 export const plots = [{ x: 10, z: 62, ry: 0, n: '마을 앞 풀밭' }, { x: 80, z: 105, ry: -1.57, n: '호숫가 언덕' }, { x: -58, z: 72, ry: 1.57, n: '들판 끝 너른 땅' }, { x: 63, z: -50, ry: 0, n: '눈 내리는 터' }, { x: -18, z: -96, ry: 1.57, n: '단풍 드는 터' }];
 plots.forEach((p, i) => { p.id = i; p.y = heightAt(p.x, p.z); p.sx = p.x + Math.sin(p.ry) * 8.5; p.sz = p.z + Math.cos(p.ry) * 8.5; });
+// 숲 거북이 걷는 길에는 나무와 바위를 두지 않는다
+const onTurtle = (x, z) => { if (Math.abs(x - TU.x) > TU.b + 16 || Math.abs(z - TU.z) > TU.a + 16) return false; for (let s = 0; s < TLEN; s += 4) { const p = turtleAt(s); if (Math.hypot(p.x - x, p.z - z) < 13.5) return true; } return false; };
 export const cleared = (x, z) => mines.some(m => Math.hypot(m.x - x, m.z - z) < 11) || plots.some(p => Math.hypot(p.x - x, p.z - z) < 10.5);
+export const treeless = (x, z) => cleared(x, z) || onTurtle(x, z); // 나무를 심을 때만 본다(cleared 를 바꾸면 알과 동물의 자리가 달라진다)
 for (let i = wild.length - 1; i >= 0; i--) if (mines.some(m => dist(m, wild[i]) < 24) || plots.some(p => dist(p, wild[i]) < 22)) wild.splice(i, 1);
 // 용의 알이 놓인 자리. 다른 자리가 바뀌지 않도록 늘 이 파일의 맨 끝에서 고른다. leaf 는 마을에서 가까운 벚꽃 언덕(첫 알)
 export const eggs = []; { const own = [], far = (x, z, d) => camps.every(c => Math.hypot(c.x - x, c.z - z) > d) && !cleared(x, z), land = (b, g) => (x, z) => biomeAt(x, z)[0] === b && biomeAt(x, z)[2] < 0.25 && dry(x, z) && sl(x, z) < 0.35 && away(x, z, 22, 48) && far(x, z, g), V = PLACE.village, put = (k, o) => { if (o) eggs.push({ x: o.x, z: o.z, y: heightAt(o.x, o.z), k }); };
