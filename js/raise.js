@@ -61,7 +61,7 @@ export function mini(on) { if (!!pet.small === !!on) return; pet.small = on ? 1 
 // ---------- 예전 모습이 잠깐 나와 돕는다 ----------
 const pool = {}; export const poolOf = i => pool[i]?.o;
 async function ready(i) { const w = read(S0(), i), key = w.mid; if (pool[i]?.key === key) return pool[i]; const o = await make(w); if (pool[i] && pool[i].o !== pet.o) freeRig(pool[i].o); return pool[i] = { o, key }; }
-export const clearPool = () => { for (const i in pool) { if (pool[i].o !== pet.o) freeRig(pool[i].o); delete pool[i]; } pet.sub = pet.main = null; };
+export const clearPool = () => { if (pet.sub?.care) pet.sub.care(); for (const i in pool) { if (pool[i].o !== pet.o) freeRig(pool[i].o); delete pool[i]; } pet.sub = pet.main = null; };
 // 탈 수 없는 펫과 다닐 때 대신 태워 줄 펫을 미리 준비해 둔다(부를 때 멈칫하지 않게)
 export function warm() { const k = pick(); if (k && k !== 'ask' && k !== mine()) readyK(k).catch(() => { }); }
 // 데려온 펫도 잠깐 나와 태워 준다. 모형은 하나만 남겨 둔다
@@ -71,7 +71,7 @@ export async function lend(i) { if (pet.sub || pet.busy) return false; pet.busy 
 // 신수의 시험: 신수가 잠깐 등에 태워 준다. 저장에는 남지 않는다
 export const readPal = p => read({ ...S0(), pets: [p], out: 0 });
 export async function lendBeast(p) { if (pet.sub || pet.busy) return false; pet.busy = 1; try { const w = readPal(p), o = await make(w); pet.main = { o: pet.o, key: pet.key, w: pet.w, img: G.petImg }; pet.sub = { id: p.i }; attach(o, w, 'myth'); pet.p.copy(me.p); pet.hide = 0; pet.o.visible = true; pet.act = null; pet.small = 0; pet.alt = 0; return true; } finally { pet.busy = 0; } }
-export function giveBack() { if (!pet.sub) return; const m = pet.main; dust(pet.p.x, pet.p.y + 0.6, pet.p.z, 10, 2, '#fff0c8'); const one = pet.sub.id ? pet.o : null; pet.sub = null; pet.main = null; pet.act = null; attach(m.o, m.w, m.key); if (one) freeRig(one); G.petImg = m.img; pet.hide = 0; pet.o.visible = true; pet.sh = null; sync(); }
+export function giveBack() { if (!pet.sub) return; if (pet.sub.care) return pet.sub.care(); const m = pet.main; dust(pet.p.x, pet.p.y + 0.6, pet.p.z, 10, 2, '#fff0c8'); const one = pet.sub.id ? pet.o : null; pet.sub = null; pet.main = null; pet.act = null; attach(m.o, m.w, m.key); if (one) freeRig(one); G.petImg = m.img; pet.hide = 0; pet.o.visible = true; pet.sh = null; sync(); }
 
 // ---------- 무엇을 할 수 있나 ----------
 // 지형을 푸는 능력은 소년부터. learned(번호) 는 지금까지 키운 모습 가운데 할 수 있는 것
