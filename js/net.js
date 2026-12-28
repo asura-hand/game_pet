@@ -13,18 +13,19 @@ export const unlink = i => { if (!L[i]) return; clearTimeout(W(i).tm); L[i] = nu
 
 // ---------- 이름과 숫자를 되돌리기 어려운 값으로 ----------
 const enc = new TextEncoder(), clean = s => s.normalize('NFC').replace(/\s+/g, '').toLowerCase(), hexa = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
-async function hard(text, salt, it) { const k = await crypto.subtle.importKey('raw', enc.encode(text), 'PBKDF2', false, ['deriveBits']); return hexa(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: it }, k, 256))); }
+export async function hard(text, salt, it) { const k = await crypto.subtle.importKey('raw', enc.encode(text), 'PBKDF2', false, ['deriveBits']); return hexa(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: it }, k, 256))); }
 export async function key(name, pin) { const c = clean(name), n = await hard(c, 'mouse-dragon/name/1', 120000); return { n, id: await hard(c + '/' + pin, 'mouse-dragon/save/1/' + n, 300000) }; }
 
 // ---------- 창고와 주고받기 ----------
-const str = v => ({ stringValue: v }), int = v => ({ integerValue: String(Math.round(v)) }), out = f => { const o = {}; for (const k in f) { const v = f[k]; o[k] = v.integerValue !== undefined ? +v.integerValue : v.stringValue ?? v.timestampValue; } return o; };
+export { ROOT }; // 가족 글(famnet.js)도 같은 창고를 쓴다
+export const str = v => ({ stringValue: v }), int = v => ({ integerValue: String(Math.round(v)) }), out = f => { const o = {}; for (const k in f) { const v = f[k]; o[k] = v.integerValue !== undefined ? +v.integerValue : v.stringValue ?? v.timestampValue; } return o; };
 // st: ok, none 없음, no 거절, off 연결 안 됨이나 오늘 몫을 다 씀
-async function call(path, body) {
+export async function call(path, body) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 9000), b = body && JSON.stringify(body);
   try { const r = await fetch(HOST + path, { method: b ? 'POST' : 'GET', body: b, signal: c.signal, cache: 'no-store', keepalive: !!b && b.length < 40000 }), j = await r.json().catch(() => ({})); return { st: r.ok ? 'ok' : r.status === 429 || r.status >= 500 ? 'off' : r.status === 404 ? 'none' : 'no', full: r.status === 429, j }; } catch { return { st: 'off', j: {} }; } finally { clearTimeout(t); }
 }
-const now = (...p) => p.map(fieldPath => ({ fieldPath, setToServerValue: 'REQUEST_TIME' })), send = (...writes) => call(ROOT + ':commit', { writes });
-const parse = t => { try { const s = JSON.parse(t); return host.ok(s) && s.hero.id && s.nick && s.lvl >= 1 && s.money >= 0 ? s : null; } catch { return null; } };
+export const now = (...p) => p.map(fieldPath => ({ fieldPath, setToServerValue: 'REQUEST_TIME' })), send = (...writes) => call(ROOT + ':commit', { writes });
+const parse = t => { try { const s = JSON.parse(t); return host.ok(s) && !s.fam && s.hero.id && s.nick && s.lvl >= 1 && s.money >= 0 ? s : null; } catch { return null; } };
 // 자리를 아는 기기가 저장을 읽는다. d: 창고의 저장, S 는 풀어 놓은 저장(깨졌으면 없음)
 async function read(v) { const r = await call(`${ROOT}/v/${v}`); if (r.st !== 'ok') return { st: r.st === 'no' ? 'none' : r.st }; const f = out(r.j.fields || {}); return { st: 'ok', d: { ...f, v, ut: r.j.updateTime, S: parse(f.s) } }; }
 // 이름과 숫자로 열어 보기: 먼저 시도를 적고(여기서 막히면 쉬는 중), 맞으면 자리를 받아 읽는다. st: ok, none, wait, off

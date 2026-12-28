@@ -47,6 +47,9 @@ export const suit = w => { const S = S0(), q = w.p ? w.p.w : S.wear0 || {}; retu
 const keyOf = w => w.mid + (w.p?.s ? '*' : '') + '|' + (w.p ? 'p' + S0().pets.indexOf(w.p) : 'f' + w.f);
 export async function make(w) { await prep(petKeys(w.mid)); return build(w); }
 export function build(w, plain) { const o = w.p ? buildBeast(w.mid) : buildPet(w.mid); if (w.p?.s) shine(o); A.shapeAge(o, w.t, w.k); if (!plain) wearOn(o, suit(w)); o.userData.wing = 0; o.userData.fold = 1; return o; }
+// 가족에게 보이는 펫 한 장: 모형 이름과 크기, 입은 옷만 적는다. 받은 쪽은 이것만으로 똑같이 만든다
+export const cardOf = w => { const S = S0(), q = suit(w), r = v => Math.round(v * 100) / 100; return { i: w.p ? w.p.i : w.id, m: w.mid, f: w.p ? 0 : 1, a: Math.max(1, w.age), l: w.p ? w.p.l : S.lvl, t: r(w.t), k: r(w.k), ...(w.p?.s ? { s: 1 } : {}), w: [q.hat || '', q.neck || '', q.back || ''], tr: { ...(w.p ? w.p.tr : S.tr) } }; };
+export async function fromCard(c) { await prep(petKeys(c.m)); const o = c.f ? buildPet(c.m) : buildBeast(c.m); if (c.s) shine(o); A.shapeAge(o, c.t, c.k); wearOn(o, { hat: PETGEAR[c.w[0]] ? c.w[0] : '', neck: PETGEAR[c.w[1]] ? c.w[1] : '', back: PETGEAR[c.w[2]] ? c.w[2] : '' }); o.userData.wing = 0; o.userData.fold = 1; return o; }
 let FXOF = k => k; export const setFx = f => { FXOF = f; };
 export function wearOn(o, q) { if (q.hat || q.neck || q.back || q.fx || o.userData.worn?.length) dressPet(o, { hat: q.hat, neck: q.neck, back: q.back, fx: q.fx ? FXOF(q.fx) : null }); return o; }
 function attach(o, w, key) { if (pet.o) scene.remove(pet.o); pet.o = o; pet.u = o.userData; pet.id = w.mid; pet.key = key; pet.w = w; pet.sh = [w.t, w.k, 0]; scene.add(o); pet.u.an.play('idle'); pet.u.wing = 0; pet.u.fold = 1; pet.img = null; G.petImg = null; }
