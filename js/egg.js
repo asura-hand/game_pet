@@ -12,9 +12,9 @@ function fallSpot(day, i, L, reach = [0], ok = () => true) { const land = i < 2 
 export function fallSpots(day, L, reach = [0], ok = () => true) { const o = []; for (let i = 0; i < FALLS; i++) { const s = fallSpot(day, i, L, reach, (x, z) => ok(x, z) && o.every(q => Math.hypot(q.x - x, q.z - z) > 48)); if (s) o.push(s); } return o; } // 서로 48m 넘게 떨어진 네 곳
 export function takeShard(S, day, i) { if (S.sg?.[0] !== day) S.sg = [day, []]; if (S.sg[1].includes(i)) return false; S.sg[1].push(i); S.star = (S.star || 0) + 1; return true; } // 모은 조각은 사라지지 않는다
 // ---------- 무엇이 나올까 ---------- 이미 있는 펫과 품고 있는 알은 빼므로 같은 것이 또 나오지 않는다
-const line = id => PET[id].line === 'myth' ? id : PET[id].line, mine = S => new Set([...(S.pets || []).map(p => line(p.i)), ...(S.eggs || []).map(e => line(e.i))]);
+export const line = id => PET[id].line === 'myth' ? id : PET[id].line, mine = S => new Set([...(S.pets || []).map(p => line(p.i)), ...(S.eggs || []).map(e => line(e.i))]);
 export const legends = S => PETS.filter(p => p.line === 'myth' && p.id !== 'gold' && !mine(S).has(p.id)).map(p => p.id); // 황룡은 네 신수의 인정으로만
-export const commons = S => Object.keys(LINES).filter(l => l !== 'story' && l !== 'myth' && !mine(S).has(l)).map(l => l + '1');
+export const commons = S => Object.keys(LINES).filter(l => l !== 'story' && l !== 'myth' && !LINES[l].far && !mine(S).has(l)).map(l => l + '1');
 export const odds = (list, wish) => { const w = list.map(id => id === wish ? 3 : 1), t = w.reduce((a, b) => a + b, 0); return Object.fromEntries(list.map((id, i) => [id, w[i] / t])); }; // 소원으로 고른 신수는 나올 확률이 3배. 도감에 확률을 그대로 보여 준다
 const roll = (o, r) => { let k = ''; for (k in o) if ((r -= o[k]) < 0) return k; return k; };
 export function starEgg(S, wish = '', rnd = Math.random) { if ((S.star || 0) < SHARDS) return null; let L = legends(S), s = 0; if (!L.length) { L = PETS.filter(p => p.line === 'myth' && (S.pets || []).some(q => q.i === p.id) && !(S.pets || []).some(q => q.i === p.id && q.s) && !(S.eggs || []).some(e => e.i === p.id)).map(p => p.id); s = 1; if (!L.length) return null; } S.star -= SHARDS; return add(S, { k: 'star', i: roll(odds(L, wish), rnd()), s }); } // 모두 모은 뒤에는 반짝이 신수가 나온다

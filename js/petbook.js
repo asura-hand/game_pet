@@ -1,4 +1,4 @@
-// 펫 도감. 이야기 펫 10 + 용 27 + 동물 18 + 신수 13 = 68종의 이름, 설명, 얻는 법, 힘. 화면과 관계없는 숫자와 글만 둔다
+// 펫 도감. 이야기 펫 10 + 용 27 + 동물 18 + 신수 13 = 68종과 불씨섬의 동물 9종의 이름, 설명, 얻는 법, 힘. 화면과 관계없는 숫자와 글만 둔다
 //  이야기 펫(FORMS)은 지금처럼 자란다. 나머지는 '친구 펫'이다. 저장에는 도감 번호가 아니라 id 를 쓴다(이미 정한 id 는 바꾸지 않는다)
 export const EL = { fire: ['불', '#ff6a3a'], ice: ['얼음', '#7ad0ff'], volt: ['번개', '#ffd23a'], leaf: ['풀', '#6ac04a'], sea: ['물', '#3aa8e0'], star: ['별', '#a07aff'], earth: ['땅', '#c8965a'], light: ['빛', '#ffe27a'] };
 // 센 상대 → 두 배 가까이 아프다. 속성마다 센 상대 둘, 약한 상대 둘. 별과 빛은 서로 세다
@@ -24,6 +24,10 @@ export const LINES = {
   panda: { n: '판다', el: 'earth', lv: [1, 10, 26], like: 'honey', talent: ['튼튼한 배', '맞을 때 피해가 10% 줄어든다'], from: '황금 고원 대숲의 판다에게 꿀을 3번 준다' },
   turtle: { n: '거북', el: 'sea', lv: [1, 10, 26], like: 'fish', talent: ['느긋한 채집', '광석을 캘 때 15% 확률로 하나 더 나온다'], from: '바닷가의 거북에게 생선을 3번 준다' },
   owl: { n: '부엉이', el: 'star', lv: [1, 10, 26], like: 'mush', talent: ['밤의 지혜', '밤에 얻는 경험치가 15% 많다'], from: '밤의 숲에서 부엉이에게 버섯을 3번 준다' },
+  /* 바다 건너의 동물: far 섬에 가 본 뒤에만 도감에 보인다. 본섬의 알에서는 나오지 않는다 */
+  parrot: { n: '앵무새', el: 'star', lv: [1, 10, 26], like: 'banana', far: 'emb', talent: ['숨은 소리', '가까운 곳에 숨은 상자와 정령을 노래로 알려 준다'], from: '불씨섬 밀림에서 앵무새의 노래를 세 번 따라 부른다' },
+  monkey: { n: '원숭이', el: 'leaf', lv: [1, 10, 26], like: 'banana', far: 'emb', talent: ['던지기 박사', '물건을 1.5배 멀리, 1.5배 세게 던진다'], from: '불씨섬 밀림에서 보따리를 낚아챈 원숭이를 쫓아가 바나나를 준다' },
+  otter: { n: '수달', el: 'sea', lv: [1, 10, 26], like: 'fish', far: 'emb', talent: ['물살 타기', '헤엄이 빠르고, 낚시할 때 가끔 한 마리 더 잡아 온다'], from: '불씨섬 바닷가의 수달에게 생선을 3번 준다' },
   myth: { n: '전설의 신수', d: '저마다 다른 시험을 이겨 내면 만날 수 있다', el: 'light' },
 };
 // 진행 상황: [지금, 필요]. S 는 저장 상태. S.cnt 의 이름은 아래 주석처럼 새로 센다
@@ -103,6 +107,16 @@ export const PETS = [
   ['griffin', 'myth', '그리핀', 5, 'earth', '하늘의 왕과 땅의 왕을 한 몸에 담았다. 보물을 지키는 일에 진심이다.', '독수리 머리와 사자 몸을 한 서양 전설의 동물. 황금을 지킨다고 한다.', S => [Math.min(60, S.chests?.length || 0), 40], '보물 상자 40개를 연다'],
   ['pegasus', 'myth', '천마', 5, 'light', '날개를 펴면 구름이 길을 낸다. 당근보다 별사탕을 좋아한다.', '하늘을 나는 흰 말. 신라의 천마도와 그리스의 페가수스가 닮았다.', S => [Math.min(20000, Math.round(cn(S, 'fly'))), 20000], '하늘을 20km 난다'],
   ['fenrir', 'myth', '펜리르', 5, 'ice', '끊어진 사슬을 목에 걸고 다닌다. 무서워 보여도 배를 긁어 주면 눕는다.', '북유럽 신화의 거대한 늑대. 신들도 두려워했다고 한다.', S => [Math.min(200, cn(S, 'night')), 200], '밤에 몬스터 200마리를 이긴 뒤, 보름달 밤의 눈 봉우리에서 겨룬다'],
+  // ---------- 바다 건너 동물 ---------- 번호가 바뀌지 않게 늘 맨 끝에 더한다
+  ['parrot1', 'parrot', '아기 앵무새', 2, 0, '들은 말을 꼭 반만 따라 한다. 화가 나면 머리 깃이 선다.', '앵무새는 사람의 말을 흉내 내는 새로 유명하다.'],
+  ['parrot2', 'parrot', '노래 앵무새', 3, 0, '한 번 들은 노래를 잊지 않는다. 아침마다 밀림을 깨운다.', '무리마다 부르는 노래가 조금씩 다르다고 한다.'],
+  ['parrot3', 'parrot', '일곱 빛 앵무새', 4, 0, '날개를 펴면 무지개가 뜬 것 같다. 길 잃은 배를 노래로 불러들인다.', '옛 뱃사람 이야기에는 앵무새가 자주 나온다.'],
+  ['monkey1', 'monkey', '아기 원숭이', 2, 0, '무엇이든 일단 집어 든다. 돌려줄 때는 꼭 웃는다.', '원숭이는 열두 띠의 아홉 번째 동물이다.'],
+  ['monkey2', 'monkey', '덩굴 원숭이', 3, 0, '덩굴 하나로 밀림 끝까지 간다. 야자열매 던지기는 백발백중이다.', '긴 꼬리로 나뭇가지를 붙잡는 원숭이도 있다.'],
+  ['monkey3', 'monkey', '밀림의 왕 원숭이', 4, 0, '잎으로 엮은 관을 썼다. 장난은 줄었지만 웃음은 그대로다.', '원숭이는 서로 털을 골라 주며 사이를 다진다.'],
+  ['otter1', 'otter', '아기 수달', 2, 0, '물에 둥둥 떠서 잔다. 떠내려가지 않게 꼭 손을 잡아 준다.', '바다 수달은 정말로 손을 잡고 잔다고 한다.'],
+  ['otter2', 'otter', '물살 수달', 3, 0, '물살을 미끄럼틀처럼 탄다. 배 위에 조개를 올려 두고 먹는다.', '돌로 조개를 깨는 영리한 동물이다.'],
+  ['otter3', 'otter', '바닷길 수달', 4, 0, '물때를 몸으로 안다. 폭풍이 오기 전에 배를 항구로 이끈다.', '우리나라의 수달은 천연기념물이다.'],
 ].map(([id, line, n, rar, el, d, lore, prog, how], i) => { const L = LINES[line], st = /[123]$/.test(id) ? +id.at(-1) : line === 'myth' ? 3 : 0; return { no: i + 1, id, line, st, n, rar, el: el || L.el, d, lore, prog, how: how || (line === 'story' ? '내 용이 힘을 되찾으면 이 모습이 된다' : st === 1 ? L.from : `${L.n} 계열을 레벨 ${L.lv[st - 1]}까지 키운다`), talent: L.talent || null, like: L.like }; });
 const MYTH = { // 신수의 재주(데리고 다닐 때)
   azure: ['비구름', '밭과 채집 재료가 두 배로 열린다'], baekho: ['용맹', '주인공의 공격이 15% 세진다'], jujak: ['불꽃 깃', '쓰러질 만큼 맞아도 하루에 한 번 일어난다'], hyeonmu: ['단단한 껍질', '맞을 때 피해가 25% 줄어든다'], gold: ['용의 가호', '모든 펫이 얻는 경험치가 30% 많다'], haetae: ['불 삼키기', '불과 용암에 다치지 않는다'], girin: ['상서로움', '드문 재료가 더 자주 나온다'], bonghwang: ['노래', '싸우지 않을 때 하트가 천천히 찬다'], bulgasari: ['쇠 먹기', '무기를 고칠 때 재료가 20% 덜 든다'], samjok: ['해의 눈', '지도에 숨은 곳이 모두 표시된다'], griffin: ['보물 지킴이', '상자에서 돈이 50% 더 나온다'], pegasus: ['구름길', '타고 날 때 20% 빠르다'], fenrir: ['달의 울음', '밤에 공격이 25% 세진다'] };
@@ -110,20 +124,20 @@ const MYTH = { // 신수의 재주(데리고 다닐 때)
 for (const p of PETS) if (p.line === 'myth') p.talent = MYTH[p.id];
 export const PET = Object.fromEntries(PETS.map(p => [p.id, p]));
 // ---------- 특기 ---------- 잘 맞는 무기. 계열(신수는 id)마다 정해져 있고 자라도 바뀌지 않는다. 나머지(운명의 펫과 황룡)는 모두
-const FITL = { blade: ['skull', 'aurum', 'sea', 'panda', 'deer', 'baekho', 'haetae', 'bulgasari', 'fenrir'], bow: ['volt', 'azul', 'leaf', 'owl', 'rabbit', 'jujak', 'griffin', 'pegasus', 'samjok'], magic: ['fire', 'ice', 'star', 'fox', 'turtle', 'azure', 'hyeonmu', 'girin', 'bonghwang'] };
+const FITL = { blade: ['skull', 'aurum', 'sea', 'panda', 'deer', 'monkey', 'baekho', 'haetae', 'bulgasari', 'fenrir'], bow: ['volt', 'azul', 'leaf', 'owl', 'rabbit', 'otter', 'jujak', 'griffin', 'pegasus', 'samjok'], magic: ['fire', 'ice', 'star', 'fox', 'turtle', 'parrot', 'azure', 'hyeonmu', 'girin', 'bonghwang'] };
 export const FIT = { blade: { n: '칼', k: ['sword', 'rogue', 'tamer'], d: '검과 쌍단검', c: '#ff8a6a' }, bow: { n: '활', k: ['archer', 'tamer'], d: '활', c: '#7ed06a' }, magic: { n: '마법', k: ['mage', 'tamer'], d: '지팡이', c: '#b08aff' }, all: { n: '모두', k: ['sword', 'archer', 'rogue', 'mage', 'tamer'], d: '모든 무기', c: '#ffd23a' } };
 export const fitOf = id => { const p = PET[id]; if (!p) return 'all'; const k = p.line === 'myth' ? p.id : p.line; return Object.keys(FITL).find(f => FITL[f].includes(k)) || 'all'; }, fits = (id, kind) => FIT[fitOf(id)].k.includes(kind);
 // 맞을 때 더해지는 펫 공격. 봉은 조련사의 힘이 이미 있어 더하지 않는다
 export const fitMul = (id, kind) => kind === 'tamer' || !fits(id, kind) ? 1 : fitOf(id) === 'all' ? 1.05 : 1.15;
 export const fitSay = id => { const f = fitOf(id); return f === 'all' ? '어떤 무기와도 잘 맞는 아이입니다.' : f === 'magic' ? '지팡이와 잘 맞는 아이입니다.' : f === 'bow' ? '활과 잘 맞는 아이입니다.' : '검, 쌍단검과 잘 맞는 아이입니다.'; };
 export const RIDE = p => p.line === 'myth' || p.st === 3; // 다 자란 펫과 신수는 탈 수 있다
-export const FLY = p => ['azure', 'gold', 'jujak', 'bonghwang', 'samjok', 'griffin', 'pegasus', 'owl3', 'dragon'].includes(p.id) || (DRAKE.includes(p.line) && p.st === 3);
+export const FLY = p => ['azure', 'gold', 'jujak', 'bonghwang', 'samjok', 'griffin', 'pegasus', 'owl3', 'parrot3', 'dragon'].includes(p.id) || (DRAKE.includes(p.line) && p.st === 3);
 // 싸움 힘. 이야기 펫과 견주어 비슷하게, 전설이라도 1.25배를 넘지 않게 해서 아끼는 펫을 계속 쓸 수 있게 한다
 const ROLE = { fire: [0.95, 1.12, 0.92, 1.0], ice: [1.08, 0.95, 1.08, 0.92], volt: [0.88, 1.05, 0.88, 1.25], leaf: [1.12, 0.92, 1.02, 0.95], sea: [1.08, 0.98, 1.05, 0.92], star: [0.94, 1.05, 0.94, 1.0], earth: [1.18, 1.0, 1.18, 0.72], light: [1, 1, 1, 1] };
 export const stats = (p, lv) => { const r = [1, 1, 1.05, 1.1, 1.16, 1.24][p.rar], g = p.id === 'dragon' ? 1.24 : p.line === 'story' ? 0.82 + p.no * 0.034 : [1, 0.86, 1, 1.12][p.st], [h, a, d, s] = ROLE[p.el], k = r * g; return { hp: Math.round((60 + lv * 11) * h * k), atk: Math.round((10 + lv * 2.1) * a * k), def: Math.round((8 + lv * 1.7) * d * k), spd: Math.round((20 + lv * 0.6) * s) }; };
 // 기술: 보통 공격, 속성 기술, 필살기(신수와 다 자란 펫). kind 는 화면 효과의 종류
 const SK = { fire: [['불꽃 입김', 'breath'], ['불꽃 회오리', 'rain']], ice: [['얼음 화살', 'bolt'], ['눈보라', 'rain']], volt: [['번개 돌진', 'dash'], ['하늘 번개', 'rain']], leaf: [['꽃잎 칼날', 'bolt'], ['숲의 숨결', 'heal']], sea: [['물대포', 'bolt'], ['큰 파도', 'wave']], star: [['별 쏘기', 'bolt'], ['별똥별', 'rain']], earth: [['몸통 박치기', 'dash'], ['땅 울리기', 'wave']], light: [['빛의 창', 'bolt'], ['빛의 가호', 'shield']] };
-const ULT = { azure: ['여의주의 비', 'rain'], baekho: ['백호 뇌격', 'dash'], jujak: ['홍염의 춤', 'breath'], hyeonmu: ['현무의 벽', 'shield'], gold: ['황룡 승천', 'rain'], haetae: ['정의의 뿔', 'dash'], girin: ['노을 갈기', 'heal'], bonghwang: ['오색 노래', 'heal'], bulgasari: ['강철 씹기', 'dash'], samjok: ['세 줄기 햇살', 'bolt'], griffin: ['하늘 가르기', 'dash'], pegasus: ['구름 질주', 'wave'], fenrir: ['달빛 포효', 'roar'], fox3: ['아홉 여우불', 'rain'], rabbit3: ['보름달 방아', 'wave'], deer3: ['봄의 부름', 'heal'], panda3: ['대나무 연격', 'dash'], turtle3: ['섬 박치기', 'wave'], owl3: ['별자리 읽기', 'shield'], dragon: ['용의 숨결', 'breath'] };
+const ULT = { azure: ['여의주의 비', 'rain'], baekho: ['백호 뇌격', 'dash'], jujak: ['홍염의 춤', 'breath'], hyeonmu: ['현무의 벽', 'shield'], gold: ['황룡 승천', 'rain'], haetae: ['정의의 뿔', 'dash'], girin: ['노을 갈기', 'heal'], bonghwang: ['오색 노래', 'heal'], bulgasari: ['강철 씹기', 'dash'], samjok: ['세 줄기 햇살', 'bolt'], griffin: ['하늘 가르기', 'dash'], pegasus: ['구름 질주', 'wave'], fenrir: ['달빛 포효', 'roar'], fox3: ['아홉 여우불', 'rain'], rabbit3: ['보름달 방아', 'wave'], deer3: ['봄의 부름', 'heal'], panda3: ['대나무 연격', 'dash'], turtle3: ['섬 박치기', 'wave'], owl3: ['별자리 읽기', 'shield'], parrot3: ['일곱 빛 노래', 'shield'], monkey3: ['야자 소나기', 'rain'], otter3: ['큰 물살', 'wave'], dragon: ['용의 숨결', 'breath'] };
 export const skills = p => { const s = SK[p.el].map(([n, kind], i) => ({ n, kind, pow: i ? 1.7 : 1.2, cd: i ? 9 : 4 })); if (p.st === 2 || p.st === 3 || p.line === 'story') s.length = 2; if (p.st === 1) s.length = 1; if (ULT[p.id] || p.st === 3) { const [n, kind] = ULT[p.id] || ['용의 ' + EL[p.el][0] + ' 숨결', 'breath']; s.push({ n, kind, pow: 2.6, cd: 18, ult: 1 }); } return s; };
 // 펫 레벨: 최고 50. 데리고 다니면 다 얻고, 집에 있는 펫도 조금씩(20%) 얻는다
 export const PMAX = 50, pneed = l => Math.round(14 + 9 * Math.pow(l, 1.12));
