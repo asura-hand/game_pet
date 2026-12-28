@@ -1,7 +1,7 @@
 // 낚시의 숫자표: 물고기 24종, 낚싯대, 모으면 받는 상. 화면과 관계없는 계산만 둔다. 균형 조정은 여기
-import { LAKES, waterAt, heightAt } from './land.js'; import { weather, starNight } from './life.js';
+import { LAKES, waterAt, heightAt, isleAt } from './land.js'; import { weather, starNight } from './life.js';
 // 물 네 곳
-export const WATER = { lake: '큰 호수', pond: '들판의 작은 호수', ice: '얼음 호수', sea: '바다' }, ALL = ['lake', 'pond', 'ice', 'sea'];
+export const WATER = { lake: '큰 호수', pond: '들판의 작은 호수', ice: '얼음 호수', sea: '바다', deep: '먼바다' }, ALL = ['lake', 'pond', 'ice', 'sea', 'deep'];
 export const RARITY = { 1: { n: '흔함', w: 10, exp: 1 }, 2: { n: '보통', w: 6, exp: 1.6 }, 3: { n: '드묾', w: 3.4, exp: 2.6 }, 4: { n: '이름남', w: 2.6, exp: 4.5 } };
 // 번호 순서가 곧 저장(S.fd)의 번호이니 바꾸지 않는다. at 사는 물, p 때(0 아침 1 낮 2 저녁 3 밤), w 날씨, star 별똥별 밤, after 비가 그친 뒤, r 드문 정도, cm 길이
 // body: 모양(fishart.js), hint: 못 잡았을 때의 한 줄, d: 잡은 뒤의 이야기 한 줄
@@ -30,8 +30,15 @@ export const FISH = [
   { n: '은빛 날치', at: ['sea'], p: [2], r: 3, cm: [20, 38], hint: '해 질 녘, 바다', d: '물 위로 뛰어올라 바람을 타고 납니다. 하늘 고래의 친구입니다.' },
   { n: '별빛 물고기', at: ALL, star: 1, r: 4, cm: [25, 60], own: 1, hint: '별똥별 밤, 어느 물이든', d: '떨어진 별을 삼켜서 빛난다고 합니다. 하늘 고래가 좋아합니다.' },
   { n: '무지개 물고기', at: ALL, after: 1, r: 4, cm: [40, 80], own: 1, hint: '비가 그친 바로 뒤, 어느 물이든', d: '무지개 끝에서 태어난다고 합니다.' },
+  // 먼바다 여섯: 배를 타고 나가야 만난다
+  { n: '만새기', at: ['deep'], r: 1, cm: [60, 150], hint: '언제나, 배에서 먼바다', d: '풀빛과 금빛이 번갈아 반짝입니다. 배를 졸졸 따라오기도 합니다.' },
+  { n: '해마', at: ['deep'], p: [0, 1, 2], r: 2, cm: [8, 25], hint: '낮, 배에서 먼바다', d: '서서 헤엄칩니다. 아빠가 배 주머니에 알을 품습니다.' },
+  { n: '보름달 해파리', at: ['deep'], p: [3], r: 2, cm: [20, 45], bad: 1, hint: '밤, 배에서 먼바다', d: '몸의 거의 모두가 물입니다. 밤바다에 뜬 작은 달 같습니다.' },
+  { n: '개복치', at: ['deep'], w: ['clear', 'petal', 'cloud'], r: 3, cm: [140, 300], hint: '비가 없는 날, 배에서 먼바다', d: '물 위에 누워 햇볕을 쬡니다. 꼬리가 없고 지느러미가 아주 깁니다.' },
+  { n: '청새치', at: ['deep'], p: [1, 2], r: 3, cm: [180, 350], hint: '낮부터 해 질 녘, 배에서 먼바다', d: '긴 창 같은 주둥이와 돛 같은 등지느러미가 있습니다.' },
+  { n: '별빛 오징어', at: ['deep'], p: [3], w: ['clear', 'petal', 'cloud', 'fog'], r: 4, cm: [30, 90], own: 1, hint: '비가 없는 밤, 배에서 먼바다', d: '온몸에 작은 별이 켜집니다. 깊은 바다의 밤하늘입니다.' },
 ].map((f, i) => ({ id: i + 1, ...f }));
-export const byId = id => FISH[id - 1];
+export const byId = id => FISH[id - 1], BASE = 24, total = s => s.sea?.n || Object.keys(s.fd || {}).some(k => k > BASE) ? FISH.length : BASE; // 배가 없으면 스물넷만 센다
 // 낚싯대: far 던지는 거리, hold 줄이 버티는 힘, fast 감는 빠르기
 export const ROD = [null, { n: '대나무 낚싯대', far: 9.5, hold: 1, fast: 1, c: '#d8b870' }, { n: '튼튼한 나무 낚싯대', far: 11.5, hold: 1.25, fast: 1.08, c: '#a8683a', cost: 30, need: { wood: 12 } }, { n: '강철 낚싯대', far: 14, hold: 1.6, fast: 1.18, c: '#9fb4c8', cost: 90, need: { iron: 6, wood: 6 } }];
 export const GIFT = [[6, '낚시꾼 모자'], [12, '집 가구 어항'], [18, '물고기 인형'], [24, "칭호 '물의 친구'와 황금 낚싯대"]];
@@ -42,9 +49,9 @@ export const part = clock => clock < 100 ? 0 : clock < 200 ? 1 : clock < 300 ? 2
 export const afterRain = (day, clock) => { const p = part(clock), wet = (d, c) => ['rain', 'storm'].includes(weather(d, c, 0)); return !wet(day, clock) && (p ? wet(day, [50, 150, 250][p - 1]) : day > 1 && wet(day - 1, 380)); };
 export function now(day, clock, w) { return { p: part(clock), w, star: part(clock) === 3 && starNight(day), after: afterRain(day, clock) }; }
 export const okNow = (f, q) => { if (f.star) return !!q.star; if (f.after) return !!q.after; const a = !f.p || f.p.includes(q.p), b = !f.w || f.w.includes(q.w); return f.any ? a || b : a && b; };
-export const list = (water, q) => FISH.filter(f => f.at.includes(water) && okNow(f, q));
+export const list = (water, q) => FISH.filter(f => (f.at.includes(water) || water === 'deep' && f.at[0] === 'sea') && okNow(f, q));
 // 하나 뽑기. luck 이 크면 드문 것이 더 잘 나온다. 아직 못 잡은 것은 조금 더 잘 나온다
-export function roll(water, q, fd = {}, luck = 1, r = Math.random) { const L = list(water, q).map(f => [f, RARITY[f.r].w * (f.r > 2 ? luck : 1) * (fd[f.id] ? 1 : 1.35)]); let t = r() * L.reduce((a, b) => a + b[1], 0); for (const [f, w] of L) if ((t -= w) <= 0) return f; return L[0][0]; }
+export function roll(water, q, fd = {}, luck = 1, r = Math.random) { const L = list(water, q).map(f => [f, RARITY[f.r].w * (f.r > 2 ? luck : 1) * (fd[f.id] ? 1 : 1.35) * (water === 'deep' && f.at[0] === 'deep' ? 3 : 1)]); let t = r() * L.reduce((a, b) => a + b[1], 0); for (const [f, w] of L) if ((t -= w) <= 0) return f; return L[0][0]; }
 // 길이: 큰 것일수록 드물다. big 0~1 은 얼마나 큰 편인가
 export const size = (f, r = Math.random) => { const u = Math.min(1, r() ** 1.7 * 1.02); return { cm: Math.round(f.cm[0] + (f.cm[1] - f.cm[0]) * u), big: u }; };
 export const grade = (f, cm) => f.r === 4 ? 4 : cm < 30 ? 1 : cm < 70 ? 2 : 3; // 생선 몇 개로 치나
@@ -52,7 +59,7 @@ export const grade = (f, cm) => f.r === 4 ? 4 : cm < 30 ? 1 : cm < 70 ? 2 : 3; /
 export const fight = (f, cm) => { const k = f.r === 4 ? 1 : Math.min(0.72, cm / 130 + (f.r - 1) * 0.08); return f.r === 4 ? { T: 11, n: 5, len: 1.35, tol: 1.25 } : { T: 2.4 + k * 6.2, n: Math.round(k * 5.2), len: 0.8 + k * 0.6, tol: 1.75 - k * 0.55 }; };
 export const wait = (r, rain) => (3 + r * 6) * (rain ? 0.5 : 1);
 // 어느 물인가. 물이 아니면 null
-export function waterOf(x, z) { const l = LAKES.findIndex(l => Math.hypot(x - l.x, z - l.z) < l.r + 9); return l >= 0 ? ['lake', 'pond', 'ice'][l] : Math.hypot(x, z) > 180 ? 'sea' : null; }
+export function waterOf(x, z) { const l = LAKES.findIndex(l => Math.hypot(x - l.x, z - l.z) < l.r + 9); return l >= 0 ? ['lake', 'pond', 'ice'][l] : Math.max(Math.abs(x), Math.abs(z)) > 270 && !isleAt(x, z) ? 'deep' : Math.hypot(x, z) > 180 ? 'sea' : null; }
 export const deep = (x, z) => waterAt(x, z) - heightAt(x, z);
 export const kinds = s => Object.keys(s.fd || {}).length;
 // 저장에 적기: 번호마다 [마릿수, 가장 큰 길이]. 새 기록이면 1, 처음이면 2
