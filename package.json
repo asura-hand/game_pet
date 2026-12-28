@@ -6,6 +6,7 @@
     "start": "node tools/serve.mjs",
     "check": "node tools/links.mjs",
     "stamp": "node tools/stamp.mjs",
+    "gate": "node tools/gate.mjs",
     "test": "node tools/links.mjs && node tests/all.mjs"
   },
   "devDependencies": { "playwright-core": "^1.50.0" }
