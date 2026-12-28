@@ -46,6 +46,8 @@ let yt = 0; export function say(t) { const e = $('say'); e.textContent = t; e.cl
 export function banner(a, b = '', ms = 2200) { said.push(a); if (onD()) { hideD(); BQ.push([a, b, ms]); endB(); return; } if (onB()) { BQ.push([a, b, ms]); if (BQ.length > 2) BQ.shift(); clearTimeout(bt); bt = setTimeout(endB, Math.max(0, 1500 - (performance.now() - b0))); return; } showB(a, b, ms); }
 function showB(a, b, ms) { const e = $('banner'); if (onF()) { if (performance.now() - f0 < minF(fNow)) FQ.unshift([fNow, performance.now()]); $('flash').classList.remove('on'); fNow = ''; } clearTimeout(ft); e.children[0].textContent = a; e.children[1].textContent = b; b0 = performance.now(); e.classList.add('on'); clearTimeout(bt); bt = setTimeout(endB, ms); }
 function endB() { $('banner').classList.remove('on'); clearTimeout(bt); bt = setTimeout(() => { const q = BQ.shift(); if (q) showB(...q); else nextF(); }, 420); }
+// 셋, 둘, 하나처럼 제때 나와야 하는 큰 글씨. 줄을 서지 않고, 밀려 있던 것은 버린다
+export function count(a, b = '', ms = 700) { said.push(a); if (onD()) hideD(); BQ.length = DQ.length = 0; showB(a, b, ms); }
 export const bannerOn = () => onB() || BQ.length > 0, loud = () => onB() || onD() || $('rodg')?.hidden === false; // loud: 큰 글씨가 나와 있다. 말풍선은 기다렸다가 이어 말한다
 export function title2() { const e = $('vista'); e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 5200); }
 export const fade = async f => { $('fade').classList.add('on'); await new Promise(r => setTimeout(r, 380)); await f?.(); await new Promise(r => setTimeout(r, 160)); $('fade').classList.remove('on'); };
