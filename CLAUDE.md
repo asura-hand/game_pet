@@ -1,6 +1,6 @@
-# 생쥐, 용이 되다
+# 드래곤 어게인: 내 용이 작아졌다
 
-작은 생쥐를 용으로 키우는 3D 오픈월드 모험 웹 게임. Three.js 0.184, 빌드 과정 없음(파일을 고치면 바로 반영).
+하늘에서 가장 세던 내 용이 생쥐가 되었다. 다시 용으로 키워 친구 시온을 데려오는 3D 오픈월드 모험 웹 게임. 이야기의 설계는 docs/STORY.md. Three.js 0.184, 빌드 과정 없음(파일을 고치면 바로 반영).
 
 ## 함께 일하는 사람
 
@@ -21,6 +21,8 @@
 | 무거운 곳 다섯 재기 | `node tests/perf.mjs`. 90만과 400을 넘으면 떨어지는 시험은 `node tests/weight.mjs [hi\|low]` |
 | 약한 기기 흉내 | `node tests/slow.mjs 6 low` (계산만 느리게. 한 번에 하나씩) |
 | 도감 그림 다시 만들기 | `node tools/bakepics.mjs` (펫 모양을 바꿨을 때) |
+| 홈 화면 아이콘 다시 만들기 | `node tools/bakeicon.mjs` (그림을 바꾸면 그 안의 `PRE` 이름도 바꾼다) |
+| 예전 저장 여섯 가지 확인 | `node tests/tale.mjs 여섯` 과 `여섯2` (저장은 tests/saves.mjs) |
 | 진짜 창고의 규칙 확인 | 환경변수 `LIVE=1` 을 주고 `node tests/rules.mjs` (시험 기록이 조금 남는다. 규칙을 게시한 뒤에만) |
 | 파일 연결 검사 | `npm run check` |
 
@@ -52,7 +54,14 @@
 | homely.js / room.js / inside.js | 가구 놓기 규칙 / 방과 가구 모형 / 집 안에서 하는 일 |
 | vein.js | 캔 광석이 다시 자라는 모습(밑동, 세 단계, 남은 시간). 시간은 실제로 흐른 시간 `E.real` 로 잰다 |
 | sky.js / music.js / horde.js / decor.js | 날씨와 하늘 / 음악 / 새 몬스터 무리 / 지역 꾸밈과 동물 |
-| story.js | 용의 기억 장면 9개와 앨범. 시험은 `window.noTale = 1` 로 저절로 나오는 장면을, `window.noGuide = 1` 로 첫 안내를 끈다 |
+| story.js | 이야기로 들어오는 문(다른 파일은 여기만 부른다). 시험은 `window.noTale = 1` 로 저절로 나오는 장면과 예전 저장 알림을, `window.noGuide = 1` 로 첫 안내를 끈다. 본 장면은 `S.story` 에 적힌다(시작 `open`, 기억 `m0`~`m4`, 물든 시온 `d0` `d1`, 날개 `wing`) |
+| again.js / words.js | 제목과 인물 이름(시온, 하늬, 녹스)을 한곳에 / 마을 사람들의 말 |
+| opening.js / front.js | 시작 100초와 두 용 준비(`warm`, `parts`. 다른 장면도 빌려 쓴다) / 첫 화면(두 용, 마지막 저장의 펫, 용의 그림자) |
+| stage.js | **이야기 장면의 무대**: 글 한 줄, 스틱, 버튼 하나, 건너뛰기. 장면 동안 가리는 물건은 `away()` 로 치웠다가 되돌린다 |
+| memory.js / dusk.js / rise.js | 되찾은 기억 다섯과 앨범 / 물든 시온을 만나는 두 번 / 날개가 돌아오는 날 |
+| finale.js / vow.js / after.js | 마지막 싸움의 여섯 단계(지금 단계는 `S.seen.fin`) / 그 안의 네 장면 / 끝난 뒤의 마을, 하늬 키우기, 경주와 펫 대결, 함께 날기 |
+| friends.js / skyway.js | 인물과 흰 용, 물든 용, 녹스의 모형 / 두 용이 섬을 도는 하늘길 |
+| lids.js / rim.js / shade.js / same.js | 용의 눈꺼풀 / 큰 상대가 맞을 때 가장자리 빛 / 용의 그림자 그림 / 어떤 모습이어도 같은 용이라는 표시 |
 | mount.js / care.js | 탈 펫 고르기 창과 길게 누르기 / 돌보기 창, 하루에 하고 싶은 일(`S.wish`), 첫 안내. 집에 있는 펫을 돌볼 때는 `borrow` 가 잠깐 '지금 펫' 자리에 놓는다(`pet.sub.care`) |
 | bond.js / photo.js | 말풍선, 손으로 하는 돌보기(쓰다듬기, 공놀이, 씻기), 친밀도의 힘, 함께 쓰는 필살기, 선물, 일기 / 사진기, 사진첩, 액자(사진은 기기에만) |
 | trip.js / race.js / today.js / shiny.js | 펫 탐험대 / 펫 경주 / 오늘의 섬 / 반짝이 색 |

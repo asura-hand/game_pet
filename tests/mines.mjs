@@ -4,7 +4,7 @@ const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out'); fs.m
 const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] }), pg = await (await b.newContext({ viewport: { width: 740, height: 360 }, hasTouch: true })).newPage();
 pg.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 400))); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text().slice(0, 400)); });
 if (process.env.THREE_DIR) await pg.route(/^https:/, r => { const m = /three@[\d.]+\/(.*)/.exec(r.request().url()); m ? r.fulfill({ path: path.join(process.env.THREE_DIR, m[1]), contentType: 'text/javascript' }) : r.abort(); });
-const J = (f, a) => pg.evaluate(f, a), shot = async n => { await J(() => { game.step(0.001); game.draw(); }); await pg.waitForTimeout(80); await pg.screenshot({ path: path.join(OUT, n + '.png') }); };
+await pg.addInitScript(() => { window.noTale = window.noGuide = 1; }); const J = (f, a) => pg.evaluate(f, a), shot = async n => { await J(() => { game.step(0.001); game.draw(); }); await pg.waitForTimeout(80); await pg.screenshot({ path: path.join(OUT, n + '.png') }); };
 const open = async () => { await pg.goto(`http://localhost:${PORT}/`); await pg.waitForFunction('window.ready', null, { timeout: 90000 }); await J(() => { game.loop(false); setInterval(() => { game.calm = 1e9; }, 50); }); };
 try {
   await open(); await J(async () => {

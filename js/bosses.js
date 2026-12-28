@@ -5,7 +5,7 @@ import * as Pack from './pack.js'; import { HAT, BACK, fx, aura } from './gear.j
 const { crystal, leaf, flame } = kit, TAU = Math.PI * 2;
 export const BOSS_LOOK = [
   { n: '대왕 도깨비', m: 'big_demon', h: 4.2 }, { n: '여왕벌', m: 'flying_armabee_evolved', h: 3.6, y: 0.9 }, { n: '꽃버섯 대왕', m: 'big_mushroom_king', h: 5 },
-  { n: '해골 장군', p: 'skeleton_warrior', h: 4.2 }, { n: '서리 예티왕', m: 'big_yeti', h: 5.8 }, { n: '밤을 삼킨 용', b: 'night' }];
+  { n: '해골 장군', p: 'skeleton_warrior', h: 4.2 }, { n: '서리 예티왕', m: 'big_yeti', h: 5.8 }, { n: '물든 용', b: 'night' }];
 const ANI = { idle: 'idle', move: 'run', walk: 'walk', attack: 'bite', attack2: 'claw', slam: 'stomp', hit: 'hit', die: 'die', jump: 'jump', cheer: 'howl' };
 export async function buildBoss(i) {
   const L = BOSS_LOOK[i], root = new THREE.Group(), T = []; if (L.b) { const o = buildBeast(L.b), U = o.userData, g = U; root.add(o); const e = fx('dark', '#c85aff', { n: 16, box: [2.2, 2.2, 2.6], y: 1.6, s: 6, rise: 0.6 }); root.add(e); T.push(e); let t = 0; return { o: root, beast: o, top: U.top, play: (n, q = {}) => U.an.play(ANI[n] || n, { ...q, again: q.again }), has: n => !!U.an.C[ANI[n] || n], update(dt) { t += dt; U.update(t, dt); T.forEach(m => m.userData.tick(dt)); }, free() { } }; }

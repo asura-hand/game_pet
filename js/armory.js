@@ -1,6 +1,5 @@
 // 무기의 표와 규칙(화면 없음): 종류 다섯 x 재질 열 + 우두머리의 이름난 무기 여섯 = 56. 생김새는 arms.js, 하는 일은 job.js 와 hands.js, 화면은 smithy.js
 //  무기 하나를 가리키는 이름: '종류.재질'(예: 'sword.4') 또는 '#번호'(이름난 무기). S.arms 종류마다 가진 재질, S.named 이름난 무기마다 벼린 재질, S.hand [앞, 뒤], S.recipe 얻은 제작법, S.wants 찜한 무기
-import { tx } from './again.js';
 export const KIND = { sword: { n: '검' }, archer: { n: '활' }, rogue: { n: '쌍단검' }, mage: { n: '지팡이' }, tamer: { n: '봉' } }, KINDS = Object.keys(KIND);
 // 첫 무기를 얻는 곳과 세상에서 쓰는 법
 Object.assign(KIND.sword, { from: '처음부터 들고 있습니다', use: '날아오는 것을 때맞춰 베면 되돌려 보낸다' }); Object.assign(KIND.archer, { from: '사범 아라의 과녁 다섯', use: '높은 나무의 열매와 벌집, 먼 과녁을 맞힌다' }); Object.assign(KIND.rogue, { from: '보리네 상점(40만원)', use: '천천히 걸으면 몬스터와 동물이 늦게 알아챈다' }); Object.assign(KIND.mage, { from: '촌장 루비의 정령 셋 찾기', use: '구슬이 펫의 속성을 띤다' }); Object.assign(KIND.tamer, { from: '목수 하나의 부탁', use: '달리다 점프하면 더 높이 뛴다' });
@@ -18,7 +17,7 @@ export const MAT = [
   { id: 'star', n: '별빛', dmg: 76, c: '#ffd75a', cost: 900, need: { star: 3, dia: 6, bloom: 1 }, r: '별똥별 밤, 하늘 고래의 등', fx: '별의 칼끝', d: '공격할 때 가끔 별이 떨어진다' }];
 export const NAMED = [
   { k: 'tamer', n: '도깨비 방망이', m: 2, c: '#a86ae8', at: '대왕 도깨비', d: '때릴 때 가끔 동전이 쏟아진다' }, { k: 'archer', n: '여왕벌의 활', m: 3, c: '#ffc62e', at: '여왕벌', d: '화살이 작은 벌 셋으로 나뉘어 따라간다' }, { k: 'mage', n: '꽃버섯 지팡이', m: 4, c: '#ff8ab4', at: '꽃버섯 대왕', d: '터진 자리에 버섯이 돋아 적을 잠재운다' },
-  { k: 'sword', n: '장군의 대검', m: 5, c: '#e6dfcc', at: '해골 장군', d: '마지막 베기에 뼈 병사가 함께 싸운다' }, { k: 'rogue', n: '서리 발톱', m: 6, c: '#8fd0ff', at: '서리 예티왕', d: '다섯 번 맞히면 적이 언다' }, { k: 'sword', n: '새벽의 검', m: 8, c: '#ffe27a', at: tx('밤을 삼킨 용', '마지막 싸움'), d: '밤에 휘두르면 빛의 칼날이 날아간다' }];
+  { k: 'sword', n: '장군의 대검', m: 5, c: '#e6dfcc', at: '해골 장군', d: '마지막 베기에 뼈 병사가 함께 싸운다' }, { k: 'rogue', n: '서리 발톱', m: 6, c: '#8fd0ff', at: '서리 예티왕', d: '다섯 번 맞히면 적이 언다' }, { k: 'sword', n: '새벽의 검', m: 8, c: '#ffe27a', at: '마지막 싸움', d: '밤에 휘두르면 빛의 칼날이 날아간다' }];
 export const OLD = [0, 2, 4, 6, 8], oldOf = m => Math.floor(m / 2), TOTAL = 56; // 예전 다섯 단계와 재질의 짝
 export const NIGHTS = 15, KNIFE = 40, SILVER_DAY = 3, SILVER_COST = 15, RECIPE = { silver: 45 }; // 해골 수, 쌍단검 값, 하루에 파는 은, 은 값, 은 제작법 값
 // ---------- 가리키기 ----------
