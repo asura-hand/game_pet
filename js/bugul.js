@@ -6,7 +6,7 @@ const { sin, cos, max, min, hypot, atan2, random, PI } = Math, S = () => G.S, e0
 // ---------- 숫자 ---------- 뜨거울 때와 굳었을 때 드는 정도, 굳는 시간, 한 번에 식는 만큼, 차오르는 용암의 높이와 때
 export const N = { lv: 46, hp: 105, hot: 0.4, cold: 1.25, hard: 7, wet: 0.5, rain: 0.05, up: 1.15, flood: [1.9, 6.2, 8], every: 34, r: 27 };
 const VENT = [0.5, 2.6, 4.7].map(a => [sin(a) * 15.5, cos(a) * 15.5]), ROCK = [1.55, 3.65, 5.8].map(a => [sin(a) * 18.5, cos(a) * 18.5]);
-let g = null, body = null, sea = null, vents = [], solids = [], D = null, cd = 0, lake = null, making = 0; export const st = { get d() { return D; }, get on() { return !!D?.on; }, VENT, ROCK, X0, Z0, Y0, level: () => sea?.visible ? sea.position.y : -99 };
+let g = null, body = null, sea = null, vents = [], solids = [], D = null, cd = 0, lake = null, making = null; export const st = { get d() { return D; }, get on() { return !!D?.on; }, VENT, ROCK, X0, Z0, Y0, level: () => sea?.visible ? sea.position.y : -99 };
 const near = () => hypot(me.p.x - X0, me.p.z - Z0), won = () => !!e0().bg;
 // 분화구 안의 높은 바위와 바람 틈. 섬을 만들 때 한 번
 export function build(root) {
@@ -20,7 +20,8 @@ void main(){ float r = length(p) / ${(P0.r + 0.9).toFixed(2)}, a = vn(p * .9 + t
 }` })); lake.position.y = 0.06; lake.visible = false; g.add(lake); settle(); }
 export function settle() { if (!g) return; if (D) stop(1); for (const v of vents) if (!G.winds.includes(v.w)) G.winds.push(v.w); cooled(won()); cd = 1; }
 const cooled = v => { lake.visible = v; Lv.off.pool0 = v ? 1 : 0; if (Lava.st.mesh) Lava.lavaM.uniforms.dead.value = v ? 1 : 0; if (Lava.st.smoke) Lava.st.smoke.visible = !v; if (v) dark(); }; const dark = () => { for (let i = G.fires.length - 1; i >= 0; i--) if (G.fires[i].lava && hypot(G.fires[i].x - X0, G.fires[i].z - Z0) < 12) G.fires.splice(i, 1); };
-async function make() { if (body || making) return body; making = 1; const b = bugul(); b.visible = true; b.position.set(X0, Y0 - 30, Z0); scene.add(b); try { await compile(b); } catch { } scene.remove(b); body = b; making = 0; return b; }
+// 만드는 도중에 다시 부르면 같은 것을 기다린다
+const make = () => making ||= build1(); async function build1() { const b = bugul(); b.visible = true; b.position.set(X0, Y0 - 30, Z0); scene.add(b); try { await compile(b); } catch { } scene.remove(b); body = b; return b; }
 
 // ---------- 싸움의 시작과 끝 ----------
 export async function start() {
