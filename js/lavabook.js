@@ -25,9 +25,10 @@ export const TWO = { x: 84, z: -138, ry: -0.9, y: 17 }, THREE_ = { x: 62, z: 60,
 export const OBS = { a: [60, 112], b: [46, 132], x: 42, z: 138, r: 9, y: 12.5 }; // 불씨 광산: 어귀, 목, 방의 가운데
 // 흑요석이 솟은 자리와 광산 안의 광석(가운데에서 잰 방향과 거리)
 export const OBSI = [[143, 52], [125, 70], [146, 90], [114, 54], [98, 108], [122, 112], [76, 82], [104, -120], [91, -118], [60, -118], [140, -70], [116, -100], [50, -8], [74, -36], [52, 104]], ORES = [['obsid', 0.4, 7.2], ['gold', 1.5, 7], ['dia', 2.3, 7.4], ['obsid', 3.1, 7.2], ['gold', 3.9, 7.2], ['dia', 4.7, 6.8]];
+export const off = { pool0: 0 }; // 부글을 이기면 분화구의 못은 용암이 아니다
 export const seg3 = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = max(0, min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return [hypot(x - a[0] - dx * t, z - a[1] - dz * t), mix(a[2], b[2], t), t]; };
 // 용암 위인가: [가운데에서 떨어진 정도(1 이 가장자리), 용암의 높이]. 아니면 null
-export function lavaAt(x, z) { let b = null; for (const f of FLOW) for (let i = 0; i < f.p.length - 1; i++) { const [d, y] = seg3(x, z, f.p[i], f.p[i + 1]); if (d < f.w && (!b || d / f.w < b[0])) b = [d / f.w, y]; } for (const p of POOL) { const d = hypot(x - p.x, z - p.z); if (d < p.r && !(p.isle && d < p.isle)) { const k = p.isle ? max(d / p.r, 1 - (d - p.isle) / 2) : d / p.r; if (!b || k < b[0]) b = [k, p.y]; } } return b; }
+export function lavaAt(x, z) { let b = null; for (const f of FLOW) for (let i = 0; i < f.p.length - 1; i++) { const [d, y] = seg3(x, z, f.p[i], f.p[i + 1]); if (d < f.w && (!b || d / f.w < b[0])) b = [d / f.w, y]; } for (const p of POOL) { if (off.pool0 && p === POOL[0]) continue; const d = hypot(x - p.x, z - p.z); if (d < p.r && !(p.isle && d < p.isle)) { const k = p.isle ? max(d / p.r, 1 - (d - p.isle) / 2) : d / p.r; if (!b || k < b[0]) b = [k, p.y]; } } return b; }
 const DIP = 0.5; // 용암 바닥은 물낯보다 이만큼 낮다
 // 땅 다듬기: emberbook.js 의 embH 가 끝에서 부른다
 export function carve(x, z, h, noise) {

@@ -1,14 +1,14 @@
 // 무기 화면(대장간, 가방, 무기 도감이 한 화면이다)과 대장간 진열벽. 규칙은 armory.js, 틀은 wear.js
 import * as THREE from 'three'; import * as Ar from './armory.js'; import * as R from './rules.js'; import * as Snd from './audio.js'; import * as UI from './ui.js'; import { G, me } from './state.js'; import { JOB } from './gearbook.js'; import { weapon } from './arms.js'; import { fresh, show, takeKept, wish } from './hands.js'; import { Shape, solid, glow, metal } from './shape.js';
 const S = () => G.S, { ref, parse, KINDS, MAT, NAMED, KIND } = Ar;
-// ---------- 그림 ---------- tex/arms.webp 한 장(가로 8칸, 세로 9칸). 처음 열 재질과 이름난 여섯이 56칸, 그 뒤는 재질마다 다섯 칸. node tools/bakearms.mjs 로 만든다
-export const cell = r => { const p = parse(r), ki = KINDS.indexOf(p.k), i = p.named !== undefined ? 50 + p.named : p.m > 9 ? 56 + (p.m - 10) * 5 + ki : ki * 10 + p.m; return `background-position:${(i % 8) / 7 * 100}% ${Math.floor(i / 8) / 8 * 100}%`; }, pic = (r, no) => `<i class="ap ${no ? 'sh' : ''}" style="${cell(r)}"></i>`;
+// ---------- 그림 ---------- tex/arms.webp 한 장(가로 8칸, 세로 9칸). 처음 열 재질과 이름난 여섯이 56칸, 그 뒤는 재질마다 다섯 칸, 바다의 이름난 무기는 맨 끝. node tools/bakearms.mjs 로 만든다
+export const cell = r => { const p = parse(r), ki = KINDS.indexOf(p.k), i = p.named !== undefined ? p.named < 6 ? 50 + p.named : 56 + (MAT.length - 10) * 5 + p.named - 6 : p.m > 9 ? 56 + (p.m - 10) * 5 + ki : ki * 10 + p.m; return `background-position:${(i % 8) / 7 * 100}% ${Math.floor(i / 8) / 8 * 100}%`; }, pic = (r, no) => `<i class="ap ${no ? 'sh' : ''}" style="${cell(r)}"></i>`;
 // ---------- 화면 ----------
 let kd = 'sword'; export const kindTab = k => { if (k) kd = k; return kd; }, openAt = () => { const p = Ar.cur(S()); kd = p.named !== undefined ? 'named' : p.k; };
 export const kindSeg = () => `<div class="seg ks">${[...KINDS.map(k => [k, KIND[k].n]), ['named', '이름난 무기']].map(([k, n]) => `<button data-kd="${k}" class="${k === kd ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 export const head = () => { const s = S(), t = Ar.title(s); return `<p class="ah"><b>모은 무기 ${Ar.count(s)} / ${Ar.total(s)}</b>${t ? ` · ${t[1]}` : ''}</p>${kd === 'named' ? '' : G.kit.line(kd)}`; };
 const force = r => Math.round(MAT[Ar.power(S(), r)].dmg * JOB[parse(r).k].atk);
-export const list = () => (kd === 'named' ? NAMED.map((_, i) => '#' + i) : Ar.ORD.filter(m => Ar.shown(S(), m)).map(m => ref(kd, m))).map(r => ({ k: r, n: Ar.nameOf(r) }));
+export const list = () => (kd === 'named' ? NAMED.map((q, i) => q.far && !S().sea?.been?.emb && !Ar.owns(S(), '#' + i) ? null : '#' + i).filter(Boolean) : Ar.ORD.filter(m => Ar.shown(S(), m)).map(m => ref(kd, m))).map(r => ({ k: r, n: Ar.nameOf(r) }));
 export const badge = r => { const s = S(), h = s.hand.indexOf(r); return h === 0 ? '손에 들었음' : h === 1 ? '뒤에 멨음' : Ar.owns(s, r) ? '가지고 있음' : Ar.lock(s, r) ? '잠김' : R.won(Ar.price(s, r).cost); };
 // 고른 무기 하나의 설명과 단추. again 은 화면을 다시 그리는 함수
 export function detail(e, r, shop, again) { const s = S(), p = parse(r), own = Ar.owns(s, r), why = own ? '' : Ar.lock(s, r), c = p.named === undefined || own ? Ar.price(s, r) : null, can = c && UI.can(c.cost, c.need), up = own && p.named !== undefined && c.to > Ar.power(s, r), w = s.wants === r;

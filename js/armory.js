@@ -16,13 +16,16 @@ export const MAT = [
   { id: 'dragon', n: '드래곤', dmg: 62, c: '#8a6aff', cost: 500, need: { dia: 6, bone: 10, core: 3 }, fx: '용의 숨결', d: '가끔 용의 숨결이 앞으로 뿜어진다' },
   { id: 'star', n: '별빛', dmg: 76, c: '#ffd75a', cost: 900, need: { star: 3, dia: 6, bloom: 1 }, r: '별똥별 밤, 하늘 고래의 등', fx: '별의 칼끝', d: '공격할 때 가끔 별이 떨어진다' },
   // 바다 건너의 재질. 번호는 저장에 쓰이므로 끝에만 더한다. 세기는 번호가 아니라 dmg 로 견준다(ORD)
-  { id: 'coral', n: '산호', dmg: 28, c: '#ff8f86', cost: 120, need: { coral: 8, iron: 4 }, r: '불씨섬에서 산호를 처음 줍기', far: 'emb', fx: '물보라', d: '물가와 비 오는 날 15% 세지고, 맞은 자리에 물방울이 튄다' }];
+  { id: 'coral', n: '산호', dmg: 28, c: '#ff8f86', cost: 120, need: { coral: 8, iron: 4 }, r: '불씨섬에서 산호를 처음 줍기', far: 'emb', fx: '물보라', d: '물가와 비 오는 날 15% 세지고, 맞은 자리에 물방울이 튄다' },
+  { id: 'obsid', n: '흑요석', dmg: 56, c: '#6a4fb0', cost: 420, need: { obsid: 10, gold: 6 }, r: '검은 바위 벌에서 흑요석을 처음 캐기', far: 'emb', fx: '금 가기', d: '마지막 공격에 적의 몸에 금이 가 3초 동안 20% 더 아프다' }];
 export const ORD = MAT.map((_, m) => m).sort((a, b) => MAT[a].dmg - MAT[b].dmg), strong = l => l.reduce((a, m) => MAT[m].dmg > MAT[a].dmg ? m : a, 0), step = m => m < 10 ? m : [4, 7][m - 10]; // 센 차례 / 가장 센 것 / 처음 열 재질로 치면 몇 번째 세기인가
 export const shown = (S, m) => !MAT[m].far || !!S.sea?.been?.[MAT[m].far] || made(S, m); // 그 섬에 다녀온 뒤에만 보인다
 export const NAMED = [
   { k: 'tamer', n: '도깨비 방망이', m: 2, c: '#a86ae8', at: '대왕 도깨비', d: '때릴 때 가끔 동전이 쏟아진다' }, { k: 'archer', n: '여왕벌의 활', m: 3, c: '#ffc62e', at: '여왕벌', d: '화살이 작은 벌 셋으로 나뉘어 따라간다' }, { k: 'mage', n: '꽃버섯 지팡이', m: 4, c: '#ff8ab4', at: '꽃버섯 대왕', d: '터진 자리에 버섯이 돋아 적을 잠재운다' },
-  { k: 'sword', n: '장군의 대검', m: 5, c: '#e6dfcc', at: '해골 장군', d: '마지막 베기에 뼈 병사가 함께 싸운다' }, { k: 'rogue', n: '서리 발톱', m: 6, c: '#8fd0ff', at: '서리 예티왕', d: '다섯 번 맞히면 적이 언다' }, { k: 'sword', n: '새벽의 검', m: 8, c: '#ffe27a', at: '마지막 싸움', d: '밤에 휘두르면 빛의 칼날이 날아간다' }];
-export const OLD = [0, 2, 4, 6, 8], oldOf = m => m < 10 ? Math.floor(m / 2) : [2, 4][m - 10], total = S => MAT.filter((_, m) => shown(S, m)).length * 5 + 6; // 예전 다섯 단계와 재질의 짝
+  { k: 'sword', n: '장군의 대검', m: 5, c: '#e6dfcc', at: '해골 장군', d: '마지막 베기에 뼈 병사가 함께 싸운다' }, { k: 'rogue', n: '서리 발톱', m: 6, c: '#8fd0ff', at: '서리 예티왕', d: '다섯 번 맞히면 적이 언다' }, { k: 'sword', n: '새벽의 검', m: 8, c: '#ffe27a', at: '마지막 싸움', d: '밤에 휘두르면 빛의 칼날이 날아간다' },
+  { k: 'tamer', n: '화산왕의 망치', m: 7, c: '#ff7a2a', at: '화산왕 부글', far: 1, d: '마지막 내려치기에 땅이 갈라지며 불길이 솟는다' }];
+export const beat = (S, i) => i < 6 ? S.boss.includes(i) : !!S.sea?.e?.bg; // 바다의 우두머리는 S.boss 에 넣지 않는다
+export const OLD = [0, 2, 4, 6, 8], oldOf = m => m < 10 ? Math.floor(m / 2) : [2, 4][m - 10], total = S => MAT.filter((_, m) => shown(S, m)).length * 5 + 6 + (S.sea?.been?.emb || S.named?.[6] !== undefined ? 1 : 0); // 예전 다섯 단계와 재질의 짝
 export const NIGHTS = 15, KNIFE = 40, SILVER_DAY = 3, SILVER_COST = 15, RECIPE = { silver: 45 }; // 해골 수, 쌍단검 값, 하루에 파는 은, 은 값, 은 제작법 값
 // ---------- 가리키기 ----------
 export const ref = (k, m) => k + '.' + m, parse = r => { if (!r) return null; if (r[0] === '#') { const i = +r.slice(1), q = NAMED[i]; return q ? { r, named: i, k: q.k, m: q.m } : null; } const [k, m] = r.split('.'); return KIND[k] && MAT[m] ? { r, k, m: +m } : null; };
@@ -38,7 +41,7 @@ export const made = (S, m) => Object.values(S.arms || {}).some(l => l.includes(m
 const half = n => Object.fromEntries(Object.entries(n || {}).map(([k, v]) => [k, Math.ceil(v / 2)]));
 export const price = (S, r) => { const p = parse(r); if (p.named !== undefined) { const t = strong([p.m, best(S)]), q = MAT[t]; return { cost: Math.ceil(q.cost / 2), need: half(q.need), to: t }; } const q = MAT[p.m], h = made(S, p.m); return { cost: h ? Math.ceil(q.cost / 2) : q.cost, need: h ? half(q.need) : { ...q.need }, half: h }; };
 // 왜 못 만드는지. 빈 글이면 만들 수 있다(재료와 돈은 따로 본다)
-export const lock = (S, r) => { const p = parse(r); if (p.named !== undefined) return S.boss.includes(p.named) ? '' : `${NAMED[p.named].at}${jong(NAMED[p.named].at) ? '을' : '를'} 이기면 얻습니다`; if (!S.arms?.[p.k]?.length) return `${KIND[p.k].n}${jong(KIND[p.k].n) ? '은' : '는'} 먼저 하나 얻어야 합니다: ${KIND[p.k].from}`; if (p.m === 0) return KIND[p.k].from; return knows(S, p.m) ? '' : `제작법이 필요합니다: ${MAT[p.m].r}`; };
+export const lock = (S, r) => { const p = parse(r); if (p.named !== undefined) return beat(S, p.named) ? '' : `${NAMED[p.named].at}${jong(NAMED[p.named].at) ? '을' : '를'} 이기면 얻습니다`; if (!S.arms?.[p.k]?.length) return `${KIND[p.k].n}${jong(KIND[p.k].n) ? '은' : '는'} 먼저 하나 얻어야 합니다: ${KIND[p.k].from}`; if (p.m === 0) return KIND[p.k].from; return knows(S, p.m) ? '' : `제작법이 필요합니다: ${MAT[p.m].r}`; };
 const jong = s => { const c = s.charCodeAt(s.length - 1) - 0xac00; return c >= 0 && c % 28 > 0; };
 // 더하기. 두 번째 무기는 저절로 뒤에 들어간다. 돌려주는 값: 새것이면 1
 export function add(S, r) { const p = parse(r); if (!p || owns(S, r)) return 0; if (p.named !== undefined) (S.named ||= {})[p.named] = p.m; else ((S.arms ||= {})[p.k] ||= []).push(p.m); if (!S.hand[1] && S.hand[0] !== r) S.hand[1] = r; sync(S); return 1; }
@@ -47,7 +50,7 @@ export const forge = (S, i) => { S.named[i] = strong([S.named[i], best(S)]); };
 export const swap = S => { if (!owns(S, S.hand[1])) return 0; S.hand = [S.hand[1], S.hand[0]]; return 1; };
 // 앞(0)이나 뒤(1)에 놓기. 이미 반대쪽에 있으면 자리를 바꾼다
 export const put = (S, i, r) => { if (!owns(S, r)) return 0; if (S.hand[1 - i] === r) S.hand = [S.hand[1], S.hand[0]]; else S.hand[i] = r; return 1; };
-export const kept = S => NAMED.map((_, i) => i).filter(i => S.boss.includes(i) && S.named?.[i] === undefined); // 대장간에 맡겨진 것
+export const kept = S => NAMED.map((_, i) => i).filter(i => beat(S, i) && S.named?.[i] === undefined); // 대장간에 맡겨진 것
 export const sets = S => ORD.filter(m => KINDS.every(k => S.arms?.[k]?.includes(m))); // 다섯 종류를 모두 모은 재질: 그 재질의 옷 색을 얻는다
 export const TITLE = [[20, '무기 수집가'], [35, '무기 박사'], [56, '전설의 대장장이']], title = S => TITLE.filter(q => count(S) >= q[0]).at(-1);
 // ---------- 찜한 무기 ---------- 모자란 것 하나

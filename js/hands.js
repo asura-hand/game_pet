@@ -21,6 +21,8 @@ export function touch(f, d, C) {
   if (m === 4 && last) { ring(P.x, P.y, P.z, 3.4, '#c8f0ff', 0.35); for (const g of around(P.x, P.z, 3.4)) if (g !== f) g.hurt(d * 0.2, P.x, P.z, 2, { stop: 0 }); }
   if (m === 6 || s.gear?.hat === 'flamecrown' && Math.random() < 0.18) G.react.burnFoe(f);
   if (m === 10) { f.wet = max(f.wet || 0, 3); f.burn = 0; burst(P.x, P.y + f.top * 0.5, P.z, ['#d8fbff', '#7fe0f0', '#ffffff'], last ? 14 : 7, 2.6, 3.4, 0.8, 9); if (last) ring(P.x, P.y, P.z, 1.6, '#9ff0f0', 0.4); }
+  if (m === 11 && last) { f.crk = E.time + 3; burst(P.x, P.y + f.top * 0.55, P.z, ['#2b2338', '#8a6ad8', '#e8dcff'], 16, 3.4, 3.4); pop('금!', P.x, P.y + f.top + 0.2, P.z, 'gold'); Snd.play('crack'); }
+  if (n === 6 && last) { G.react.burnFoe(f); ring(P.x, P.y + 0.1, P.z, 3.6, '#ff8a3a', 0.5); for (let i = 0; i < 6; i++) { const q = i * 1.05; burst(P.x + sin(q) * 1.7, P.y + 0.3, P.z + cos(q) * 1.7, ['#ff8a3a', '#ffd23a', '#ff5a2a'], 6, 1.6, 7); } for (const g of around(P.x, P.z, 3.6)) if (g !== f) g.hurt(d * 0.35, P.x, P.z, 3, { stop: 0 }); E.shake = max(E.shake, 0.3); }
   if (m === 8 && Math.random() < 0.18 && ready('breath', 1.6)) breath(d);
   if (m === 9 && Math.random() < 0.14 && !me.star) { me.star = 1; const p = P; starFall(p.x, p.y, p.z, () => { me.star = 0; for (const g of around(p.x, p.z, 1.9)) g.hurt(d * 0.6, p.x, p.z, 3, { big: 1 }); }); }
   if (n === 0 && Math.random() < 0.16 && ready('coin', 2.5)) { for (let i = 0; i < 4; i++) drop('money', P.x, P.y + 1, P.z, 1 + Math.round(f.lv * 0.12)); Snd.play('coin'); pop('동전!', P.x, P.y + f.top + 0.2, P.z, 'gold'); }
@@ -72,7 +74,7 @@ export const prize = i => give('#' + i, `${josa(Ar.NAMED[i].at + '(이)가')} �
 // 대장간에 맡겨진 이름난 무기 받기
 export const takeKept = () => { const l = Ar.kept(S()); l.forEach(i => give('#' + i, '도윤이 맡아 두었던 무기입니다.')); return l.length; };
 export const coral = () => { if (!S().recipe.includes(10)) learn(10, '빛깔 고운 산호를 주웠습니다.'); };
-export function mined(o) { const s = S(); if (R.isNight(s) && Math.random() < 0.3) drop('silver', o.x, o.y + 1, o.z); if (o.ore === 'dia' && !s.recipe.includes(7)) learn(7, '다이아를 처음 캤습니다.'); }
+export function mined(o) { const s = S(); if (o.ore2 === 'obsid') { if (!s.recipe.includes(11)) learn(11, '검은 유리 같은 흑요석을 캤습니다.'); return; } if (R.isNight(s) && Math.random() < 0.3) drop('silver', o.x, o.y + 1, o.z); if (o.ore === 'dia' && !s.recipe.includes(7)) learn(7, '다이아를 처음 캤습니다.'); }
 // 마을 사람에게 말 걸 때 더해지는 것
 export function npcOpt(i) { const s = S(), n = s.lvl; if (!s.cnt.elder) return [];
   if (i === 4) return n >= 4 || s.arms.archer ? [[s.arms.archer ? '과녁 쏘기' : '활 배우기: 과녁 다섯', s.arms.archer ? (s.aimD === s.day ? '오늘 상금은 받았습니다' : '다섯 개를 맞히면 상금') : '활을 빌려줍니다. 다 맞히면 나무 활을 받습니다', startQuiz]] : [];
@@ -89,7 +91,7 @@ export function stall() { const s = S(), o = [], sv = s.silv?.[0] === s.day ? s.
   o.push(['다음에', '', null]); return UI.talk('상인 보리', ['반짝이는 건 다 여기 있어. 무엇이 나올지 숨기는 건 안 팔아!'], o); }
 // ---------- 찜한 무기 ---------- 모자란 것 하나와 갈 곳
 const oreAt = k => inMine() && vein(k) || (() => { const l = Sp.ores.filter(o => o.ore === k).map(o => Sp.mines[o.pit]).filter(Boolean); return l.length ? near1(l) : null; })(), campOf = ks => { const l = Sp.camps.filter(c => !S().camps[c.id] && c.foes.some(f => ks.includes(f.k))); return l.length ? near1(l) : null; };
-const place = k => k === 'wood' ? (() => { const l = W.trees.filter(t => !t.cut); return near1(l); })() : k === 'silver' ? folk(3) : k === 'star' ? shards()[0] || null : k === 'bloom' ? null : k === 'horn' ? campOf(['goblin']) : k === 'silk' ? campOf(['spider']) : k === 'bone' ? campOf(['bone']) : k === 'core' ? campOf(['giant']) : k === 'coral' ? G.sea.emb?.coralAt?.() || null : oreAt(k);
+const place = k => k === 'wood' ? (() => { const l = W.trees.filter(t => !t.cut); return near1(l); })() : k === 'silver' ? folk(3) : k === 'star' ? shards()[0] || null : k === 'bloom' ? null : k === 'horn' ? campOf(['goblin']) : k === 'silk' ? campOf(['spider']) : k === 'bone' ? campOf(['bone']) : k === 'core' ? campOf(['giant']) : k === 'coral' ? G.sea.emb?.coralAt?.() || null : k === 'obsid' ? G.sea.emb?.Sc.goals.obsid() || null : oreAt(k);
 const lockAt = (s, p) => p.named !== undefined ? L.PLACE['b' + p.named] || L.PLACE.peak : !s.arms[p.k]?.length ? folk({ archer: 4, rogue: 3, mage: 0, tamer: 2 }[p.k] ?? 1) : p.m === 3 ? folk(3) : p.m === 7 ? oreAt('dia') : null;
 export function wantNow(s = S()) { const r = Ar.want(s); if (!r) return null; const n = Ar.nameOf(r), why = Ar.lock(s, r), p = Ar.parse(r); if (why) return { r, t: `${n}: ${why}`, at: lockAt(s, p) }; const c = Ar.price(s, r); for (const [k, v] of Object.entries(c.need)) if (R.held(s, k) < v) return { r, t: `${n}: ${R.partN(k)} ${R.held(s, k)}/${v}`, at: place(k) }; return s.money < c.cost ? { r, t: `${n}: 돈 ${s.money} / ${R.won(c.cost)}`, at: folk(3) } : { r, t: `${n}: 대장간에서 만들 수 있습니다`, at: folk(1), ok: 1 }; }
 export function wish(r) { const s = S(); s.wants = s.wants === r ? '' : r; G.wantGo = s.wants ? 1 : 0; Snd.play('tap'); if (s.wants) UI.flash(`찜했습니다. 화면의 할 일 아래에 모자란 것이 나옵니다`); G.save(); }
