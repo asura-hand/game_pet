@@ -35,9 +35,9 @@ export const idAt = (id, l) => { const p = PET[id]; return p.line === 'myth' ? i
 export const bodyT = (p, l) => p.line === 'myth' ? cl((l - 1) / 27) : 1;
 // 한 단계 안에서도 레벨마다 커진다. 거대는 용과 신수 1.7배, 동물 1.4배까지
 export const size = (p, l) => { const s = steps(p), g = age(p, l), a = s[g - 1], b = s[g] ?? PMAX, t = cl((l - a) / Math.max(1, b - a)), top = big(p) ? 1.7 : 1.4; if (g === 4) return lerp(1.15, top, t); return p.line === 'myth' ? 1 : lerp(0.86, 1.1, t); };
-const FLYER = ['azure', 'gold', 'jujak', 'bonghwang', 'samjok', 'griffin', 'pegasus'], EARLY = ['deer']; // 다리가 긴 사슴은 소년부터 태워 준다
+const FLYER = ['azure', 'gold', 'jujak', 'bonghwang', 'samjok', 'griffin', 'pegasus'], EARLY = ['deer'], BIRD = ['owl', 'parrot']; // 다리가 긴 사슴은 소년부터 태워 준다
 export const ride = (p, l) => { const g = age(p, l); return g < 2 ? 0 : g === 2 ? (big(p) || EARLY.includes(p.line) ? 11 : 0) : g === 3 ? 15 : 18; };
-export const fly = (p, l) => { const g = age(p, l), can = isDrake(p) || FLYER.includes(p.id) || p.line === 'owl'; return !can || g < 2 ? null : g === 2 ? (p.line === 'owl' ? null : { sp: 19, sec: 10 }) : { sp: g === 4 ? 32 : 26, sec: 0 }; };
+export const fly = (p, l) => { const g = age(p, l), can = isDrake(p) || FLYER.includes(p.id) || BIRD.includes(p.line); return !can || g < 2 ? null : g === 2 ? (BIRD.includes(p.line) ? null : { sp: 19, sec: 10 }) : { sp: g === 4 ? 32 : 26, sec: 0 }; };
 export const BREAK = { fire: 8, earth: 4, volt: 4, light: 5, star: 5, leaf: 5, ice: 0, sea: 0 }; // 어른이 되면 스스로 푸는 막힌 길: 8 얼음벽, 4 바위, 5 가시덤불
 const BRK = { 8: '얼음벽을 녹인다', 4: '금 간 바위를 부순다', 5: '가시덤불을 걷어 낸다' };
 // 자라는 순서표: 도감과 펫 화면에 그대로 보여 준다. 다음에 무엇이 생기는지 언제나 보이게

@@ -1,0 +1,12 @@
+// 공개 전 검사: npm run gate.  공개한 뒤 이름표(git 태그) 달기: npm run gate 이름표
+//  버전이 공개된 판보다 새것인지, 새로워진 점이 적혔는지, 규칙과 매니페스트가 그대로인지, 비밀이 들어가지 않았는지 본다. 하나라도 걸리면 공개하지 않는다
+import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { pub } from './stamp.mjs'; import { VER, DAY } from '../js/ver.js'; import { NEWS, newer } from '../js/news.js';
+const cwd = fileURLToPath(new URL('..', import.meta.url)), git = (...a) => execFileSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 }).trim(), tag = 'v' + VER; let bad = 0; const ok = (n, v, why = '') => { console.log(v ? '통과' : '막음', n, v ? '' : why); if (!v) bad++; };
+const p = pub();
+if (process.argv[2] === '이름표') { if (p !== VER || git('rev-parse', 'HEAD') !== git('rev-parse', 'origin/main')) { console.log('아직 공개되지 않은 판입니다'); process.exit(1); } git('tag', '-a', tag, '-m', `${tag} (${DAY})`); git('push', 'origin', tag); console.log('이름표', tag); process.exit(0); }
+ok(`버전이 공개된 판(${p})보다 새것이다: ${VER}`, newer(VER, p), 'npm run stamp 새내용 또는 고침을 먼저 하세요'); ok('같은 이름표가 없다', !git('tag', '-l', tag)); ok('새로워진 점이 맨 앞에 적혀 있다', NEWS[0][0] === VER && NEWS.every(q => q[1].length > 0 && q[1].length < 4 && q[1].every(t => t.length < 60)), 'js/news.js 의 NEWS');
+ok('창고 규칙은 그대로다', !git('diff', 'origin/main', '--stat', '--', 'firestore.rules')); { const g = s => { const { start_url, scope, name, short_name, id } = JSON.parse(s); return JSON.stringify({ start_url, scope, name, short_name, id }); }; ok('매니페스트의 주소와 이름은 그대로다', g(git('show', 'origin/main:manifest.webmanifest')) === g(fs.readFileSync(cwd + 'manifest.webmanifest', 'utf8'))); }
+for (const f of ['index.html', 'manifest.webmanifest']) for (const m of fs.readFileSync(cwd + f, 'utf8').matchAll(/icons\/[\w.-]+/g)) if (!fs.existsSync(cwd + m[0])) ok('아이콘 파일이 있다 ' + m[0], 0);
+const L = git('ls-files').split('\n'); ok('local 폴더와 시험 그림이 들어 있지 않다', !L.some(f => /^(local|tests\/out|node_modules)\//.test(f)));
+{ const add = git('diff', 'origin/main', '--unified=0', '--', '*.js', '*.mjs', '*.html', '*.css', '*.md', '*.json').split('\n').filter(l => l[0] === '+'); ok('긴 줄표가 없다', !add.some(l => l.includes(String.fromCharCode(0x2014)))); ok('비밀로 보이는 글이 없다', !add.some(l => /BEGIN (RSA |EC )?PRIVATE KEY|"private[_]key"|DRAGON1\.\w+\.[\w+/=]{200}/.test(l))); }
+console.log(bad ? `\n공개하지 마세요: ${bad}개` : '\n공개해도 됩니다'); process.exit(bad ? 1 : 0);

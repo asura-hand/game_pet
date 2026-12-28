@@ -1,4 +1,4 @@
-// 도감 그림 만들기: node tools/bakepics.mjs → tex/pets.webp (68종, 한 칸 160, 가로 10칸). 펫 모양을 바꾸면 다시 돌린다
+// 도감 그림 만들기: node tools/bakepics.mjs → tex/pets8.webp (77종, 한 칸 160, 가로 10칸). 펫 모양을 바꾸면 다시 돌린다
 import fs from 'node:fs'; import { kit } from '../tests/kit.mjs'; const K = await kit(8460); await K.open(null);
 const out = await K.J(async () => {
   const THREE = await import('three'), { PETS } = await import('./js/petbook.js'), Q = await import('./js/raise.js'), { petKeys, prep } = await import('./js/baked.js'), N = 160, C = 10, big = document.createElement('canvas'); big.width = N * C; big.height = N * Math.ceil(PETS.length / C); const x = big.getContext('2d');
@@ -6,4 +6,4 @@ const out = await K.J(async () => {
   for (let i = 0; i < PETS.length; i++) { const p = PETS[i]; try { const w = { p: p.line === 'story' ? null : { i: p.id, w: {} }, f: 0, mid: p.id, t: 1, k: 1, age: 3 }, o = (await prep(petKeys(p.id)), Q.build(w, 1)), u = o.userData; o.scale.multiplyScalar(1); u.an.play('idle'); u.fold = 1; for (let j = 0; j < 30; j++) u.update(j / 30, 1 / 30); sc.add(o); const b = new THREE.Box3(); o.updateMatrixWorld(true); o.traverseVisible(m => { if (m.isMesh) { const q = new THREE.Box3().setFromObject(m, true); if (isFinite(q.min.x)) b.union(q); } }); const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), R = Math.max(s.y, Math.hypot(s.x, s.z) * 0.72) * 0.56, d = R / Math.tan(13 * Math.PI / 180); cam.position.set(c.x + Math.sin(0.62) * d, c.y + d * 0.16, c.z + Math.cos(0.62) * d); cam.lookAt(c); r.render(sc, cam); x.drawImage(r.domElement, (i % C) * N, Math.floor(i / C) * N, N, N); sc.remove(o); u.dispose?.(); } catch (e) { bad.push(p.id + ' ' + e.message); } await new Promise(q => setTimeout(q, 0)); }
   return { bad, url: big.toDataURL('image/webp', 0.86) };
 });
-fs.writeFileSync('tex/pets.webp', Buffer.from(out.url.split(',')[1], 'base64')); console.log('못 찍은 것', out.bad, '크기', Math.round(fs.statSync('tex/pets.webp').size / 1024) + 'KB'); await K.end();
+fs.writeFileSync('tex/pets8.webp', Buffer.from(out.url.split(',')[1], 'base64')); console.log('못 찍은 것', out.bad, '크기', Math.round(fs.statSync('tex/pets8.webp').size / 1024) + 'KB'); await K.end();

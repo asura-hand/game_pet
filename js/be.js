@@ -7,7 +7,7 @@ export const TRICK = {
   roar: { n: '포효', cd: 9, d: '몬스터를 멈추고 가시덤불을 날립니다' }, water: { n: '물길', cd: 4, d: '물속을 빠르게 헤엄치고 물을 뿜습니다' }, sky: { n: '하늘', cd: 1.2, d: '날면서 숨결을 내뿜습니다. 어릴 때는 파닥여 멀리 뜁니다' } };
 export const N = { sneak: 0.35, stab: 2.5, smell: 120, roar: 14, halt: 3, flap: 2.4, dive: 1.55 };
 const ONE = { mouse: 'hole', cat: 'sneak', dog: 'nose', wolf: 'nose', bear: 'power', lion: 'roar', tiger: 'sneak', unicorn: 'water', cerberus: 'nose', dragon: 'sky', azure: 'sky', baekho: 'sneak', jujak: 'sky', hyeonmu: 'water', gold: 'sky', haetae: 'roar', girin: 'water', bonghwang: 'sky', bulgasari: 'power', samjok: 'sky', griffin: 'sky', pegasus: 'sky', fenrir: 'nose' };
-const LINE = { fire: 'sky', ice: 'sky', volt: 'sky', leaf: 'sky', star: 'sky', aurum: 'sky', azul: 'sky', skull: 'sky', sea: 'water', fox: 'nose', rabbit: 'hole', deer: 'sneak', panda: 'power', turtle: 'water', owl: 'sky' };
+const LINE = { fire: 'sky', ice: 'sky', volt: 'sky', leaf: 'sky', star: 'sky', aurum: 'sky', azul: 'sky', skull: 'sky', sea: 'water', fox: 'nose', rabbit: 'hole', deer: 'sneak', panda: 'power', turtle: 'water', owl: 'sky', parrot: 'sky', monkey: 'power', otter: 'water' };
 export const trickOf = id => ONE[id] || LINE[PET[id]?.line];
 // ---------- 들어가기 ---------- 못 하는 까닭을 말로 돌려준다. 할 수 있으면 빈 글
 export function why(w) {

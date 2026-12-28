@@ -1,6 +1,6 @@
 // 낚시: 던지기 → 기다리기 → 걸기 → 당기기 → 들어 올리기 → 펫 주기. 노란 버튼 하나로 한다. 숫자는 fishbook.js, 모형은 fishart.js
 import * as THREE from 'three'; import { E, V3, PI, TAU, clamp, lerp, ss, damp, angTo, rnd, scene, cam, burst, ring, pop } from './engine.js'; import { G, me, pet } from './state.js'; import * as L from './land.js'; import * as R from './rules.js'; import * as B from './fishbook.js'; import { ripple } from './water.js'; import { SKY } from './sky.js'; import { josa } from './life.js';
-import { In, later, hold, showFront, petAnim, petLoco } from './game.js'; import { obj, gain, drop, work, getItem } from './play.js'; import { strongPet } from './throw.js'; import { feedFish } from './petui.js'; import { grant } from './wear.js'; import { makeHero } from './job.js'; import * as T from './things.js'; import * as UI from './ui.js'; import * as Snd from './audio.js'; import { inMine } from './mine.js'; import { film } from './shape.js';
+import { In, later, hold, showFront, petAnim, petLoco } from './game.js'; import { obj, gain, drop, work, getItem } from './play.js'; import { tal } from './raise.js'; import { strongPet } from './throw.js'; import { feedFish } from './petui.js'; import { grant } from './wear.js'; import { makeHero } from './job.js'; import * as T from './things.js'; import * as UI from './ui.js'; import * as Snd from './audio.js'; import { inMine } from './mine.js'; import { film } from './shape.js';
 const S = () => G.S, wy = (x, z) => L.waterAt(x, z), wet = () => ['rain', 'storm'].includes(SKY.k), hyp = Math.hypot, sin = Math.sin, cos = Math.cos;
 export const N = { bite: 0.9, early: 0.3, near: 3, foe: 12, cam: 5.6, give: 4, show: 2.3 };
 export const FISHER = { x: 46.6, z: 73.5, ry: Math.atan2(64 - 46.6, 58 - 73.5) }; // 큰 호숫가, 마을 쪽
@@ -110,7 +110,7 @@ function fighting(dt) {
 // 들어 올리기: 물에서 솟아 두 손으로 온다. 앞에서 보여 준다
 function haul() {
   const s = S(); gauge.hidden = true; sh.visible = false; splash(C.x, C.z, 1.6); Snd.play('splash'); if (!C.m) { C.m = B.Art.buildFish(C.f.id); C.m.scale.setScalar(C.len); scene.add(C.m); } C.m.visible = true; C.h0 = new V3(C.x, C.y, C.z); to('haul'); C.ry = me.ry; pose('rodHaul', { again: 1, fade: 0.06 });
-  s.cnt.fish = (s.cnt.fish || 0) + 1; s.cnt.rod = (s.cnt.rod || 0) + 1; if (C.f.id > B.BASE) s.cnt.deep = (s.cnt.deep || 0) + 1; if (C.f.p || C.f.w || C.f.star || C.f.after) s.cnt.rodNow = (s.cnt.rodNow || 0) + 1; C.rec = B.put(s, C.f.id, C.cm); G.bond?.note?.('rod', C.f.n);
+  if (Math.random() < tal('otter') * 0.25) later(0.9, () => { const n = pet.w?.name; if (n) UI.flash(josa(`${n}(이)가 한 마리 더 잡아 왔습니다`)); drop('fish', pet.p.x, pet.p.y + 0.6, pet.p.z); Snd.play('splash'); }); s.cnt.fish = (s.cnt.fish || 0) + 1; s.cnt.rod = (s.cnt.rod || 0) + 1; if (C.f.id > B.BASE) s.cnt.deep = (s.cnt.deep || 0) + 1; if (C.f.p || C.f.w || C.f.star || C.f.after) s.cnt.rodNow = (s.cnt.rodNow || 0) + 1; C.rec = B.put(s, C.f.id, C.cm); G.bond?.note?.('rod', C.f.n);
 }
 const HOLD = o => { const k = me.k || 1; v2.set(0, 0.98 * k, (0.36 + C.m.userData.w * C.len * 0.5 || 0.42) * k); return o.copy(v2).applyAxisAngle(v1.set(0, 1, 0), me.ry).add(me.p); };
 function hauling(dt) {

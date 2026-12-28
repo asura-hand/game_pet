@@ -3,7 +3,7 @@
 import * as THREE from 'three'; import { E, TAU, PI, clamp, lerp, ss, damp, rnd, scene, compile, cam, burst, dust, ring, spark, pop } from './engine.js'; import { heightAt, PLACE } from './land.js'; import { G, me, pet } from './state.js'; import { SKY } from './sky.js'; import { evoRef, unride, place, camS, later, hurt } from './game.js';
 import * as UI from './ui.js'; import * as Snd from './audio.js'; import * as Q from './raise.js'; import * as R from './rules.js'; import { petAtk } from './raise.js'; import { formAge } from './grow.js'; import { maxHp, swordDmg } from './job.js'; import { prep, petKeys, heroKeys } from './baked.js'; import { buildBeast } from './beast.js'; import { freeRig } from './sculpt.js'; import { spawn, warn, wave, gain } from './play.js'; import { prize } from './hands.js'; import { inMine } from './mine.js'; 
 import { sion, smoke, nox } from './friends.js'; import * as Op from './opening.js'; import { caption, uncaption } from './dusk.js'; import { ON, FRIEND, FOE } from './again.js';
-import { play, bare } from './memory.js'; import './vow.js';
+import { play, bare, vow } from './memory.js';
 const S = () => G.S, { sin, cos, abs, max, min, hypot, atan2 } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), tv = V();
 export const TOP = { x: 1, z: -30 }, topY = (x = TOP.x, z = TOP.z) => heightAt(x, z), HOUR = 292, LOCO = [['walk', 1.5, 1.35], ['runF', 5, 4.4], ['sprint', 9.4, 8]], SK = () => heroKeys({ id: 'sion', job: 'rogue' }), KEYS = () => [...petKeys('black'), ...petKeys('white'), ...petKeys('dragon'), ...petKeys('mouse'), ...SK()];
 let on = 0, F = null, ask = 0, qT = 1, told = 0; export const state = () => F, busy = () => !!on;
@@ -15,7 +15,7 @@ const storm = v => { G.hour = v ? HOUR : null; SKY.force = v ? 'storm' : null; }
 export async function start({ album } = {}) {
   if (on || G.fin || G.mode !== 'play') return false; if (G.inn || inMine() || G.boss || G.trial || G.race || G.arena || me.big) { UI.flash('들판으로 나가면 볼 수 있습니다'); return false; }
   on = 1; const s = S(), at = { x: me.p.x, z: me.p.z, ry: me.ry, hp: s.hp }; let n = album ? 1 : s.seen.fin || 1; G.fin = { album, at, skip() { if (F) F.skip = 1; }, get can() { return !!(album || F?.fell); } }; if (me.riding) unride(); if (!album) mark(n);
-  try {
+  try { await vow();
     if (n < 2) { UI.hud(false); evoRef.v = 1; let p; await UI.fade(async () => { await prep(KEYS()); await Op.warm(); const man = await bare(); G.fin.man = man; p = Op.play({ mode: 'storm', man, again: album }); await new Promise(r => setTimeout(r, 80)); }); await p; mark(2, album); await UI.fade(async () => { Op.close(); G.fin.man.userData.dispose?.(); await duel(); }); n = 2; }
     else if (n === 2) await UI.fade(duel); else if (n === 4) await UI.fade(night);
     if (n === 2) { if (!await F.end) return stop(); mark(3, album); n = 3; }

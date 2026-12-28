@@ -49,12 +49,14 @@ export const speedOf = (i, ry, w) => { const b = BOAT[i], c = cos(ry - w.a) * w.
 export const ROCKS = [[-46, 330, 3.4], [-60, 344, 2.2], [18, 372, 2.6], [74, 420, 4.2], [83, 410, 2.4], [-38, 470, 3], [-96, 520, 4.6], [-84, 531, 2.4], [52, 556, 2.8], [30, 608, 2.2], [-70, 640, 3.6], [120, 640, 4.4], [250, 270, 4], [330, 330, 3.2], [342, 320, 2], [430, 210, 4.6], [520, 330, 3], [560, 240, 3.8], [-250, 260, 4], [-300, 60, 3.6], [290, -120, 4.2], [60, -290, 4], [-160, -280, 3.4], [150, 850, 3.6], [-120, 860, 3.2]];
 
 // ---------- 저장 ---------- S.sea: q 바다의 할 일, n 다 지은 배의 수, g 지금 짓는 배에 넣은 것, cur 고른 배, nm 배 이름, dr 배마다 꾸미기, at 마지막 선착장, bp 배를 둔 자리, been 다녀온 섬, m 배로 간 거리, f 가족 섬, du 펫 대결
-export const newSea = () => ({ q: 0, n: 0, g: {}, cur: 0, nm: ['', '', ''], dr: [{}, {}, {}], at: 'main', bp: null, been: {}, m: 0, f: { b: {}, y: [], s: {}, d: {} }, du: fixDu() });
+export const newSea = () => ({ q: 0, n: 0, g: {}, cur: 0, nm: ['', '', ''], dr: [{}, {}, {}], at: 'main', bp: null, been: {}, m: 0, f: { b: {}, y: [], s: {}, d: {} }, du: fixDu(), e: fixEmb() });
+// 불씨섬: ch 연 상자, sp 찾은 정령, tw 울린 바람탑, rn 연 유적(모두 번호), sl 유적의 봉인, cp 진지가 돌아오는 날, fr 새 동물과 친해진 만큼, crab 나무 게를 맞힌 날
+export function fixEmb(o) { const q = o && typeof o === 'object' ? o : {}, L = (l, m) => [...new Set((Array.isArray(l) ? l : []).filter(k => Number.isInteger(k) && k >= 0 && k < m))], M = (b, m) => { const r = {}; for (const k in b && typeof b === 'object' ? b : {}) if (b[k] > 0) r[k] = Math.min(m, floor(b[k])); return r; }; return { ch: L(q.ch, 40), sp: L(q.sp, 20), tw: L(q.tw, 4), rn: L(q.rn, 6), sl: M(q.sl, 99), cp: M(q.cp, 1e6), fr: M(q.fr, 9), crab: floor(num(q.crab)) }; }
 // 펫 대결: d 오늘(진짜 날짜), n 오늘 받은 상, c 겨룬 수, w 이긴 수, l 이어서 진 수, t 고른 셋, p 작전, ev 맞춤
 export const GIFT = 3; export function fixDu(o) { const q = o && typeof o === 'object' ? o : {}, int = (v, b) => clamp(floor(num(v)), 0, b); return { d: int(q.d, 99999), n: int(q.n, GIFT), c: int(q.c, 99999), w: int(q.w, 99999), l: int(q.l, 99), t: (Array.isArray(q.t) ? q.t : []).filter(k => /^[pf]\d{1,3}$/.test(k)).slice(0, 3), p: int(q.p, 2), ev: q.ev === 0 ? 0 : 1 }; }
 const num = (v, d = 0) => Number.isFinite(v) ? v : d, bag = o => { const r = {}; for (const k in o || {}) if (o[k] > 0) r[k] = floor(o[k]); return r; };
 export function fixSea(s) { const o = s && typeof s === 'object' ? s : {}, d = newSea(), r = { ...d, ...o, q: num(o.q), n: clamp(num(o.n), 0, BOAT.length), g: bag(o.g), m: max(0, num(o.m)), been: { ...o.been }, nm: d.nm.map((_, i) => String(o.nm?.[i] || '').slice(0, 8)), dr: d.dr.map((_, i) => ({ ...o.dr?.[i] })) }; r.cur = clamp(num(o.cur), 0, max(0, r.n - 1)); r.at = ['main', 'fam', 'emb'].includes(o.at) ? o.at : 'main'; r.bp = Array.isArray(o.bp) && o.bp.length === 3 && o.bp.every(Number.isFinite) ? o.bp : null;
-  const f = o.f || {}, b = {}; for (const k in FBUILD) { const q = f.b?.[k]; if (q) b[k] = { l: clamp(num(q.l), 0, 3), g: bag(q.g) }; } r.f = { ...f, b, y: (Array.isArray(f.y) ? f.y : []).filter(q => Array.isArray(q) && PROP.includes(q[0]) && num(q[1], null) !== null && num(q[2], null) !== null).slice(0, YARD), s: { ...f.s }, d: { ...f.d } }; r.du = fixDu(o.du); return r; }
+  const f = o.f || {}, b = {}; for (const k in FBUILD) { const q = f.b?.[k]; if (q) b[k] = { l: clamp(num(q.l), 0, 3), g: bag(q.g) }; } r.f = { ...f, b, y: (Array.isArray(f.y) ? f.y : []).filter(q => Array.isArray(q) && PROP.includes(q[0]) && num(q[1], null) !== null && num(q[2], null) !== null).slice(0, YARD), s: { ...f.s }, d: { ...f.d } }; r.du = fixDu(o.du); r.e = fixEmb(o.e); return r; }
 
 // ---------- 바다의 할 일 ---------- 원래 할 일(S.quest)과 따로 하나씩. n(S) 는 [한 것, 할 것], at 은 갈 곳
 export const open = S => S.quest >= 5; // 할 일 다섯을 끝낸 뒤
@@ -70,5 +72,10 @@ export const SEAQ = [
   { t: '가족 나무 심기', d: '산딸기 20개와 별조각 하나로 자랍니다.', at: 'tree', n: S => one(B(S, 'tree')) },
   { t: '내 집터 꾸미기', d: '가족 섬 집터에 마당 물건 셋을 놓아 보세요.', at: 'plot', n: S => [min(3, S.sea.f.y.length), 3] },
   { t: '큰 배 짓기', d: '레벨 24부터. 돛단배로 먼바다를 3000m 몰아 본 다음입니다.', at: 'yard', n: built(2), u: '%' },
-  { t: '펫 대결 해 보기', d: '가족 섬에 대결장을 짓고 펫 셋으로 겨뤄 보세요.', at: 'arena', n: S => one(S.sea.du?.c) }];
+  { t: '펫 대결 해 보기', d: '가족 섬에 대결장을 짓고 펫 셋으로 겨뤄 보세요.', at: 'arena', n: S => one(S.sea.du?.c) },
+  { t: '불씨섬에 가기', d: '동쪽 안개 너머 붉은 산이 보이는 섬입니다. 펫 레벨 20부터 알맞습니다.', at: 'emb', n: S => one(S.sea.been.emb) },
+  { t: '큰잎 바람탑 울리기', d: '덩굴을 타고 나무 위 길을 건너 탑의 종을 치세요.', at: 'etower', n: S => one(S.sea.e.tw.includes(0)) },
+  { t: '바다 건너 친구 사귀기', d: '앵무새, 원숭이, 수달 가운데 하나와 친해지세요.', at: 'epal', n: S => one((S.pets || []).some(p => /^(parrot|monkey|otter)/.test(p.i))) },
+  { t: '밀림의 유적 열기', d: '봉인 셋을 풀면 돌문이 열립니다. 레벨 26부터 알맞습니다.', at: 'eruin', n: S => one(S.sea.e.rn.includes(0)) },
+  { t: '산호 무기 만들기', d: '산호를 캐서 도윤의 대장간으로 가져가세요.', at: 'ecoral', n: S => one(Object.values(S.arms || {}).some(l => l.includes(10))) }];
 export { clamp, ss };

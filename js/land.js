@@ -13,6 +13,8 @@ export const BIOMES = [
   { id: 'maple', name: '단풍 협곡', g: ['#bd9048', '#96903f'], fall: ['#e8622b', '#f0a030'], lv: 17 },
   { id: 'snow', name: '눈 봉우리', g: ['#dbe5ee', '#c0d1e2'], fall: ['#ffffff', '#dfeaf5'], lv: 24 },
   { id: 'palm', name: '야자 섬', g: ['#93bd55', '#5fa24a'], fall: ['#ffffff', '#ffe6a8'], lv: 1 }, // 5번부터는 바다 건너의 섬(ISLES 의 b)
+  { id: 'jungle', name: '큰잎 밀림', g: ['#4f9a3c', '#1f6b38'], fall: ['#ff8a5a', '#ffd23a'], lv: 26 },
+  { id: 'black', name: '검은 바위 벌', g: ['#4a4046', '#2f2a30'], fall: ['#ff9a4a', '#5a5058'], lv: 34 },
 ];
 // 바다 건너의 섬: 가운데 x, z 와 한 변 w 의 네모 칸마다 높이표 하나(H, 2m 간격). 지금 섬의 네모 칸(512) 밖에서만 본다. 자리와 모양은 isles.js 가 넣는다
 export const ISLES = [], DEEP = -10.2; const outer = (x, z) => x > HALF || x < -HALF || z > HALF || z < -HALF;
@@ -20,7 +22,7 @@ export const isleAt = (x, z) => { if (outer(x, z)) for (const q of ISLES) if (Ma
 function isleH(x, z) { const q = isleAt(x, z); if (!q) return DEEP; const M = q.w / S, u = (x - q.x) / S + M / 2, v = (z - q.z) / S + M / 2, i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * (M + 1) + i, H = q.H; return f + g < 1 ? H[k] + (H[k + 1] - H[k]) * f + (H[k + M + 1] - H[k]) * g : H[k + M + 2] + (H[k + M + 1] - H[k + M + 2]) * (1 - f) + (H[k + 1] - H[k + M + 2]) * (1 - g); }
 // 지역 중심(가까운 쪽이 그 지역)
 const RC = [[0, 120, 0], [-150, 62, 0], [146, 42, 0], [-112, -112, 0], [112, -122, 0], [22, 60, 0]];
-export function biomeAt(x, z) { if (outer(x, z)) { const q = isleAt(x, z); if (q) return [q.b, q.b, 0]; } const wx = x + (fbm(x * 0.02 + 40, z * 0.02) - 0.5) * 46, wz = z + (fbm(x * 0.02, z * 0.02 + 70) - 0.5) * 46; let b = 0, s = 0, d1 = 1e9, d2 = 1e9; RC.forEach(([a, c], i) => { const k = i === 5 ? 0 : i, d = D(wx, wz, a, c); if (d < d1) { if (k !== b) { d2 = d1; s = b; } d1 = d; b = k; } else if (d < d2 && k !== b) { d2 = d; s = k; } }); return [b, s, 0.5 * (1 - ss(0, 16, d2 - d1))]; }
+export function biomeAt(x, z) { if (outer(x, z)) { const q = isleAt(x, z); if (q) { const b = q.bio ? q.bio(x, z) : q.b; return [b, b, 0]; } } const wx = x + (fbm(x * 0.02 + 40, z * 0.02) - 0.5) * 46, wz = z + (fbm(x * 0.02, z * 0.02 + 70) - 0.5) * 46; let b = 0, s = 0, d1 = 1e9, d2 = 1e9; RC.forEach(([a, c], i) => { const k = i === 5 ? 0 : i, d = D(wx, wz, a, c); if (d < d1) { if (k !== b) { d2 = d1; s = b; } d1 = d; b = k; } else if (d < d2 && k !== b) { d2 = d; s = k; } }); return [b, s, 0.5 * (1 - ss(0, 16, d2 - d1))]; }
 export const PLACE = {
   start: { x: 0, z: 186, name: '시작의 언덕' }, village: { x: 8, z: 108, name: '달빛 마을' }, peak: { x: 0, z: -22, name: '용의 봉우리' },
   t0: { x: 62, z: 142, name: '들판 바람탑', tower: 0 }, t1: { x: -118, z: 108, name: '고원 바람탑', tower: 1 }, t2: { x: 128, z: 84, name: '벚꽃 바람탑', tower: 2 }, t3: { x: -78, z: -78, name: '협곡 바람탑', tower: 3 }, t4: { x: 78, z: -92, name: '눈꽃 바람탑', tower: 4 },
@@ -67,6 +69,6 @@ export function heightAt(x, z) { if (room) { const y = room(x, z); if (y !== und
 export const ICE = 26.14; let iced = 0; export const setIce = v => { iced = v; }, iceAt = (x, z) => D(x, z, LAKES[2].x, LAKES[2].z) < LAKES[2].r + 4;
 export function topAt(x, z) { if (outer(x, z)) return isleH(x, z); const u = Math.min(N - 1e-3, Math.max(0, (x + HALF) / S)), v = Math.min(N - 1e-3, Math.max(0, (z + HALF) / S)), i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * (N + 1) + i; return f + g < 1 ? H[k] + (H[k + 1] - H[k]) * f + (H[k + N + 1] - H[k]) * g : H[k + N + 2] + (H[k + N + 1] - H[k + N + 2]) * (1 - f) + (H[k + 1] - H[k + N + 2]) * (1 - g); }
 export function slopeAt(x, z, e = 1) { const a = (heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), b = (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e); return [a, b, Math.hypot(a, b)]; }
-export const waterAt = (x, z) => { if (room && room(x, z) !== undefined) return -99; if (under && under(x, z) !== undefined) return -99; for (const l of LAKES) if (l.y && D(x, z, l.x, l.z) < l.r + 8) return l.y; return SEA; };
+export const waterAt = (x, z) => { if (room && room(x, z) !== undefined) return -99; if (under && under(x, z) !== undefined) return -99; for (const l of LAKES) if (l.y && D(x, z, l.x, l.z) < l.r + 8) return l.y; if (outer(x, z)) { const q = isleAt(x, z); if (q?.wat) return q.wat(x, z); } return SEA; };
 // 가까운 평평한 자리 찾기
 export function flat(x, z, R = 14, lim = 0.35) { for (let r = 0; r <= R; r += 2) for (let k = 0; k < Math.max(1, r * 3); k++) { const a = k / Math.max(1, r * 3) * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (slopeAt(X, Z)[2] < lim && heightAt(X, Z) > waterAt(X, Z) + 0.6) return [X, Z]; } return [x, z]; }

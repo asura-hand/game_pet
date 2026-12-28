@@ -1,7 +1,7 @@
 // 자라는 장면과 새 모습을 만나는 장면. 언제 자라는지는 raise.js(grew)와 grow.js(nextReady)가 정한다
 import { E, $, TAU, lerp, ss, rnd, wait, quiet, scene, cam, burst, ring, spark, snapshot } from './engine.js';
 import { heightAt } from './land.js'; import * as R from './rules.js'; import * as A from './grow.js'; import { PET } from './petbook.js'; import * as Snd from './audio.js'; import * as UI from './ui.js'; import { buildAura } from './models.js'; import { freeRig } from './sculpt.js'; import { josa } from './life.js';
-import { G, me, pet } from './state.js'; import { hold, later, unride, evoRef, ride, camS } from './game.js'; import * as Q from './raise.js'; import { hold as shadow, sneeze } from './same.js'; import { ON } from './again.js'; import { begin as wings } from './rise.js';
+import { G, me, pet } from './state.js'; import { hold, later, unride, evoRef, ride, camS } from './game.js'; import * as Q from './raise.js'; import { hold as shadow, sneeze } from './same.js'; import { ON } from './again.js'; import { vow } from './memory.js';
 const { FORMS } = R, S = () => G.S; let skip = 0;
 // 기다리되, 건너뛰기를 누르면 바로 넘어간다
 const gw = s => new Promise(r => { let t = quiet ? s * 0.25 : s; const f = () => { t -= 0.05; if (t <= 0 || skip) r(); else later(0.05, f); }; later(0.05, f); });
@@ -16,7 +16,7 @@ function finish(V) { scene.remove(V.au); evoRef.v = null; pet.act = null; pet.tw
 
 // 새 모습: 언제나 아기로 만난다
 export async function evolve(k) {
-  if (ON && k === 9) return wings(); // 용은 되찾는 것이라 아기부터 다시 시작하지 않는다
+  if (ON && k === 9) return vow().then(r => r.begin(), () => { UI.flash('잠시 뒤에 다시 해 주세요'); return false; }); // 용은 되찾는 것이라 아기부터 다시 시작하지 않는다
   G.bond?.note('evolve'); const s = S(), F = FORMS[k], w0 = Q.read(s); if (!w0.p) Q.mark(w0, w0.age, pet.u.top); const from = w0.p ? '' : w0.name; if (w0.p) { s.out = -1; await Q.bring(); } const V = stage(pet.u.top); shadow(0.95); Snd.play('evolve'); A.startForm(s, k); const w = Q.read(s), mk = Q.make(w); await glow(V, 1, 1.7); const o = await mk; await gw(0.25); Q.setPet(o, w); pet.o.position.copy(pet.p); V.to = pet.u.top; pose('howl'); pet.u.squash(5); Snd.play('win'); flash(1); Q.mark(w, 1, pet.u.top); await glow(V, 0, 0.7); await gw(0.9);
   const [y, a] = A.plan(k, s.fs[k]); await UI.evolved({ name: w.kind, skill: from ? josa(`다 자란 ${from}(이)가 힘을 하나 되찾았습니다`) : '힘을 하나 되찾았습니다', field: josa(`소년이 되면(${A.lvT(y)}) ${F.skill}: ${F.field}`), act: `${A.lvT(a)}에 어른이 됩니다`, small: '힘을 하나 되찾았다' }, k); shadow(0); finish(V); later(1.1, () => sneeze()); if (F.ride) UI.flash(josa(`${w.name}(은)는 아직 어려서 못 탑니다. ${A.atLv(y)} 태워 줍니다`));
 }
