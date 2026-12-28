@@ -26,8 +26,8 @@ export const gearSt = k => { const S = S0(), w = pet.w; if (!S || !w) return 0; 
 
 // ---------- 누구인가 ----------
 const HIT = ['bonk', 'claw', 'slam', 'chomp', 'swipe', 'claw', 'claw', 'gore', 'chomp', 'chomp'], ADULT = [1, 1, 1, 0.68, 0.66, 0.66, 0.62, 0.66, 0.58, 0.46]; // ADULT: 다 큰 몸이 따라다닐 때의 크기
-const LHIT = { fox: 'chomp', rabbit: 'bonk', deer: 'gore', panda: 'swipe', turtle: 'slam', owl: 'claw', parrot: 'claw', monkey: 'swipe', otter: 'chomp', azure: 'chomp', baekho: 'claw', jujak: 'claw', hyeonmu: 'slam', gold: 'chomp', haetae: 'gore', girin: 'gore', bonghwang: 'claw', bulgasari: 'slam', samjok: 'claw', griffin: 'claw', pegasus: 'gore', fenrir: 'chomp' };
-const SWIM = ['sea', 'ice', 'turtle', 'otter', 'hyeonmu', 'azure', 'haetae', 'gold', 'pegasus', 'girin'], LEAP = ['baekho', 'fenrir', 'griffin', 'haetae'];
+const LHIT = { fox: 'chomp', rabbit: 'bonk', deer: 'gore', panda: 'swipe', turtle: 'slam', owl: 'claw', parrot: 'claw', monkey: 'swipe', otter: 'chomp', salam: 'chomp', starray: 'slam', azure: 'chomp', baekho: 'claw', jujak: 'claw', hyeonmu: 'slam', gold: 'chomp', haetae: 'gore', girin: 'gore', bonghwang: 'claw', bulgasari: 'slam', samjok: 'claw', griffin: 'claw', pegasus: 'gore', fenrir: 'chomp' };
+const SWIM = ['sea', 'ice', 'turtle', 'otter', 'starray', 'hyeonmu', 'azure', 'haetae', 'gold', 'pegasus', 'girin'], LEAP = ['baekho', 'fenrir', 'griffin', 'haetae'];
 const BABY = ['콩 깨물기', '냥냥 펀치', '꼬리 돌진', '아앙 물기', '꿀밤', '작은 어흥', '솜방망이', '콩콩 뿔', '세 번 앙', '햇살 재채기'];
 const grown2 = (S, i) => { const a = FORMS[i].lv; return 1 + clamp((S.lvl - a) / 26, 0, 1) * 0.12; };
 // sub: 잠깐 나온 예전 모습(번호). 없으면 지금 데리고 있는 펫

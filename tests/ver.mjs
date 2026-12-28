@@ -1,5 +1,5 @@
 // 만든 사람, 버전, 새로워진 점, 새 버전 받기.  node tests/ver.mjs [화면|소식|받기] [너비 높이]
-import fs from 'node:fs'; import { kit, oldSave } from './kit.mjs'; import { VER, DAY, BY } from '../js/ver.js'; import { NEWS } from '../js/news.js';
+import fs from 'node:fs'; import { kit, oldSave } from './kit.mjs'; import { VER, DAY, BY } from '../js/ver.js'; import { NEWS, newer } from '../js/news.js';
 const L = ["화면", "소식", "받기"], only = process.argv[2] || '화면', W = +process.argv[3] || 844, H = +process.argv[4] || 390, K = await kit(9860 + L.indexOf(only) + [390, 844, 768, 1024, 1280].indexOf(W) * 4, { w: W, h: H, again: 1 }), { pg, J, ok } = K, url = `http://localhost:${K.PORT}/`;
 const put = async n => { await pg.goto(url + 'manifest.webmanifest'); await J(([s, n]) => { localStorage.clear(); sessionStorage.setItem('glcheck', 1); if (n) localStorage.setItem('mouse-dragon-v1', JSON.stringify({ slots: [0, 1, 2, 3].map(i => i < n ? { ...s, nick: ['가온', '나래별빛하늘', '다솜', '라온'][i] } : null) })); }, [oldSave(), n]); }, open = async () => { await pg.goto(url); await pg.waitForFunction('window.ready', null, { timeout: 40000 }); };
 // 보이는 것들이 서로 겹치거나 화면 밖으로 나가지 않는가
@@ -12,7 +12,7 @@ const F = {
     for (const n of [0, 1, 4]) { if (n) { await put(n); await open(); } await pg.waitForTimeout(2600); l = await lap('#title h1,#title .tt small,#title .sl,#title .nl button,#netLoad,#del,#title .by b,#verB'); ok(`저장 ${n}개: 첫 화면에서 겹치지 않는다`, !l.length, l); const s = await J(() => { const e = document.querySelector('#title .by b'), r = e.getBoundingClientRect(); return [parseFloat(getComputedStyle(e).fontSize), Math.abs((e.parentNode.getBoundingClientRect().left + e.parentNode.getBoundingClientRect().right) / 2 - innerWidth / 2), r.top / innerHeight]; }); ok(`저장 ${n}개: 16px 이상이고 아래쪽 가운데다`, s[0] >= 16 && s[1] < 14 && s[2] > 0.7, s); await pg.screenshot({ path: `tests/out/ver-title${n}-${W}.png` }); }
   },
   async 소식() {
-    await put(1); await open(); await pg.click('#verB'); await pg.waitForSelector('#news'); await pg.waitForTimeout(300); const t = await pg.innerText('#news'); ok('버전을 누르면 1.0.0부터 새로워진 점이 나온다', NEWS.every(q => t.includes('v' + q[0]) && q[1].every(s => t.includes(s)))); await pg.screenshot({ path: `tests/out/ver-news-${W}.png` });
+    await put(1); await open(); await pg.click('#verB'); await pg.waitForSelector('#news'); await pg.waitForTimeout(300); const t = await pg.innerText('#news'); ok('버전을 누르면 1.0.0부터 새로워진 점이 나온다', NEWS.filter(q => !newer(q[0], VER)).every(q => t.includes('v' + q[0]) && q[1].every(s => t.includes(s)))); await pg.screenshot({ path: `tests/out/ver-news-${W}.png` });
     await pg.click('#news button'); ok('닫힌다', !await pg.$('#news')); await J(() => { sessionStorage.setItem('go', 0); }); await open(); await pg.waitForFunction("game.mode === 'play'"); await pg.waitForTimeout(1200); const s = await seen(); ok('놀이 중에는 보이지 않는다', !s.t.some(Boolean) && s.f, JSON.stringify(s));
     await J(async () => { (await import('./js/ui.js')).menu('set'); }); ok('설정에 버전과 날짜가 함께 있다', (await pg.innerText('#shB')).includes(`버전 ${VER} (${DAY})`)); await pg.screenshot({ path: `tests/out/ver-set-${W}.png` });
   },
