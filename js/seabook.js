@@ -26,6 +26,7 @@ export const FBUILD = {
   dock: { n: '선착장', need: { wood: 30, stone: 10 }, rare: { iron: 6 }, d: ['부서진 다리를 고칩니다', '등대가 섭니다', '깃발과 큰 등불이 달립니다'] },
   fire: { n: '모닥불 광장', need: { wood: 25, stone: 20 }, rare: { gold: 4 }, d: ['둘러앉을 자리가 생깁니다', '하루 한 번 함께 먹는 냄비가 걸립니다', '돌바닥과 줄등이 놓입니다'] },
   stage: { n: '자랑 무대', need: { wood: 40, iron: 8 }, rare: { silk: 8 }, d: ['펫을 셋까지 세워 둡니다', '조명과 커튼이 달립니다', '꽃가루가 날리는 큰 무대가 됩니다'] },
+  board: { n: '게시판', need: { wood: 15 }, rare: { gold: 3 }, d: ['방명록과 우편함이 생깁니다', '가족 그림이 걸립니다', '지붕과 등불이 달립니다'] },
   tree: { n: '가족 나무', need: { berry: 20, star: 1 }, rare: { honey: 6 }, d: ['날마다 열매 하나가 열립니다', '나무가 크게 자랍니다', '날마다 빛깔이 바뀌고 열매가 둘 열립니다'] } };
 export const needOf = (k, lv) => { const b = FBUILD[k], o = {}; for (const m in b.need) o[m] = m === 'star' ? lv + 1 : b.need[m] * [1, 2, 4][lv]; if (lv === 2) for (const m in b.rare) o[m] = b.rare[m]; return o; };
 export const YARD = 8; // 집터 하나에 놓는 물건의 수
@@ -54,7 +55,7 @@ export function fixSea(s) { const o = s && typeof s === 'object' ? s : {}, d = n
 
 // ---------- 바다의 할 일 ---------- 원래 할 일(S.quest)과 따로 하나씩. n(S) 는 [한 것, 할 것], at 은 갈 곳
 export const open = S => S.quest >= 5; // 할 일 다섯을 끝낸 뒤
-const B = (S, k) => S.sea.f.b[k]?.l || 0, one = v => [v ? 1 : 0, 1], built = i => S => S.sea.n > i ? [1, 1] : [round(part(BOAT[i].need, S.sea.g) * 100), 100];
+const B = (S, k) => Math.max(S.sea.f.b[k]?.l || 0, S.sea.fm?.lv?.[k] || 0) /* 가족이 지은 것도 지은 것이다 */, one = v => [v ? 1 : 0, 1], built = i => S => S.sea.n > i ? [1, 1] : [round(part(BOAT[i].need, S.sea.g) * 100), 100];
 export const SEAQ = [
   { t: '바닷가의 뱃사람 만나기', d: '마을 남쪽 바닷가 조선소에 누리 할머니가 있습니다.', at: 'nuri', n: S => one(S.sea.nuri) },
   { t: '뗏목 짓기', d: '가진 재료를 조금씩 넣으면 배가 자랍니다.', at: 'yard', n: built(0), u: '%' },

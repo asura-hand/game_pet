@@ -51,7 +51,7 @@ function pickShard(o, q, d) { const s = S(); if (!X.takeShard(s, d, q.i)) return
   if (s.sg[1].length >= X.FALLS && can('star') && !s.cnt.star4) { s.cnt.star4 = 1; later(0.6, () => gotEgg(X.lineEgg(s, 'star'), '하룻밤에 떨어진 별조각을 모두 찾은 자리에 남아 있었습니다.')); } else getItem('별조각', `별조각 ${Math.min(s.star, X.SHARDS)} / ${X.SHARDS}. ${s.star >= X.SHARDS ? '집 둥지로 가져가면 별의 알을 만들 수 있습니다!' : '다섯 개를 모으면 별의 알이 됩니다. 모은 조각은 사라지지 않습니다.'}`, '#ffe27a', 1); G.save(1); }
 // 지도에 그릴 동그라미. 정확한 자리 대신 둥근 구역으로 알려 준다
 const off = (x, z, r) => { const a = (x * 7.3 + z * 3.1) % TAU; return { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r }; };
-export const marks = () => { const s = S(), O = shards().map(q => ({ ...off(q.x, q.z, 13), r: 25, c: '#ffe27a' })); for (const q of Sp.eggs) if (can(q.k) && s.towers.includes(biomeAt(q.x, q.z)[0]) && (q.k !== 'skull' || (s.cnt.skel || 0) >= 30) && (q.k !== 'azul' || s.towers.length >= 3)) O.push({ ...off(q.x, q.z, 10), r: 20, c: '#8fe6c0', egg: 1, k: q.k }); return O.concat(G.mythMarks?.() || []); };
+export const marks = () => { const s = S(), O = shards().map(q => ({ ...off(q.x, q.z, 13), r: 25, c: '#ffe27a' })); for (const q of Sp.eggs) if (can(q.k) && s.towers.includes(biomeAt(q.x, q.z)[0]) && (q.k !== 'skull' || (s.cnt.skel || 0) >= 30) && (q.k !== 'azul' || s.towers.length >= 3)) O.push({ ...off(q.x, q.z, 10), r: 20, c: '#8fe6c0', egg: 1, k: q.k }); return O.concat(G.mythMarks?.() || [], G.sea?.hunt?.(1) || []); };
 // 첫 알 안내: 집을 지었는데 아직 알이 하나도 없을 때
 export const firstEgg = () => { const s = S(); return s.base && !s.cnt.egg && !s.eggs.length && !s.pets.length ? Sp.eggs.find(q => q.k === 'leaf') : null; };
 
