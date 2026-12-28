@@ -22,7 +22,7 @@ const foe = r => G.foes.find(f => !f.dead && !f.far && !f.sleep && hyp(f.p.x - m
 const onIce = () => L.iceAt(me.p.x, me.p.z) && Math.abs(me.p.y - L.ICE) < 0.6;
 // 노란 버튼: 물가에서 '낚시', 얼음 위에서 '구멍 내기'
 export function ctx() {
-  if (!S().rod || !free() || foe(N.foe)) return null; if (!B.Art) { B.art().catch(() => { }); return null; } const q = shore(); if (q) return { label: '낚시', x: me.p.x, z: me.p.z, r: 3, can: () => !C, f: start };
+  if (!S().rod || !free() || foe(N.foe)) return null; if (!B.Art) B.art().catch(() => { }); const q = shore(); if (q) return { label: '낚시', x: me.p.x, z: me.p.z, r: 3, can: () => !C, f: () => B.Art ? start() : B.art().then(() => { if (!C && me.st === 'ground' && shore()) start(); }, () => UI.flash('낚시 도구를 받지 못했습니다. 잠시 뒤에 다시 해 주세요')) };
   if (onIce() && hyp(me.p.x - 146, me.p.z + 84) < 9.6) return { label: '구멍 내기', x: me.p.x, z: me.p.z, r: 3, can: () => !C, f: drill }; return null;
 }
 const LB = { aim: '던지기', fly: '던지기', wait: '기다리기', bite: '걸기', fight: '당기기', haul: '들어 올리기', give: '펫 주기' };
