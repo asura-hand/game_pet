@@ -36,6 +36,8 @@ export function setQuality(k, pets = []) { E.q = k; const q = QS[k]; ren.setPixe
 export function resize() { const w = innerWidth, h = innerHeight; ren.setPixelRatio(ratio()); ren.setSize(w, h, false); cam.aspect = w / h; cam.fov = w > h ? 52 : 66; cam.updateProjectionMatrix(); if (composer) { composer.setPixelRatio(ren.getPixelRatio()); composer.setSize(w, h); bloom.setSize(w * ren.getPixelRatio() / 4, h * ren.getPixelRatio() / 4); /* 번지는 빛은 흐린 그림이라 작게 해도 티가 나지 않는다 */ } }
 addEventListener('resize', resize);
 // 새 모형을 처음 그리기 전에 그림 프로그램을 미리 만든다. 실제로 그리는 곳(후처리 종이)과 같은 조건이어야 헛일이 되지 않는다
+// 처음 보이는 순간에 멈칫하지 않게, 큰 것의 색 그림까지 조금씩 미리 올린다
+let mrt = null; export async function warm(o) { await compile(o); if (!QS[E.q].post && QS[E.q].sh) { /* 물에 비치는 그림은 다른 준비가 하나 더 든다 */ mrt ||= new THREE.WebGLRenderTarget(4, 4); const t = ren.getRenderTarget(); let p; try { ren.setRenderTarget(mrt); p = ren.compileAsync(o, cam, scene).catch(() => { }); } finally { ren.setRenderTarget(t); } await p; } const T = new Set(); o.traverse(m => { for (const q of [m.material].flat()) if (q) for (const v of [...Object.values(q), ...Object.values(q.uniforms || {}).map(u => u?.value)]) if (v?.isTexture && v.image && !v.isRenderTargetTexture) T.add(v); }); for (const t of T) { ren.initTexture(t); await new Promise(r => setTimeout(r, 16)); } }
 export function compile(o) { const t = ren.getRenderTarget(); try { if (QS[E.q].post && composer) ren.setRenderTarget(composer.readBuffer); return ren.compileAsync(o, cam, scene).catch(() => { }); } finally { ren.setRenderTarget(t); } }
 import { mirror, inView } from './water.js'; import { waterAt, heightAt } from './land.js';
 // 작은 물건은 멀리서 그림자를 만들지 않는다(그리기 호출을 줄인다). 큰 것일수록 멀리까지 만든다

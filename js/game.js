@@ -151,7 +151,7 @@ function inSky(dt) {
 const petFloor = (x, z) => me.big ? floorAt(x, z, me.p.y + 1) : heightAt(x, z);
 function movePet(dt) {
   const P = pet.p, o = pet.o, w = pet.w, V = me.p, spd = trainMul(w.p ? w.p.tr : S.tr).spd; pet.t += dt; coolPet(dt); runPetFx(dt); if (towing()) return pet.u.update(E.time, dt); sync();
-  if (w.age === 4 && !pet.sub && !me.riding) { const v = Math.hypot(V.x - PLACE.village.x, V.z - PLACE.village.z); mini(M.m || G.inn || v < (pet.small ? 48 : 42)); }
+  if (w.age === 4 && !pet.sub && !me.riding) { const v = Math.hypot(V.x - PLACE.village.x, V.z - PLACE.village.z); mini(M.m || G.inn || !!me.big?.boat || v < (pet.small ? 48 : 42)); }
   pet.k = damp(pet.k ?? 1, me.be ? me.be.size : me.riding || pet.act || G.shot || pet.small || pet.sky ? 1 : w.foll, me.riding ? 14 : 5, dt); if (!pet.hide || pet.hide === 2) o.scale.setScalar(pet.u.size * pet.k); if (me.riding) { pet.u.update(E.time, dt); return; } if (inSky(dt)) return;
   // 아기는 품과 머리에 올라탄다. 먼 길을 달리다 지쳐도 안긴다(벌은 없다)
   const baby = w.age === 1 && !pet.sub, mv = Math.hypot(me.vx, me.vz), high = ['climb', 'glide', 'swim'].includes(me.st) || (me.st === 'air' && V.y - (me.big ? floorAt(V.x, V.z, V.y + 0.6) : heightAt(V.x, V.z)) > 5) || me.st === 'cloud'; if (baby) { pet.walk = mv > 5 ? (pet.walk || 0) + mv * dt : Math.max(0, (pet.walk || 0) - 12 * dt); if (pet.walk > 90 && !pet.lap && !pet.act) { pet.lap = 1; pop('안아 줘', P.x, P.y + pet.u.top, P.z, 'pink'); } if (pet.lap && (pet.walk < 20 || target(8))) { pet.lap = 0; pet.walk = 0; } } else pet.lap = 0;

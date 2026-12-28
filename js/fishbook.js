@@ -1,6 +1,8 @@
 // 낚시의 숫자표: 물고기 24종, 낚싯대, 모으면 받는 상. 화면과 관계없는 계산만 둔다. 균형 조정은 여기
 import { LAKES, waterAt, heightAt, isleAt } from './land.js'; import { weather, starNight } from './life.js';
-// 물 네 곳
+// 모형(fishart.js)은 크니 첫 화면이 아니라 놀이가 시작된 뒤에 받는다. Art 가 비어 있으면 아직이다
+export let Art = null; let job = null; export const art = () => job ||= import('./fishart.js').then(m => Art = m, e => { job = null; throw e; });
+// 물 다섯 곳
 export const WATER = { lake: '큰 호수', pond: '들판의 작은 호수', ice: '얼음 호수', sea: '바다', deep: '먼바다' }, ALL = ['lake', 'pond', 'ice', 'sea', 'deep'];
 export const RARITY = { 1: { n: '흔함', w: 10, exp: 1 }, 2: { n: '보통', w: 6, exp: 1.6 }, 3: { n: '드묾', w: 3.4, exp: 2.6 }, 4: { n: '이름남', w: 2.6, exp: 4.5 } };
 // 번호 순서가 곧 저장(S.fd)의 번호이니 바꾸지 않는다. at 사는 물, p 때(0 아침 1 낮 2 저녁 3 밤), w 날씨, star 별똥별 밤, after 비가 그친 뒤, r 드문 정도, cm 길이
