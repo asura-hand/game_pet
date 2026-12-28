@@ -40,7 +40,7 @@ Bt.move = dt => {
 };
 // 바다의 끝: 안개가 배를 부드럽게 돌려보낸다. 길을 잃지 않는다
 const SEAS = () => [[0, 0, 620], [ISLE.fam.x, ISLE.fam.z, 420], ...(G.sea.know('emb') ? [[ISLE.emb.x, ISLE.emb.z, 620], [575, 150, 420]] : [])];
-function edge(dt) { const P = Bt.p; let best = 1e9, bx = 0, bz = 0; for (const [x, z, r] of SEAS()) { const d = hypot(P.x - x, P.z - z) - r; if (d < best) { best = d; bx = x; bz = z; } } if (best <= 0) return; const a = atan2(bx - P.x, bz - P.z); P.x += sin(a) * best; P.z += cos(a) * best; Bt.ry += clamp(angD(Bt.ry, a), -1, 1) * 1.4 * dt; if (E.time > fogT) { fogT = E.time + 9; UI.flash(P.x > 300 ? '아직 안개가 걷히지 않았습니다. 뱃머리를 돌립니다' : '이쪽은 안개뿐입니다. 뱃머리를 돌립니다'); } }
+function edge(dt) { const P = Bt.p; let best = 1e9, bx = 0, bz = 0; for (const [x, z, r] of SEAS()) { const d = hypot(P.x - x, P.z - z) - r; if (d < best) { best = d; bx = x; bz = z; } } if (best <= 0) return; const a = atan2(bx - P.x, bz - P.z); P.x += sin(a) * best; P.z += cos(a) * best; Bt.ry += clamp(angD(Bt.ry, a), -1, 1) * 1.4 * dt; if (E.time > fogT) { fogT = E.time + 9; UI.flash(P.x > 300 && !G.sea.know('emb') ? '파도가 거칩니다. 동쪽 바다는 돛단배로 건널 수 있습니다' : '이쪽은 안개뿐입니다. 뱃머리를 돌립니다'); } }
 
 // ---------- 등으로서의 배 ---------- 난간과 돛대에 부딪히고, 밖에서는 옆구리에 막힌다
 Bt.block = (x, y, z, q) => q.h !== null && y < q.y + 0.2 && y > Bt.p.y - 1;
