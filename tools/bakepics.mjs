@@ -1,4 +1,4 @@
-// 도감 그림 만들기: node tools/bakepics.mjs → tex/pets8.webp (77종, 한 칸 160, 가로 10칸). 펫 모양을 바꾸면 다시 돌린다
+// 도감 그림 만들기: node tools/bakepics.mjs → tex/pets8.webp (81종, 한 칸 160, 가로 10칸). 펫 모양을 바꾸면 다시 돌린다
 import fs from 'node:fs'; import { kit } from '../tests/kit.mjs'; const K = await kit(8460); await K.open(null);
 const out = await K.J(async () => {
   const THREE = await import('three'), { PETS } = await import('./js/petbook.js'), Q = await import('./js/raise.js'), { petKeys, prep } = await import('./js/baked.js'), N = 160, C = 10, big = document.createElement('canvas'); big.width = N * C; big.height = N * Math.ceil(PETS.length / C); const x = big.getContext('2d');

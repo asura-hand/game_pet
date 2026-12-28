@@ -13,7 +13,7 @@ export function fallSpots(day, L, reach = [0], ok = () => true) { const o = []; 
 export function takeShard(S, day, i) { if (S.sg?.[0] !== day) S.sg = [day, []]; if (S.sg[1].includes(i)) return false; S.sg[1].push(i); S.star = (S.star || 0) + 1; return true; } // 모은 조각은 사라지지 않는다
 // ---------- 무엇이 나올까 ---------- 이미 있는 펫과 품고 있는 알은 빼므로 같은 것이 또 나오지 않는다
 export const line = id => PET[id].line === 'myth' ? id : PET[id].line, mine = S => new Set([...(S.pets || []).map(p => line(p.i)), ...(S.eggs || []).map(e => line(e.i))]);
-export const legends = S => PETS.filter(p => p.line === 'myth' && p.id !== 'gold' && !mine(S).has(p.id)).map(p => p.id); // 황룡은 네 신수의 인정으로만
+export const legends = S => PETS.filter(p => p.line === 'myth' && p.id !== 'gold' && p.id !== 'starray' && !mine(S).has(p.id)).map(p => p.id); // 황룡은 네 신수의 인정으로만, 별가오리는 불씨섬의 호수에서만
 export const commons = S => Object.keys(LINES).filter(l => l !== 'story' && l !== 'myth' && !LINES[l].far && !mine(S).has(l)).map(l => l + '1');
 export const odds = (list, wish) => { const w = list.map(id => id === wish ? 3 : 1), t = w.reduce((a, b) => a + b, 0); return Object.fromEntries(list.map((id, i) => [id, w[i] / t])); }; // 소원으로 고른 신수는 나올 확률이 3배. 도감에 확률을 그대로 보여 준다
 const roll = (o, r) => { let k = ''; for (k in o) if ((r -= o[k]) < 0) return k; return k; };
@@ -31,6 +31,7 @@ export const ready = e => stage(e) === 3 && (!!e.c || e.w >= NEED(e) * 2); // �
 export const WAKE = {
   azure: ['껍데기에 이슬이 맺혀 있다. 하늘이 울면 귀를 기울이는 것 같다', '비 오는 날, 알을 안고 밖에 나간다', q => q.out && q.rain], baekho: ['싸움 소리가 들리면 콩콩 뛴다', '알을 안고 몬스터 10마리를 이긴다', q => q.win >= 10], jujak: ['뜨거운 것을 좋아한다. 만지면 손이 따끈하다', '난로 옆 둥지에서 해 뜰 때를 맞는다', q => q.dawn && q.hearth], hyeonmu: ['차갑고 묵직하다. 눈을 올려 주면 기분이 좋아 보인다', '눈 내리는 곳에 알을 안고 간다', q => q.out && q.snow],
   gold: ['네 가지 빛이 차례로 스친다', '청룡, 백호, 주작, 현무가 모두 집에 있을 때 보름달 밤을 맞는다', q => q.full && q.four], haetae: ['착한 일을 하면 껍데기가 환해진다', '알을 안고 마을 부탁을 2번 들어준다', q => q.help >= 2], girin: ['풀과 꽃 냄새를 맡으면 노을빛이 돈다', '꽃밭 5개가 있는 마당에 알을 안고 나간다', q => q.out && q.flower >= 5], bonghwang: ['조용하면 시무룩하고, 노래하면 빛깔이 번진다', '둥지 옆에서 피아노를 3번 쳐 준다', q => q.music >= 3],
+  starray: ['밤하늘 아래에 두면 껍데기에 별이 하나씩 켜진다', '밤에 알을 안고 물가에 선다', q => q.out && q.night && q.sea],
   bulgasari: ['껍데기에 쇠 냄새가 난다. 숟가락이 사라졌다', '둥지에 철 10개를 넣어 준다', q => q.iron >= 10], samjok: ['아침이 되면 해가 있는 쪽으로 구른다', '해 뜰 때 바람탑 꼭대기에 알을 안고 선다', q => q.dawn && q.out && q.high], griffin: ['반짝이는 것을 보면 그쪽으로 기운다', '둥지에 돈 100만원을 깔아 준다', q => q.gold >= 100], pegasus: ['바람이 불면 살짝 떠오른다', '알을 안고 하늘을 1km 난다', q => q.fly >= 1000], fenrir: ['밤이 되면 낮은 울음소리가 들린다', '보름달 밤, 알을 안고 밖에 나간다', q => q.out && q.full && q.night],
 };
 // 별의 알은 무엇이 들었는지 모른다. 알아맞히기 말로 짐작하고, 온기가 66%를 넘으면 또렷한 말로 알려 준다
@@ -40,4 +41,4 @@ export const now = (S, land = 0) => { const w = weather(S.day, S.clock, land); r
 export function hatch(S, n) { const e = S.eggs[n]; if (!e || !ready(e)) return null; S.eggs.splice(n, 1); const p = { i: e.i, n: '', l: 1, e: 0, h: 10, w: {} }; if (e.s) p.s = 1; (S.pets ||= []).push(p); return p; } // 품어 준 만큼 처음부터 친하다(친밀도 10)
 export const eggName = e => e.k === 'star' ? '별의 알' : e.k === 'rain' ? '무지개 알' : PET[e.i].line === 'myth' ? PET[e.i].n + '의 알' : LINES[e.k].n + '의 알';
 // 알을 얻는 길. 도감의 '알' 쪽에 그대로 보여 준다
-export const WAYS = [...DRAKE.map(k => ({ k, n: LINES[k].n + '의 알', how: LINES[k].from, prog: LINES[k].prog })), { k: 'star', id: 'staregg', n: '별의 알', how: `별똥별 밤에 떨어진 별조각 ${SHARDS}개를 집의 둥지에 모은다. 아직 없는 신수 하나가 들어 있다` }, { k: 'rain', id: 'rainegg', n: '무지개 알', how: '비가 갠 뒤 무지개 끝을 3번 찾아간다. 아직 없는 용이나 동물이 들어 있다' }, ...PETS.filter(p => p.line === 'myth').map(p => ({ k: 'myth', id: p.id, n: p.n + '의 알', how: p.how, prog: p.prog }))];
+export const WAYS = [...[...DRAKE, 'salam'].map(k => ({ k, n: LINES[k].n + '의 알', how: LINES[k].from, prog: LINES[k].prog })), { k: 'star', id: 'staregg', n: '별의 알', how: `별똥별 밤에 떨어진 별조각 ${SHARDS}개를 집의 둥지에 모은다. 아직 없는 신수 하나가 들어 있다` }, { k: 'rain', id: 'rainegg', n: '무지개 알', how: '비가 갠 뒤 무지개 끝을 3번 찾아간다. 아직 없는 용이나 동물이 들어 있다' }, ...PETS.filter(p => p.line === 'myth').map(p => ({ k: 'myth', id: p.id, n: p.n + '의 알', how: p.how, prog: p.prog }))];

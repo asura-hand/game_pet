@@ -77,5 +77,12 @@ export const SEAQ = [
   { t: '큰잎 바람탑 울리기', d: '덩굴을 타고 나무 위 길을 건너 탑의 종을 치세요.', at: 'etower', n: S => one(S.sea.e.tw.includes(0)) },
   { t: '바다 건너 친구 사귀기', d: '앵무새, 원숭이, 수달 가운데 하나와 친해지세요.', at: 'epal', n: S => one((S.pets || []).some(p => /^(parrot|monkey|otter)/.test(p.i))) },
   { t: '밀림의 유적 열기', d: '봉인 셋을 풀면 돌문이 열립니다. 레벨 26부터 알맞습니다.', at: 'eruin', n: S => one(S.sea.e.rn.includes(0)) },
-  { t: '산호 무기 만들기', d: '산호를 캐서 도윤의 대장간으로 가져가세요.', at: 'ecoral', n: S => one(Object.values(S.arms || {}).some(l => l.includes(10))) }];
+  { t: '산호 무기 만들기', d: '산호를 캐서 도윤의 대장간으로 가져가세요.', at: 'ecoral', n: S => one(Object.values(S.arms || {}).some(l => l.includes(10))) },
+  { t: '폭풍 바다 건너기', d: '불씨섬을 돌아 동쪽으로. 큰 배로 폭풍을 지나면 안쪽 항구입니다.', at: 'port', n: S => one(S.sea.been.port) },
+  { t: '검은 바위 바람탑 울리기', d: '용암은 물통으로 굳히고, 뜨거운 바람은 날개로 타세요.', at: 'etower2', n: S => one(S.sea.e.tw.includes(1)) },
+  { t: '거북의 유적 열기', d: '레벨 32부터 알맞습니다. 막히면 펫이 도와줍니다.', at: 'etwo', n: S => one(S.sea.e.rn.includes(1)) },
+  { t: '별고리 유적 열기', d: '고리의 별을 맞추면 문이 열립니다.', at: 'ethree', n: S => one(S.sea.e.rn.includes(2)) },
+  { t: '흑요석 무기 만들기', d: '검은 유리 같은 돌을 캐서 도윤의 대장간으로 가져가세요.', at: 'eobsid', n: S => one(Object.values(S.arms || {}).some(l => l.includes(11))) },
+  { t: '화산왕 부글 식혀 주기', d: '산꼭대기 분화구에 있습니다. 레벨 40부터 알맞습니다.', at: 'erim', n: S => one(S.sea.e.bg) },
+  { t: '별가오리 만나기', d: '보름달 밤, 분화구의 호수에 별이 내려옵니다.', at: 'erim', n: S => one((S.pets || []).some(p => p.i === 'starray') || (S.eggs || []).some(e => e.i === 'starray')) }];
 export { clamp, ss };
