@@ -168,4 +168,4 @@ body.again #title{background:linear-gradient(#1a0f2a50,transparent 34%,transpare
 /* 큰 글씨가 나오는 동안 떠다니는 표시는 물러난다 */
 #way,#wishes{transition:opacity .25s}body:has(:is(#banner,#qdone).on) :is(#way,#wishes,#ptag){opacity:0!important}
 @media(orientation:portrait){body:has(:is(#banner,#qdone).on) #coach{visibility:hidden!important}}
-@media(orientation:portrait){body:has(:is(#race,#bwhy):not([hidden])) :is(#flash,#coach){top:calc(224px + var(--T))}}
+@media(orientation:portrait){body:has(:is(#race,#bwhy,#boss):not([hidden])) :is(#flash,#coach){top:calc(224px + var(--T))}}
