@@ -42,14 +42,14 @@
 | 파일 | 맡은 일 |
 |---|---|
 | rules.js / life.js | 숫자표: 운명의 펫 단계, 검, 재료, 집, 몬스터, 우두머리, 할 일 20개, 경험치 / 날씨, 달, 이야기 글, 말풍선, 돌보기, 일기, 탐험, 반짝이 확률, 오늘의 섬. **균형 조정은 여기** |
-| petbook.js / gearbook.js | 펫 68종의 표(계열, 능력치, 기술, 얻는 법) / 옷, 장식, 펫 옷, 가구의 표 |
+| petbook.js / gearbook.js | 펫 81종의 표(계열, 능력치, 기술, 얻는 법) / 옷, 장식, 펫 옷, 가구의 표 |
 | grow.js / raise.js / growfx.js | 나이와 사다리 계산(화면 없음) / 지금 펫 만들기와 데려오기, 능력, 경험치 나누기 / 자라는 장면과 진화 장면 |
 | egg.js / eggart.js / nest.js | 알과 별조각의 규칙(화면 없음) / 알 모형 / 집 앞 둥지, 별조각 줍기, 깨어나는 장면(`hatchScene`), 이름 카드 |
 | wilds.js / myth.js / ask.js | 야생 동물 길들이기 / 신수(하늘 시험, 물음) / 마을 부탁 |
 | petskill.js / petui.js / book.js / petlook.js | 펫 기술 / 펫 창 / 도감 / 펫 생김새 표 |
 | beast.js / baked.js / anim.js / cast.js / pack.js / bosses.js | 미리 구운 펫 읽기와 만들기 / 필요한 모형만 받기(`prep`) / 뼈대 동작 / 주인공 새 모습 / 몬스터와 마을 사람 모형 / 우두머리 모형 |
-| gear.js / wear.js / job.js | 장비와 펫 옷 모형, 손에 쥐이기 / 옷장과 상점 / 무기 다섯 종류의 공격과 옷 모양 다섯(직업은 없앴다. `S.hero.job` 은 옷 모양이다) |
-| armory.js / arms.js / hands.js / smithy.js | **무기 56가지.** 표와 규칙(화면 없음. 가리키는 이름은 `sword.4` 나 `#번호`) / 모형 / 바꿔 들기, 특별한 힘, 세상에서 쓰는 법, 얻기, 찜 / 대장간 화면과 진열벽. 모형을 바꾸면 `node tools/bakearms.mjs` 로 작은 그림을 다시 만든다 |
+| gear.js / wear.js / job.js | 장비와 펫 옷 모형, 손에 쥐이기 / 옷장과 상점 / 무기 다섯 종류의 공격과 옷 모양 여덟(직업은 없앴다. `S.hero.job` 은 옷 모양이다) |
+| armory.js / arms.js / hands.js / smithy.js | **무기 67가지.** 표와 규칙(화면 없음. 가리키는 이름은 `sword.4` 나 `#번호`) / 모형 / 바꿔 들기, 특별한 힘, 세상에서 쓰는 법, 얻기, 찜 / 대장간 화면과 진열벽. 모형을 바꾸면 `node tools/bakearms.mjs` 로 작은 그림을 다시 만든다 |
 | pair.js / kit.js | 함께 기술 셋(펫의 특기는 petbook.js 의 `FIT`) / 무기마다 한 벌(`S.kit`), 추천 카드, 펫과 옷 바꾸기. 시험에서는 `window.kitCard = 1` 이어야 카드가 나온다 |
 | fit.js | 이 기기에 맞는 화질 찾기('자동'일 때만). 값은 기기에만 둔다 |
 | homely.js / room.js / inside.js | 가구 놓기 규칙 / 방과 가구 모형 / 집 안에서 하는 일 |
@@ -81,10 +81,18 @@
 | tips.js | 새 놀이를 처음 만났을 때 한 번만 나오는 작은 안내. 표 `TIPS`(이미 해 봤나 `did`, 지금인가 `when`, 할 말 `t`). 본 것은 `S.seen.tip_이름`. 시험에서는 `window.noGuide = 1` 로 꺼진다 |
 | react.js | **서로 반응하는 섬.** 불, 얼음, 번개, 풀(바람), 물이 몬스터, 물건, 땅에 닿았을 때의 규칙표 `RULE` 과 숫자 `N`. 기술을 더하면 `G.react.splash(x, z, 반지름)` 을 부른다. 비가 오면 밖의 것은 모두 젖은 것으로 본다 |
 | throw.js | 들어서 던지기: 물건 표 `KIND`, 놓는 자리 `spots()`, 날아가고 구르고 뜨는 움직임 `MODE`. 새로 들 것은 `add(종류, x, z)` |
-| fishbook.js / fishart.js / fishing.js / fishdex.js | 낚시: 물고기 24종과 때, 물, 날씨의 표(`FISH`, `list`) / 물고기, 낚싯대, 찌 모형 / 던지기부터 펫 주기까지, 얼음 구멍, 낚시꾼 여울(`FISHER`) / 물고기 도감, 선물, 어항. 기록은 `S.fd`, 낚싯대는 `S.rod` |
+| fishbook.js / fishart.js / fishing.js / fishdex.js | 낚시: 물고기 30종과 때, 물, 날씨의 표(`FISH`, `list`) / 물고기, 낚싯대, 찌 모형 / 던지기부터 펫 주기까지, 얼음 구멍, 낚시꾼 여울(`FISHER`) / 물고기 도감, 선물, 어항. 기록은 `S.fd`, 낚싯대는 `S.rod` |
 | wing.js / foley.js / ver.js | 관절이 있는 날개(어깨, 팔꿈치, 손목) / 걷기, 헤엄, 물에 떨어지는 소리. 땅과 날씨에 맞춘다 / 버전, 날짜, 만든 사람(`BY`. 글자는 여기 한 곳에만 있다. 화면의 `.by` 자리에 채워진다). 손으로 고치지 않고 `npm run stamp` 로 바꾼다 |
 | news.js | 첫 화면의 버전을 누르면 나오는 새로워진 점(`NEWS`. 공개할 때마다 맨 앞에 두세 줄), 인터넷에 더 새 버전이 있으면 받기 버튼. 놀이 중에는 부르지 않는다 |
 | giantbook.js / giantart.js / giant.js | 거대 생물: 고래와 거북의 숫자, 길, **등의 높이표** / 모형 / 자리 계산(`G.big`), 등 위에서 함께 옮기기(`moving`), 고래 피리, 거북 깨우기, 인사와 먹이. 등도 땅이다: `floorAt` 이 `G.big.top` 을 함께 본다. 지금 올라탄 생물은 `me.big`. 저장은 `S.big` |
+| sea.js / seabook.js | 바다로 들어가는 작은 문(다른 파일은 여기만 부른다. 나머지는 놀이가 시작된 뒤에 받는다) / 바다의 표와 저장 `S.sea`(`newSea`, `fixSea`). 바다에서 새로 적는 것은 모두 여기에 모은다 |
+| boat.js / boatart.js / harbor.js / voyage.js | 배 몰기와 물결 / 배 모형 / 조선소, 선착장, 누리 할머니, 바다의 할 일, 노란 버튼(`first()`) / 바닷길에서 만나는 것들 |
+| isles.js / isleart.js | 섬 둘의 자리와 높이(`ISLE`, `FAM`) / 섬의 땅과 풀, 먼 모습 |
+| famisle.js / fambook.js / famnet.js / kin.js | 가족 섬 짓기와 집터 / 가족 글의 규칙(암호, 거르기, 화면 없음) / 가족 글 주고받기 / 게시판, 우편, 다녀간 가족, 보물찾기 |
+| duelbook.js / duelart.js / coliseum.js / duelui.js | 펫 대결장: 규칙과 기록 한 줄(`pack`) / 경기장과 필살기 모형 / 장면 / 고르는 창 |
+| emberbook.js / emberart.js / ember.js / embpals.js | 불씨섬의 표와 땅(화면 없음) / 모형 / 섬에서 노는 일 / 앵무새, 원숭이, 수달 |
+| lavabook.js / lava.js / storm.js / scorch.js / scorchart.js | 검은 바위 벌과 화산의 표 / 용암과 뜨거운 바람 / 폭풍 바다 / 그곳에서 하는 일 / 모형 |
+| bugul.js / bugulart.js / firepals.js / buddy.js | 화산왕 부글 / 모형 / 불꽃도롱뇽의 알 / 별가오리 등에 함께 타는 펫 |
 | engine.js | 화면 그리기, 빛, 효과, 화질 단계, `compile(o)`(처음 보일 때 멈칫하지 않게 미리 준비) |
 | game.js / state.js | 조작, 행동 버튼 누름(`tryAct`: 타고 있으면 내려서 이어 한다, 맞으면 멈춘다), 주인공 상태, 칼, 펫 공격(`petHit`, `petSkill`), 타기, 카메라 / 함께 쓰는 `G`, `me`, `pet` |
 | play.js | 할 수 있는 행동 찾기(`findCtx` → `G.ctx`, 그림은 ui.js 의 `ACT`), 몬스터 행동, 우두머리, 물건 줍기, 마을, 코스, 링, 할 일(`step`: 모자란 것부터 한 줄로 안내, `goalBeam`: 목적지 빛기둥) |
