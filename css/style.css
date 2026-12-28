@@ -45,7 +45,7 @@
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 @media(orientation:landscape){#evo{align-items:flex-start;justify-content:center;text-align:left;padding:0 0 0 calc(9vw + var(--L,0px));background:linear-gradient(90deg,#0a1211d0,transparent 58%)}#evo p{max-width:36vw}}
 @media(orientation:landscape){#hearts{max-width:min(236px,calc(30vw - 84px))}#hearts svg{width:19px;height:18px}}
-.mc{display:grid;place-items:center;background:#263c48;border-radius:12px;overflow:hidden}
+.mc{align-self:start;display:grid;place-items:center;background:#263c48;border-radius:12px;overflow:hidden}
 @media(orientation:landscape){.mc canvas{width:min(100%,max(200px,calc(100dvh - 128px - var(--T) - var(--B))));height:auto;aspect-ratio:1}#bwhy{top:auto;bottom:calc(16px + var(--B))}}
 body:has(#dlg:not([hidden])) .gb,body:has(#dlg:not([hidden])) #stick,body:has(#item:not([hidden])) #hud,body:has(#evo:not([hidden])) #hud{visibility:hidden}
 @media(orientation:portrait){.st{grid-template-columns:1fr;gap:5px}.st label{margin-top:8px}.seg{flex-wrap:nowrap}.seg button{min-width:0}}

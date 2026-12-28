@@ -9,19 +9,19 @@ const dirt = ['#8a6238', '#a8794a', '#5f8a38', '#d8702e', '#e8a03a'], puff = ['#
 // ---------- 자리 ---------- p 자리(등의 기준 높이), ry 방향, up 앞뒤 기울기, ro 옆 기울기
 const mk = k => ({ k, p: new V3(), ry: 0, up: 0, ro: 0, s: 0, on: 0, ex: 0, vx: 0, vz: 0, tick: 0 }), Wh = mk('whale'), Tu = mk('turtle'), ALL = [Wh, Tu]; Object.assign(Wh, { hi: 0, call: null, k: 0, song: 6, blow: 18, slow: 1, sung: 0 }); Object.assign(Tu, { up: 0, u: 0, lid: 0, neck: 0, turn: 0, mv: 0, stay: 0, wake: null, h: 0, ti: 0, legs: [0, 0, 0, 0], blink: 3, tick: 0 });
 const LC = { x: 0, z: 0, h: null, y: 0 };
-const highOf = b => b === Wh ? B.whaleTop : B.turtleTop;
+const highOf = b => b.high || (b === Wh ? B.whaleTop : B.turtleTop); // 배(boat.js)도 여기에 함께 넣는다: high 높이표, move 움직이기, push 부딪힘, block 카메라, landed 처음 올랐을 때
 // 땅의 자리를 등의 자리로: x 오른쪽, z 앞, h 그 자리 등의 높이(등이 아니면 null), y 그곳의 진짜 높이
 function local(b, x, z, o = LC) { const dx = x - b.p.x, dz = z - b.p.z, s = sin(b.ry), c = cos(b.ry), f = dx * s + dz * c; o.x = dx * c - dz * s; const cu = cos(b.up), su = sin(b.up); o.z = f / cu; let h = highOf(b)(o.x, o.z); if (h !== null && abs(su) > 1e-3) { o.z = (f + h * su) / cu; h = highOf(b)(o.x, o.z); } o.h = h; o.y = h === null ? -99 : b.p.y + h * cu + o.z * su + o.x * sin(b.ro); return o; }
 export function world(b, x, z, h = highOf(b)(x, z) ?? 0, o = new V3()) { const s = sin(b.ry), c = cos(b.ry), cu = cos(b.up), su = sin(b.up), f = z * cu - h * su; return o.set(b.p.x + f * s + x * c, b.p.y + h * cu + z * su + x * sin(b.ro), b.p.z + f * c - x * s); }
-const near2 = (b, x, z, r) => b.ready && (x - b.p.x) ** 2 + (z - b.p.z) ** 2 < r * r;
+const near2 = (b, x, z, r) => b && b.ready && (x - b.p.x) ** 2 + (z - b.p.z) ** 2 < r * r;
 // 발밑이 등인가. y 는 지금 높이. 훨씬 아래에 있으면 등이 아니다
 export function top(x, z, y) { if (y > 1e8) return -99; let h = -99; for (const b of ALL) { if (!near2(b, x, z, 27)) continue; const q = local(b, x, z); if (q.h !== null && y >= q.y - (b === Tu && Tu.u < 0.3 ? 2.2 : 1.3)) h = max(h, q.y); } return h; }
 export const deck = (x, z) => { let h = -99; if (me.big && near2(me.big, x, z, 27)) h = local(me.big, x, z).y; return h; };
 // 카메라가 몸속으로 들어가지 않게
-export function block(x, y, z) { for (const b of ALL) { if (!near2(b, x, z, 27)) continue; const q = local(b, x, z); if (q.h !== null && y < q.y + 0.25 && y > q.y - (b === Wh ? 8 : 3.4 + q.h - B.RIM)) return true; } return false; }
+export function block(x, y, z) { for (const b of ALL) { if (!near2(b, x, z, 27)) continue; const q = local(b, x, z); if (b.block) { if (b.block(x, y, z, q)) return true; continue; } if (q.h !== null && y < q.y + 0.25 && y > q.y - (b === Wh ? 8 : 3.4 + q.h - B.RIM)) return true; } return false; }
 // 거북의 몸, 바위, 등 위의 나무에 부딪힌다
 const TR = [[6.6, 1.2, 0.4], [2.2, 6.9, 0.35], [-6.9, -2.6, 0.4], [-3.4, 6.4, 0.32], [-5.4, -6.4, 0.32], [1.4, -7.4, 0.35], [6.4, -1.9, 0.3], [-8.3, 1.2, 0.3], [B.FRUIT.x, B.FRUIT.z, 0.3], [4.4, -7.6, 0.3], [4.6, 4.4, 0.6]], WT = B.WTREE.map(([x, z, s]) => [x, z, 0.38 * s]);
-export function push(x, z, y, r) { for (const b of ALL) { if (!near2(b, x, z, 30)) continue; const q = local(b, x, z); let lx = q.x, lz = q.z, hit = 0; const out = (cx, cz, R2) => { const dx = lx - cx, dz = lz - cz, d = hypot(dx, dz); if (d < R2 && d > 1e-4) { lx = cx + dx / d * R2; lz = cz + dz / d * R2; hit = 1; } };
+export function push(x, z, y, r) { for (const b of ALL) { if (!near2(b, x, z, 30)) continue; if (b.push) { [x, z] = b.push(x, z, y, r); continue; } const q = local(b, x, z); let lx = q.x, lz = q.z, hit = 0; const out = (cx, cz, R2) => { const dx = lx - cx, dz = lz - cz, d = hypot(dx, dz); if (d < R2 && d > 1e-4) { lx = cx + dx / d * R2; lz = cz + dz / d * R2; hit = 1; } };
     if (q.h !== null && y > q.y - 1.3 && y < q.y + 3) { for (const [cx, cz, cr] of b === Wh ? WT : TR) out(cx, cz, cr + r); if (b === Tu) B.ROCKS.forEach(([cx, cz], i) => { if (!(big().up >> i & 1)) out(cx + rk[i].dx, cz + rk[i].dz, 1.25 + r); }); }
     else if (b === Tu && y < b.p.y + 5) { if (Tu.u > 0.3) { if (q.h === null || y < q.y - 1.3) out(0, 0, 11.9 + r); out(0, 13, 1.9 + r); const h = headAt(); out(h[0], h[1], 2.15 + r); if (lz < -11 && lz > -20.4 && abs(lx) < 2.6 && q.h !== null && y < q.y - 1.3) { lx = (lx < 0 ? -1 : 1) * (2.7 + r); hit = 1; } } else if (Tu.woke || Tu.wake) { const h = headAt(); out(h[0], h[1], 2 + r); } }
     if (hit) { const s = sin(b.ry), c = cos(b.ry); x = b.p.x + lz * s + lx * c; z = b.p.z + lz * c - lx * s; } } return [x, z]; }
@@ -41,11 +41,11 @@ function riderOf(P, air) { for (const b of ALL) { if (!near2(b, P.x, P.z, 27)) c
 const carry = (b, P, o) => P.copy(world(b, o.x, o.z, o.h, v1));
 const v1 = new V3(), v2 = new V3(), lm = {}, lp = {};
 function moving(dt, f) { // f 가 생물을 움직인다
-  const P = me.p, mb = me.st === 'glide' || me.fly || me.st === 'cloud' ? null : riderOf(P, AIR.includes(me.st) || me.air2); if (mb) Object.assign(lm, at0); const pb = pet.p && !pet.sky && !me.riding && pet.hide !== 1 ? riderOf(pet.p, pet.act) : null; if (pb) Object.assign(lp, at0); const r0 = [Wh.ry, Tu.ry], x0 = P.x, y0 = P.y, z0 = P.z; f();
-  if (mb) { const d = angD(mb === Wh ? r0[0] : r0[1], mb.ry); carry(mb, P, lm); me.ry += d; const c = cos(d), s = sin(d), vx = me.vx, vz = me.vz; me.vx = vx * c + vz * s; me.vz = vz * c - vx * s; me.fallY += P.y - y0; if (me.riding) pet.ry += d; camS.carry(x0, y0, z0, P, d); }
-  if (pb) { carry(pb, pet.p, lp); pet.ry += angD(pb === Wh ? r0[0] : r0[1], pb.ry); }
-  if (mb !== me.big) { if (mb) landed(mb); else if (me.big === Wh) me.soft = 1; me.big = mb; } if (mb) me.bigT = E.time; }
-function landed(b) { me.soft = 0; if (b === Wh) { const s = S(); if (!s.seen.whale) { s.seen.whale = 1; UI.banner('하늘 고래의 등', '천천히 섬을 한 바퀴 돕니다', 2600); gain(60); } } else if (Tu.woke && !S().seen.tback) { S().seen.tback = 1; UI.banner('숲 거북의 등', '걸어 다니는 작은 숲', 2400); } }
+  const P = me.p, helm = me.st === 'helm', mb = helm || me.st === 'glide' || me.fly || me.st === 'cloud' ? null : riderOf(P, AIR.includes(me.st) || me.air2); if (mb) Object.assign(lm, at0); const pb = pet.p && !pet.sky && !me.riding && pet.hide !== 1 ? riderOf(pet.p, pet.act) : null; if (pb) Object.assign(lp, at0); for (const b of ALL) b.r0 = b.ry; const x0 = P.x, y0 = P.y, z0 = P.z; f();
+  if (mb) { const d = angD(mb.r0, mb.ry); carry(mb, P, lm); me.ry += d; const c = cos(d), s = sin(d), vx = me.vx, vz = me.vz; me.vx = vx * c + vz * s; me.vz = vz * c - vx * s; me.fallY += P.y - y0; if (me.riding) pet.ry += d; camS.carry(x0, y0, z0, P, d); }
+  if (pb) { carry(pb, pet.p, lp); pet.ry += angD(pb.r0, pb.ry); }
+  if (helm) { me.bigT = E.time; return; } if (mb !== me.big) { if (mb) landed(mb); else if (me.big === Wh) me.soft = 1; me.big = mb; } if (mb) me.bigT = E.time; }
+function landed(b) { me.soft = 0; if (b.boat) return b.landed(); if (b === Wh) { const s = S(); if (!s.seen.whale) { s.seen.whale = 1; UI.banner('하늘 고래의 등', '천천히 섬을 한 바퀴 돕니다', 2600); gain(60); } } else if (Tu.woke && !S().seen.tback) { S().seen.tback = 1; UI.banner('숲 거북의 등', '걸어 다니는 작은 숲', 2400); } }
 
 // ---------- 고래 ----------
 const w0 = {}, SPOTS = [PLACE.t2, PLACE.peak].map(p => B.whaleNear(p.x, p.z)[0]), gap = (a, b) => { const d = ((b - a) % B.WLEN + B.WLEN) % B.WLEN; return min(d, B.WLEN - d); };
@@ -119,10 +119,10 @@ function pick() { const b = big(), s = S(), w = world(Tu, B.FRUIT.x, B.FRUIT.z);
 function bathe() { me.st = 'pose'; G.sit = 1; hold(0); me.vx = me.vz = 0; me.u.an.play('sit', { fade: 0.3 }); }
 
 // 주인만 등에 올랐으면 펫이 한 번에 폴짝 뛰어오른다
-let pw = 0; function petUp(dt) { const b = me.big; if (!b || me.st !== 'ground' || !pet.w || pet.act || pet.sky || pet.hide || pet.lap || me.be) { pw = 0; return; } const q = local(b, pet.p.x, pet.p.z, lc); if (q.h !== null && pet.p.y > q.y - 1.5 || (pw += dt) < 0.7) return; pw = 0; const a = pet.p.clone(), q2 = local(b, me.p.x, me.p.z, lc), r = max(1, hypot(q2.x, q2.z)), tx = q2.x * (1 - min(0.9, 2 / r)), tz = q2.z * (1 - min(0.9, 2 / r)); pet.act = { t: 0, air: 1, run(_, A) { const k = min(1, A.t / 0.6); pet.p.lerpVectors(a, world(b, tx, tz, undefined, v2), k); pet.p.y += sin(k * PI) * 2; pet.ry = Math.atan2(me.p.x - a.x, me.p.z - a.z); pet.vy = 0; petAnim('jump'); return k < 1; } }; }
+let pw = 0; function petUp(dt) { const b = me.big; if (!b || !['ground', 'helm', 'fish'].includes(me.st) || !pet.w || pet.act || pet.sky || pet.hide || pet.lap || me.be) { pw = 0; return; } const q = local(b, pet.p.x, pet.p.z, lc); if (q.h !== null && pet.p.y > q.y - 1.5 || (pw += dt) < 0.7) return; pw = 0; const a = pet.p.clone(), q2 = local(b, me.p.x, me.p.z, lc), r = max(1, hypot(q2.x, q2.z)), tx = q2.x * (1 - min(0.9, 2 / r)), tz = q2.z * (1 - min(0.9, 2 / r)); pet.act = { t: 0, air: 1, run(_, A) { const k = min(1, A.t / 0.6); pet.p.lerpVectors(a, world(b, tx, tz, undefined, v2), k); pet.p.y += sin(k * PI) * 2; pet.ry = Math.atan2(me.p.x - a.x, me.p.z - a.z); pet.vy = 0; petAnim('jump'); return k < 1; } }; }
 
 // ---------- 노란 버튼 ----------
-const lc = {}; export function ctx() { if (!art) return null; const P = me.p, b = me.big, n = (o, x, z, r, h) => { const w = world(o, x, z, h); return hypot(w.x - P.x, w.z - P.z) < r ? w : null; }; let w;
+const lc = {}; export function ctx() { if (me.big?.boat) return G.sea.ctx(); if (!art) return null; const P = me.p, b = me.big, n = (o, x, z, r, h) => { const w = world(o, x, z, h); return hypot(w.x - P.x, w.z - P.z) < r ? w : null; }; let w;
   if (Tu.wake) return Tu.wake.skip ? { label: '넘기기', up: 1, x: P.x, z: P.z, f: () => { Tu.wake.skip = 2; } } : null;
   if (b === Wh) { if (w = n(Wh, B.POOL.x, B.POOL.z, B.POOL.r + 1.2)) return { label: '고래샘', x: w.x, z: w.z, f: giveWhale }; if (flower.visible && (w = n(Wh, B.BLOOM.x, B.BLOOM.z, 1.7))) return { label: '줍기', x: w.x, z: w.z, f: bloom }; if (w = n(Wh, B.SEAT.x, B.SEAT.z, 3)) return { label: '앉기', x: w.x, z: w.z, f: sitView }; return null; }
   if (b === Tu) { for (let i = 0; i < 3; i++) if (!(big().up >> i & 1) && (w = rockW(i)) && hypot(w.x - P.x, w.z - P.z) < 2.9) return rockCtx(i); if (fruit.visible && (w = n(Tu, B.FRUIT.x, B.FRUIT.z, 1.9))) return { label: '열매 따기', x: w.x, z: w.z, f: pick }; if (Tu.woke && (w = n(Tu, B.SPA.x, B.SPA.z, B.SPA.r - 0.3))) return { label: '샘에 쉬기', x: w.x, z: w.z, f: bathe }; return null; }
@@ -134,7 +134,7 @@ function hopping(dt) { const h = hopTo; if (!h) return; if (me.st !== 'cloud') {
 
 // ---------- 매 순간 ----------
 let last = null; export function tick(dt) { const s = S(); if (!s?.big) return; if (last !== s) { last = s; reset(); } if (!art) { if (!building) { building = 1; build(); } return; } const ok = !G.inn && G.mode === 'play'; for (const b of ALL) { if (b.a.g.parent !== parent()) parent().add(b.a.g); }
-  moving(dt, () => { moveWhale(dt); moveTurtle(dt); for (const b of ALL) { b.a.g.position.copy(b.p); b.a.g.rotation.set(-b.up, b.ry, b.ro, 'YXZ'); } }); Wh.a.g.visible = ok && Wh.hi < 0.97; Tu.a.g.visible = ok; Wh.d = hypot(me.p.x - Wh.p.x, me.p.z - Wh.p.z);
+  moving(dt, () => { moveWhale(dt); moveTurtle(dt); for (const b of ALL) { b.move?.(dt); b.a.g.position.copy(b.p); b.a.g.rotation.set(-b.up, b.ry, b.ro, 'YXZ'); } }); Wh.a.g.visible = ok && Wh.hi < 0.97; Tu.a.g.visible = ok; Wh.d = hypot(me.p.x - Wh.p.x, me.p.z - Wh.p.z);
   riding(dt); hopping(dt); petUp(dt); whaleLife(dt); turtleLife(dt); flyRocks(dt); waking(dt); tickle(dt); fall(dt); bury();
   if (Wh.call && Wh.call.back === undefined && Wh.call.t > WH.call && me.big !== Wh && !ride && hypot(me.p.x - Wh.p.x, me.p.z - Wh.p.z) < 26 && ['ground', 'ride'].includes(me.st) && !me.fly && !G.shot && !UI.isOpen()) board(); }
 export const calm = () => { Wh.d = hypot(me.p.x - Wh.p.x, me.p.z - Wh.p.z); };
@@ -145,9 +145,9 @@ const top2 = P => { const q = near2(Wh, P.x, P.z, 27) && local(Wh, P.x, P.z, lc)
 // 자던 거북 속에 묻히면 등으로 올려 준다
 function bury() { if (Tu.u > 0.3 && !Tu.wake) return; for (const P of [me.p, pet.p]) { if (!P || P === pet.p && (pet.sky || pet.hide)) continue; if (!near2(Tu, P.x, P.z, 13)) continue; const q = local(Tu, P.x, P.z, lc); if (q.h !== null && P.y < q.y - 1 && P.y > q.y - 9) { P.y = q.y; if (P === me.p) { me.fallY = P.y; me.vy = 0; } } } }
 // 공격하면 간지러워한다
-function tickle(dt) { for (const b of ALL) { b.tick = max(0, b.tick - dt); b.cd = max(0, (b.cd || 0) - dt); } if (me.st !== 'atk' || !me.atk?.hit && me.t < 0.25) return; const P = me.p, b = me.big || (Tu.u > 0.3 && near2(Tu, P.x, P.z, 22) && (() => { const q = local(Tu, P.x, P.z, lc), h = headAt(); return hypot(q.x, q.z) < 14.5 || hypot(q.x - h[0], q.z - h[1]) < 4; })() ? Tu : null); if (!b || b.cd > 0) return; b.cd = 3.5; b.tick = 0.9; const w = v1.copy(P); pop('간지러워!', w.x, w.y + 2, w.z, 'pink'); Snd.play('growlow', 1.7); E.shake = max(E.shake, 0.22); burst(w.x, w.y + 0.4, w.z, b === Wh ? puff : dirt, 12, 2.4, 4); }
+function tickle(dt) { for (const b of ALL) { b.tick = max(0, b.tick - dt); b.cd = max(0, (b.cd || 0) - dt); } if (me.st !== 'atk' || !me.atk?.hit && me.t < 0.25) return; const P = me.p, b = me.big || (Tu.u > 0.3 && near2(Tu, P.x, P.z, 22) && (() => { const q = local(Tu, P.x, P.z, lc), h = headAt(); return hypot(q.x, q.z) < 14.5 || hypot(q.x - h[0], q.z - h[1]) < 4; })() ? Tu : null); if (!b || b.boat || b.cd > 0) return; b.cd = 3.5; b.tick = 0.9; const w = v1.copy(P); pop('간지러워!', w.x, w.y + 2, w.z, 'pink'); Snd.play('growlow', 1.7); E.shake = max(E.shake, 0.22); burst(w.x, w.y + 0.4, w.z, b === Wh ? puff : dirt, 12, 2.4, 4); }
 export const marks = () => { const s = S(); if (!art || !s) return []; const o = []; if (Wh.ready && Wh.hi < 0.5 && (s.seen.whale || s.seen.tip_whale)) o.push({ x: Wh.p.x, z: Wh.p.z, c: '#8fc4ff', n: '하늘 고래' }); if (Tu.ready && (Tu.woke || s.seen.tip_turtle)) o.push({ x: Tu.p.x, z: Tu.p.z, c: '#8cb24e', n: Tu.woke ? '숲 거북' : '숨 쉬는 언덕' }); return o; };
 // 등 위에서 끄면 가장 가까운 안전한 땅에서 시작한다
 const okLand = (x, z) => topAt(x, z) > waterAt(x, z) + 0.6 && abs(topAt(x + 1, z) - topAt(x - 1, z)) < 1.3 && abs(topAt(x, z + 1) - topAt(x, z - 1)) < 1.3 && !(Tu.ready && hypot(x - Tu.p.x, z - Tu.p.z) < 24);
-export function shore() { const P = me.p; for (let r = 0; r < 240; r += 4) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, x = P.x + sin(a) * r, z = P.z + cos(a) * r; if (hypot(x, z) < 205 && okLand(x, z)) return [x, z]; } return [PLACE.village.x - 3, PLACE.village.z + 5]; }
-G.big = { top, deck, block, push, lift, tick, ctx, boom, bombAt, callWhale, marks, shore, freeRock, world, local, Wh, Tu, B, warm, headAt, wakeUp, feed, greet, get on() { return !!me.big; } };
+export function shore() { const P = me.p, h = me.big?.boat && G.sea.home(); if (h) return h; for (let r = 0; r < 240; r += 4) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, x = P.x + sin(a) * r, z = P.z + cos(a) * r; if (hypot(x, z) < 205 && okLand(x, z)) return [x, z]; } return [PLACE.village.x - 3, PLACE.village.z + 5]; }
+G.big = { add: b => { if (!ALL.includes(b)) ALL.push(b); }, top, deck, block, push, lift, tick, ctx, boom, bombAt, callWhale, marks, shore, freeRock, world, local, Wh, Tu, B, warm, headAt, wakeUp, feed, greet, get on() { return !!me.big; } };
