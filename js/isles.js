@@ -13,6 +13,8 @@ export const DOCK = {
 // 가족 섬의 자리(섬 가운데에서 잰 값). 집터 여덟은 순서가 곧 번호다
 const F = ISLE.fam, at = (x, z) => ({ x: F.x + x, z: F.z + z });
 export const FAM = { fire: at(0, -8), stage: at(25, -12), tree: at(0, 20), board: at(-10, -30), arena: at(-27, -14), rock: at(-47, -37), plots: [1, -1, 3, -3, 5, -5, 7, -7].map(k => { const a = k * 0.272; return { ...at(sin(a) * 45, cos(a) * 45), ry: a + Math.PI }; }) };
+// 야자수와 바위를 심지 않는 곳: 건물과 재료 넣는 돌, 그 앞에서 바라보는 자리
+FAM.keep = [[FAM.fire, 13], [FAM.stage, 11], [at(18, -10), 8], [FAM.tree, 10], [at(6.4, -56), 7], [DOCK.fam, 7], [at(-4, -52), 6], ...FAM.plots.map(p => [p, 9.5])].map(([p, r]) => [p.x, p.z, r]);
 function famH(X, Z) {
   const x = X - F.x, z = Z - F.z, r = hypot(x, z), an = atan2(z, x), coast = 71 + (noise(cos(an) * 2.2 + 30, sin(an) * 2.2 + 8) - 0.5) * 15; let h = 3.4 + (fbm(x * 0.045 + 3, z * 0.045 + 60) - 0.45) * 5.2;
   const pad = (p, q, e, y) => { const k = 1 - ss(q, e, D(X, Z, p.x, p.z)); h = h * (1 - k) + y * k; }; pad(FAM.fire, 17, 27, 3.2); pad(FAM.stage, 7, 13, 3.2); pad(FAM.arena, 9, 15, 3.2); FAM.plots.forEach(p => pad(p, 7, 12, 3.6)); h += 2.6 * (1 - ss(3, 13, D(X, Z, FAM.tree.x, FAM.tree.z))); h += mesa(X, Z, FAM.rock.x, FAM.rock.z, 9.5, 9, 4, 0.3, 61) + mesa(X, Z, FAM.rock.x - 2, FAM.rock.z - 1, 5, 5, 3, 0.25, 62);
