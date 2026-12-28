@@ -13,12 +13,14 @@ export function swapNow() { const s = S(); if (!Ar.swap(s)) return false; cool =
 export function fresh() { const p = Ar.cur(S()), c = Ar.colorOf(p.r); G.gearUp(); UI.arms(); if (['ground', 'air', 'ride'].includes(me.st)) { hold('sword'); me.u.an.upper('use', { speed: 2.4, at: 0.1, again: 1 }); } grow = 0.35; const a = me.ry + 0.6, x = me.p.x + sin(a) * 0.45, z = me.p.z + cos(a) * 0.45; spark(x, me.p.y + 1.1, z, 1.2, c); burst(x, me.p.y + 1, z, [c, '#fff'], 8, 1.6, 2, 0.7); Snd.clang(p.named !== undefined ? 9 : p.m, 1); }
 // ---------- 특별한 힘 ---------- 맞을 때마다(touch), 마지막 공격마다(finish), 이길 때(slain)
 const mat = () => { const p = Ar.cur(S()); return p.named === undefined ? p.m : -1; }, named = () => Ar.cur(S()).named;
-export const woody = () => mat() === 0, vs = f => mat() === 3 && (f.night || f.k === 'bone' || f.k === 'dark') ? 1.3 : 1, crit = c => c + (mat() === 7 ? 0.1 : 0), luck = () => mat() === 2 ? 1.1 : 1;
+const splashy = () => G.react.isWet(me) || [0, 1, 2, 3, 4, 5].some(i => { const x = me.p.x + sin(i * PI / 3) * 4, z = me.p.z + cos(i * PI / 3) * 4; return L.waterAt(x, z) > L.heightAt(x, z) && L.waterAt(x, z) > me.p.y - 3; }); // 산호: 비가 오거나 네 걸음 안에 물이 있을 때
+export const woody = () => mat() === 0, vs = f => mat() === 3 && (f.night || f.k === 'bone' || f.k === 'dark') ? 1.3 : mat() === 10 && splashy() ? 1.15 : 1, crit = c => c + (mat() === 7 ? 0.1 : 0), luck = () => mat() === 2 ? 1.1 : 1;
 export function touch(f, d, C) {
   const s = S(), m = mat(), n = named(), last = C.last || C.big, P = f.p, big = f.B || f.k === 'giant';
   if (m === 1 && last && !big) f.stun = max(f.stun, 0.8);
   if (m === 4 && last) { ring(P.x, P.y, P.z, 3.4, '#c8f0ff', 0.35); for (const g of around(P.x, P.z, 3.4)) if (g !== f) g.hurt(d * 0.2, P.x, P.z, 2, { stop: 0 }); }
   if (m === 6 || s.gear?.hat === 'flamecrown' && Math.random() < 0.18) G.react.burnFoe(f);
+  if (m === 10) { f.wet = max(f.wet || 0, 3); f.burn = 0; burst(P.x, P.y + f.top * 0.5, P.z, ['#d8fbff', '#7fe0f0', '#ffffff'], last ? 14 : 7, 2.6, 3.4, 0.8, 9); if (last) ring(P.x, P.y, P.z, 1.6, '#9ff0f0', 0.4); }
   if (m === 8 && Math.random() < 0.18 && ready('breath', 1.6)) breath(d);
   if (m === 9 && Math.random() < 0.14 && !me.star) { me.star = 1; const p = P; starFall(p.x, p.y, p.z, () => { me.star = 0; for (const g of around(p.x, p.z, 1.9)) g.hurt(d * 0.6, p.x, p.z, 3, { big: 1 }); }); }
   if (n === 0 && Math.random() < 0.16 && ready('coin', 2.5)) { for (let i = 0; i < 4; i++) drop('money', P.x, P.y + 1, P.z, 1 + Math.round(f.lv * 0.12)); Snd.play('coin'); pop('동전!', P.x, P.y + f.top + 0.2, P.z, 'gold'); }
@@ -69,6 +71,7 @@ export function learn(m, how) { const s = S(); if (Ar.knows(s, m) && s.recipe.in
 export const prize = i => give('#' + i, `${josa(Ar.NAMED[i].at + '(이)가')} 남긴 무기입니다.`);
 // 대장간에 맡겨진 이름난 무기 받기
 export const takeKept = () => { const l = Ar.kept(S()); l.forEach(i => give('#' + i, '도윤이 맡아 두었던 무기입니다.')); return l.length; };
+export const coral = () => { if (!S().recipe.includes(10)) learn(10, '빛깔 고운 산호를 주웠습니다.'); };
 export function mined(o) { const s = S(); if (R.isNight(s) && Math.random() < 0.3) drop('silver', o.x, o.y + 1, o.z); if (o.ore === 'dia' && !s.recipe.includes(7)) learn(7, '다이아를 처음 캤습니다.'); }
 // 마을 사람에게 말 걸 때 더해지는 것
 export function npcOpt(i) { const s = S(), n = s.lvl; if (!s.cnt.elder) return [];
@@ -86,7 +89,7 @@ export function stall() { const s = S(), o = [], sv = s.silv?.[0] === s.day ? s.
   o.push(['다음에', '', null]); return UI.talk('상인 보리', ['반짝이는 건 다 여기 있어. 무엇이 나올지 숨기는 건 안 팔아!'], o); }
 // ---------- 찜한 무기 ---------- 모자란 것 하나와 갈 곳
 const oreAt = k => inMine() && vein(k) || (() => { const l = Sp.ores.filter(o => o.ore === k).map(o => Sp.mines[o.pit]).filter(Boolean); return l.length ? near1(l) : null; })(), campOf = ks => { const l = Sp.camps.filter(c => !S().camps[c.id] && c.foes.some(f => ks.includes(f.k))); return l.length ? near1(l) : null; };
-const place = k => k === 'wood' ? (() => { const l = W.trees.filter(t => !t.cut); return near1(l); })() : k === 'silver' ? folk(3) : k === 'star' ? shards()[0] || null : k === 'bloom' ? null : k === 'horn' ? campOf(['goblin']) : k === 'silk' ? campOf(['spider']) : k === 'bone' ? campOf(['bone']) : k === 'core' ? campOf(['giant']) : oreAt(k);
+const place = k => k === 'wood' ? (() => { const l = W.trees.filter(t => !t.cut); return near1(l); })() : k === 'silver' ? folk(3) : k === 'star' ? shards()[0] || null : k === 'bloom' ? null : k === 'horn' ? campOf(['goblin']) : k === 'silk' ? campOf(['spider']) : k === 'bone' ? campOf(['bone']) : k === 'core' ? campOf(['giant']) : k === 'coral' ? G.sea.emb?.coralAt?.() || null : oreAt(k);
 const lockAt = (s, p) => p.named !== undefined ? L.PLACE['b' + p.named] || L.PLACE.peak : !s.arms[p.k]?.length ? folk({ archer: 4, rogue: 3, mage: 0, tamer: 2 }[p.k] ?? 1) : p.m === 3 ? folk(3) : p.m === 7 ? oreAt('dia') : null;
 export function wantNow(s = S()) { const r = Ar.want(s); if (!r) return null; const n = Ar.nameOf(r), why = Ar.lock(s, r), p = Ar.parse(r); if (why) return { r, t: `${n}: ${why}`, at: lockAt(s, p) }; const c = Ar.price(s, r); for (const [k, v] of Object.entries(c.need)) if (R.held(s, k) < v) return { r, t: `${n}: ${R.partN(k)} ${R.held(s, k)}/${v}`, at: place(k) }; return s.money < c.cost ? { r, t: `${n}: 돈 ${s.money} / ${R.won(c.cost)}`, at: folk(3) } : { r, t: `${n}: 대장간에서 만들 수 있습니다`, at: folk(1), ok: 1 }; }
 export function wish(r) { const s = S(); s.wants = s.wants === r ? '' : r; G.wantGo = s.wants ? 1 : 0; Snd.play('tap'); if (s.wants) UI.flash(`찜했습니다. 화면의 할 일 아래에 모자란 것이 나옵니다`); G.save(); }
@@ -106,4 +109,4 @@ export const clear = () => { gifts.length = run.length = 0; want = 0; quiz = nul
 // 뒤에 멘 무기, 열매와 벌집과 과녁, 벌과 빛의 칼날을 미리 준비한다(처음 나올 때 멈칫하지 않게)
 export const warm = () => { const g = new THREE.Group(), s = S(); g.add(mesh('bunch', bunch), mesh('hive', hive), mesh('board', board)); if (s) for (const r of s.hand) if (r) g.add(weapon(...Ar.armOf(s, r))); return g; };
 export const state = { get quiz() { return quiz; }, marks, gifts };
-G.hands = { press, tick, lay, line, slain, mined, prize, clear, state, wish, learn, give };
+G.hands = { press, tick, coral, lay, line, slain, mined, prize, clear, state, wish, learn, give };
