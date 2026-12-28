@@ -49,7 +49,7 @@ try {
   }
   if (want('옷')) {
     const see = () => J(async () => { const W = await import('/js/wear.js'); W.smith('form'); await new Promise(r => setTimeout(r, 400)); [...document.querySelectorAll('button')].find(b => b.dataset.m === 'form')?.click(); await new Promise(r => setTimeout(r, 400)); return document.body.innerText.includes('화산 갑옷'); });
-    await go(); ok('부글을 이기기 전에는 화산 갑옷이 보이지 않는다', !await see()); await go({ e: { bg: 1 }, hero: { ...S0.hero, job: 'magma' }, gear: { ...S0.gear, have: [...(S0.gear?.have || []), 'form:magma'] } }); await at(150, 16); await run(2); await shot('갑옷'); ok('이긴 뒤에는 보인다', await see()); await pg.waitForTimeout(800); await pg.screenshot({ path: `tests/out/magma-옷장${sz}.png` });
+    await go(); ok('부글을 이기기 전에는 화산 갑옷이 보이지 않는다', !await see()); await go({ e: { bg: 1 }, hero: { ...S0.hero, job: 'magma' }, gear: { ...S0.gear, have: [...(S0.gear?.have || []), 'form:magma'] } }); await at(150, 16); await run(2); await shot('갑옷'); ok('이긴 뒤에는 보인다', await see()); await J(() => game.loop(true)); await pg.waitForTimeout(2500); await J(() => game.loop(false)); await pg.screenshot({ path: `tests/out/magma-옷장${sz}.png` });
   }
 } catch (e) { ok('도중에 멈춤: ' + (e.message || e).slice(0, 300), false); }
 await K.end();
