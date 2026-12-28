@@ -6,7 +6,7 @@ const { heightAt, slopeAt, waterAt, PLACE, LAKES } = L, S = () => G.S, near = (x
 // ---------- 힘이 다 빠지면 ---------- 하트를 잃지 않는다. 펫이 헤엄쳐 와서 가까운 물가까지 끌어 준다(약 3초)
 const land = (x, z) => heightAt(x, z) > waterAt(x, z) + 0.35 && slopeAt(x, z)[2] < 0.8;
 export const shoreOf = (x, z) => { for (let r = 1; r < 110; r += 1.5) for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, X = x + Math.sin(a) * r, Z = z + Math.cos(a) * r; if (land(X, Z)) return { x: X + Math.sin(a) * 0.8, z: Z + Math.cos(a) * 0.8, d: r }; } return null; };
-let tw = null; export function sink() {
+let tw = null; export function sink() { if (G.sea.rescue()) return;
   const s = shoreOf(me.p.x, me.p.z), P = me.p; me.st = 'tow'; me.t = 0; me.vx = me.vz = me.vy = 0; S().cnt.tow = (S().cnt.tow || 0) + 1;
   if (!s || s.d > 70 || pet.sub || pet.busy || !pet.o) { tw = null; const q = s || { x: PLACE.village.x, z: PLACE.village.z + 6 }; UI.flash('힘이 빠져 물가로 떠밀려 갑니다'); UI.fade(() => { place(q.x, q.z); rest(); }); return; }
   tw = { sx: P.x, sz: P.z, s, D: clamp(s.d / 9, 1.8, 5), a: Math.atan2(s.x - P.x, s.z - P.z) }; pet.act = null; pet.sky = 0; pet.hide = 0; pet.lap = 0; pet.o.visible = true; pet.p.set(P.x - Math.sin(tw.a) * 7 + Math.cos(tw.a) * 3, waterAt(P.x, P.z), P.z - Math.cos(tw.a) * 7 - Math.sin(tw.a) * 3); Snd.play('splash'); UI.flash(pet.w.age === 1 ? '작은 몸으로 낑낑대며 끌어 줍니다' : '펫이 물가까지 끌어 줍니다. 하트는 그대로입니다');
