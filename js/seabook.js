@@ -27,7 +27,8 @@ export const FBUILD = {
   fire: { n: '모닥불 광장', need: { wood: 25, stone: 20 }, rare: { gold: 4 }, d: ['둘러앉을 자리가 생깁니다', '하루 한 번 함께 먹는 냄비가 걸립니다', '돌바닥과 줄등이 놓입니다'] },
   stage: { n: '자랑 무대', need: { wood: 40, iron: 8 }, rare: { silk: 8 }, d: ['펫을 셋까지 세워 둡니다', '조명과 커튼이 달립니다', '꽃가루가 날리는 큰 무대가 됩니다'] },
   board: { n: '게시판', need: { wood: 15 }, rare: { gold: 3 }, d: ['방명록과 우편함이 생깁니다', '가족 그림이 걸립니다', '지붕과 등불이 달립니다'] },
-  tree: { n: '가족 나무', need: { berry: 20, star: 1 }, rare: { honey: 6 }, d: ['날마다 열매 하나가 열립니다', '나무가 크게 자랍니다', '날마다 빛깔이 바뀌고 열매가 둘 열립니다'] } };
+  tree: { n: '가족 나무', need: { berry: 20, star: 1 }, rare: { honey: 6 }, d: ['날마다 열매 하나가 열립니다', '나무가 크게 자랍니다', '날마다 빛깔이 바뀌고 열매가 둘 열립니다'] },
+  arena: { n: '펫 대결장', need: { stone: 50, iron: 12 }, rare: { gold: 6 }, d: ['모래 바닥에서 펫 셋이 겨룹니다', '돌바닥과 깃발, 앉을 자리가 생깁니다', '커다란 문과 여덟 빛 기둥이 섭니다'] } };
 export const needOf = (k, lv) => { const b = FBUILD[k], o = {}; for (const m in b.need) o[m] = m === 'star' ? lv + 1 : b.need[m] * [1, 2, 4][lv]; if (lv === 2) for (const m in b.rare) o[m] = b.rare[m]; return o; };
 export const YARD = 8; // 집터 하나에 놓는 물건의 수
 export const PROP = ['bed', 'bench', 'lamp', 'fence', 'flag', 'farm', 'tramp', 'kennel', 'palm', 'shell', 'umbrella', 'boat']; // 집터에 놓는 것. 돈은 받지 않는다: 여덟 자리가 곧 값이다
@@ -47,11 +48,13 @@ export const speedOf = (i, ry, w) => { const b = BOAT[i], c = cos(ry - w.a) * w.
 // ---------- 바위 ---------- 바닷길 옆에 솟은 바위. 순서가 곧 모양이다
 export const ROCKS = [[-46, 330, 3.4], [-60, 344, 2.2], [18, 372, 2.6], [74, 420, 4.2], [83, 410, 2.4], [-38, 470, 3], [-96, 520, 4.6], [-84, 531, 2.4], [52, 556, 2.8], [30, 608, 2.2], [-70, 640, 3.6], [120, 640, 4.4], [250, 270, 4], [330, 330, 3.2], [342, 320, 2], [430, 210, 4.6], [520, 330, 3], [560, 240, 3.8], [-250, 260, 4], [-300, 60, 3.6], [290, -120, 4.2], [60, -290, 4], [-160, -280, 3.4], [150, 850, 3.6], [-120, 860, 3.2]];
 
-// ---------- 저장 ---------- S.sea: q 바다의 할 일, n 다 지은 배의 수, g 지금 짓는 배에 넣은 것, cur 고른 배, nm 배 이름, dr 배마다 꾸미기, at 마지막 선착장, bp 배를 둔 자리, been 다녀온 섬, m 배로 간 거리, f 가족 섬
-export const newSea = () => ({ q: 0, n: 0, g: {}, cur: 0, nm: ['', '', ''], dr: [{}, {}, {}], at: 'main', bp: null, been: {}, m: 0, f: { b: {}, y: [], s: {}, d: {} } });
+// ---------- 저장 ---------- S.sea: q 바다의 할 일, n 다 지은 배의 수, g 지금 짓는 배에 넣은 것, cur 고른 배, nm 배 이름, dr 배마다 꾸미기, at 마지막 선착장, bp 배를 둔 자리, been 다녀온 섬, m 배로 간 거리, f 가족 섬, du 펫 대결
+export const newSea = () => ({ q: 0, n: 0, g: {}, cur: 0, nm: ['', '', ''], dr: [{}, {}, {}], at: 'main', bp: null, been: {}, m: 0, f: { b: {}, y: [], s: {}, d: {} }, du: fixDu() });
+// 펫 대결: d 오늘(진짜 날짜), n 오늘 받은 상, c 겨룬 수, w 이긴 수, l 이어서 진 수, t 고른 셋, p 작전, ev 맞춤
+export const GIFT = 3; export function fixDu(o) { const q = o && typeof o === 'object' ? o : {}, int = (v, b) => clamp(floor(num(v)), 0, b); return { d: int(q.d, 99999), n: int(q.n, GIFT), c: int(q.c, 99999), w: int(q.w, 99999), l: int(q.l, 99), t: (Array.isArray(q.t) ? q.t : []).filter(k => /^[pf]\d{1,3}$/.test(k)).slice(0, 3), p: int(q.p, 2), ev: q.ev === 0 ? 0 : 1 }; }
 const num = (v, d = 0) => Number.isFinite(v) ? v : d, bag = o => { const r = {}; for (const k in o || {}) if (o[k] > 0) r[k] = floor(o[k]); return r; };
 export function fixSea(s) { const o = s && typeof s === 'object' ? s : {}, d = newSea(), r = { ...d, ...o, q: num(o.q), n: clamp(num(o.n), 0, BOAT.length), g: bag(o.g), m: max(0, num(o.m)), been: { ...o.been }, nm: d.nm.map((_, i) => String(o.nm?.[i] || '').slice(0, 8)), dr: d.dr.map((_, i) => ({ ...o.dr?.[i] })) }; r.cur = clamp(num(o.cur), 0, max(0, r.n - 1)); r.at = ['main', 'fam', 'emb'].includes(o.at) ? o.at : 'main'; r.bp = Array.isArray(o.bp) && o.bp.length === 3 && o.bp.every(Number.isFinite) ? o.bp : null;
-  const f = o.f || {}, b = {}; for (const k in FBUILD) { const q = f.b?.[k]; if (q) b[k] = { l: clamp(num(q.l), 0, 3), g: bag(q.g) }; } r.f = { ...f, b, y: (Array.isArray(f.y) ? f.y : []).filter(q => Array.isArray(q) && PROP.includes(q[0]) && num(q[1], null) !== null && num(q[2], null) !== null).slice(0, YARD), s: { ...f.s }, d: { ...f.d } }; return r; }
+  const f = o.f || {}, b = {}; for (const k in FBUILD) { const q = f.b?.[k]; if (q) b[k] = { l: clamp(num(q.l), 0, 3), g: bag(q.g) }; } r.f = { ...f, b, y: (Array.isArray(f.y) ? f.y : []).filter(q => Array.isArray(q) && PROP.includes(q[0]) && num(q[1], null) !== null && num(q[2], null) !== null).slice(0, YARD), s: { ...f.s }, d: { ...f.d } }; r.du = fixDu(o.du); return r; }
 
 // ---------- 바다의 할 일 ---------- 원래 할 일(S.quest)과 따로 하나씩. n(S) 는 [한 것, 할 것], at 은 갈 곳
 export const open = S => S.quest >= 5; // 할 일 다섯을 끝낸 뒤
@@ -66,5 +69,6 @@ export const SEAQ = [
   { t: '펫 셋을 자랑하기', d: '가족 섬에 자랑 무대를 짓고 펫을 세워 보세요.', at: 'stage', n: S => [min(3, (S.sea.f.s.p || []).length), 3] },
   { t: '가족 나무 심기', d: '산딸기 20개와 별조각 하나로 자랍니다.', at: 'tree', n: S => one(B(S, 'tree')) },
   { t: '내 집터 꾸미기', d: '가족 섬 집터에 마당 물건 셋을 놓아 보세요.', at: 'plot', n: S => [min(3, S.sea.f.y.length), 3] },
-  { t: '큰 배 짓기', d: '레벨 24부터. 돛단배로 먼바다를 3000m 몰아 본 다음입니다.', at: 'yard', n: built(2), u: '%' }];
+  { t: '큰 배 짓기', d: '레벨 24부터. 돛단배로 먼바다를 3000m 몰아 본 다음입니다.', at: 'yard', n: built(2), u: '%' },
+  { t: '펫 대결 해 보기', d: '가족 섬에 대결장을 짓고 펫 셋으로 겨뤄 보세요.', at: 'arena', n: S => one(S.sea.du?.c) }];
 export { clamp, ss };
