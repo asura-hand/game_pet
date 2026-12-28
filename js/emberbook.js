@@ -10,12 +10,21 @@ export const HEAD = { x: -138, z: -118 }, TEMPLE = { x: -38, z: -58 }, TOWER = {
 // 나무 위 집: x, z, 바닥 높이(땅에서). 다리는 두 집을 잇는다
 export const DECK = [[-60, 34, 9], [-41, 50, 10.5], [-56, 71, 11.5], [-32, 78, 13], [-15, 58, 11.5]], SPAN = [[0, 1], [1, 2], [2, 3], [1, 4], [3, 4]], DR = 3.3;
 // 튕겨 오르는 큰 잎: x, z, 오르는 빠르기
-export const LEAF = [[-67, 27, 17], [-24, 70, 18.5], [-120, -100, 16], [-58, -44, 15], [-12, -84, 15], [-94, 58, 15]];
+export const LEAF = [[-67, 27, 22.5], [-24, 70, 26], [-120, -100, 21], [-62, -66, 23], [-12, -84, 21], [-111, 29, 21]];
 // 덩굴: 두 기슭 a, b 와 매달린 높이
 export const VINE = [{ a: [-131, -89], b: [-145, -67], h: 13 }, { a: [-103, -23], b: [-89, -13], h: 12 }, { a: [-80, 4], b: [-88, -9], h: 12 }];
 // 몬스터 진지. lv 는 권장 레벨
 export const CAMPS = [{ x: -150, z: -38, lv: 21 }, { x: -152, z: 72, lv: 24 }, { x: -66, z: -104, lv: 27 }, { x: -20, z: 122, lv: 29 }, { x: 0, z: -30, lv: 31 }];
 const PATH = [[[-181, 14], [-150, 8]], [[-150, 8], [-110, 16]], [[-110, 16], [-66, 30]], [[-150, 8], [-150, -38]], [[-150, -38], [-142, -62]], [[-150, 8], [-152, 72]], [[-152, 72], [-146, 128]], [[-110, 16], [-104, -30]], [[-104, -30], [-52, -52]], [[-52, -52], [-66, -104]], [[-52, -52], [0, -30]], [[-66, 30], [-40, 24]], [[-40, 24], [-10, 14]], [[-46, 58], [-20, 122]], [[-66, 30], [-46, 58]]];
+// 보물 상자: camp 진지, dk 나무 위 집, 나머지는 땅. 유적과 동굴의 것은 그곳을 열어야 닿는다
+export const CH = [...CAMPS.map((c, i) => ({ x: c.x + 2.6, z: c.z + 0.6, camp: i })), { x: -30.4, z: 79.6, dk: 3 }, { x: -57.8, z: 72.4, dk: 2 }, { x: LAGOON.x, z: LAGOON.z }, { x: HEAD.x - 2, z: HEAD.z + 1 }, { ruin: 1, big: 1 }, { x: CAVE.x + 3.6, z: CAVE.z - 4.4, big: 1 }, { x: -118, z: 34 }, { x: -76, z: -72 }];
+// 정령: 이끼 돌(stone)이나 바람개비(wheel)
+export const SP = [{ k: 'stone', x: -168, z: 112 }, { k: 'wheel', x: TOWER.x + 2.2, z: TOWER.z + 1.6 }, { k: 'stone', x: -78, z: 10 }, { k: 'wheel', x: -13.2, z: 56.2, dk: 4 }, { k: 'stone', x: CAVE.x - 4.6, z: CAVE.z + 2.4 }, { k: 'wheel', x: HEAD.x + 3, z: HEAD.z - 3 }];
+// 유적의 방향과 봉인의 자리(유적에서 잰 값). 돌새의 b 는 처음에 보는 쪽(90도씩)
+export const RUIN = { ry: -1.166, plate: [-5.2, 5], fire: [[-3.6, -0.5], [3.6, -0.5]], bird: [[3.4, 5.4, 1], [6.4, 2.6, 3], [-1, 8.6, 2]], ember: [-8.6, 7.2] };
+export const inRuin = (x, z) => { const s = sin(RUIN.ry), c = cos(RUIN.ry); return { x: CX + TEMPLE.x + x * c + z * s, z: CZ + TEMPLE.z - x * s + z * c }; };
+export const PALMS = [[-168, 26], [-170, -8], [-166, -26], [-163, 46], [-160, 62], [-156, -52], [-164, 88], [-120, -110]]; // 야자열매가 떨어져 있는 곳
+export const GAME = { x: -160, z: 30, crab: [[-150, 36], [-146.5, 41], [-151, 45]] }; // 나무 게 맞히기
 // ---------- 땅 ----------
 const rockK = (x, z) => ss(-4, 5, x * 0.9 + z * 0.12 - 24 + (noise(x * 0.045 + 7, z * 0.045 + 90) - 0.5) * 26); // 0 밀림, 1 검은 바위 벌
 export function embH(X, Z) {
@@ -33,6 +42,8 @@ export function embH(X, Z) {
 export const bio = (X, Z) => rockK(X - CX, Z - CZ) > 0.5 ? 7 : 6;
 export const road = (X, Z) => { const x = X - CX, z = Z - CZ; let k = 0; for (const [a, b] of PATH) { const d = seg(x + (noise(x * 0.06, z * 0.06) - 0.5) * 7, z + (noise(x * 0.06 + 9, z * 0.06) - 0.5) * 7, a, b); k = max(k, 1 - ss(0.9, 2.1, d + (noise(x * 0.35 + 9, z * 0.35) - 0.5) * 1.2)); } for (const c of CAMPS) k = max(k, 1 - ss(4.5, 6.5, hypot(x - c.x, z - c.z) + (noise(x * 0.3, z * 0.3) - 0.5) * 2)); k = max(k, 1 - ss(4.5, 6.5, hypot(x + 150, z - 8)), 1 - ss(11, 13, hypot(x - TEMPLE.x, z - TEMPLE.z)), 1 - ss(CAVE.r, CAVE.r + 2, hypot(x - CAVE.x, z - CAVE.z))); return k; };
 // 나무와 바위를 심지 않는 곳
-export const keep = [[-181, 14, 9], [-150, 8, 11], [TEMPLE.x, TEMPLE.z, 14], [TOWER.x, TOWER.z, 9], [CAVE.x, CAVE.z, 13], ...CAMPS.map(c => [c.x, c.z, 8]), ...DECK.map(d => [d[0], d[1], 6]), ...LEAF.map(d => [d[0], d[1], 4.5]), ...VINE.flatMap(v => [[...v.a, 4], [...v.b, 4], [(v.a[0] + v.b[0]) / 2, (v.a[1] + v.b[1]) / 2, 7]])].map(([x, z, r]) => [CX + x, CZ + z, r]);
+export const keep = [[-181, 14, 9], [-150, 8, 11], [TEMPLE.x, TEMPLE.z, 14], [TOWER.x, TOWER.z, 9], [CAVE.x, CAVE.z, 13], [GAME.x, GAME.z, 5], ...GAME.crab.map(q => [...q, 4]), [(GAME.x + GAME.crab[0][0]) / 2, 34, 5], ...CAMPS.map(c => [c.x, c.z, 8]), ...DECK.map(d => [d[0], d[1], 6]), ...LEAF.map(d => [d[0], d[1], 4.5]), ...VINE.flatMap(v => [[...v.a, 4], [...v.b, 4], [(v.a[0] + v.b[0]) / 2, (v.a[1] + v.b[1]) / 2, 7]])].map(([x, z, r]) => [CX + x, CZ + z, r]);
 // ---------- 물때 ---------- 하루에 두 번 물이 빠진다. clock 은 하루의 때(0~480). 1 은 가득 참, 0 은 다 빠짐
+export const now = { t: 1 }, inTide = (x, z) => { if (hypot(x - CAVE.x, z - CAVE.z) < CAVE.r + 2.6) return 2; const dx = CAVE.b[0] - CAVE.a[0], dz = CAVE.b[1] - CAVE.a[1], t = ((x - CAVE.a[0]) * dx + (z - CAVE.a[1]) * dz) / (dx * dx + dz * dz); return t > 0.42 && t < 1.1 && seg(x, z, CAVE.a, CAVE.b) < 4.7 ? 1 : 0; };
+export const wat = (X, Z) => now.t > 0.02 && inTide(X - CX, Z - CZ) ? TIDEY * now.t : 0;
 export const DAY = 480, tide = c => { const k = 0.5 + 0.5 * cos((c / DAY) * TAU * 2); return ss(0.34, 0.6, k); }, TIDEY = 2.5;

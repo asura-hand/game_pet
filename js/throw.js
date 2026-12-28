@@ -10,6 +10,7 @@ export const KIND = {
   keg: { n: '통', m: [D, 'barrel_small', 0.62], r: 0.32, mul: 1.6, hp: 1, float: 1, roll: 1, burn: 1, gives: ['wood'], col: ['#8a5a30', '#c98d58', '#7d8790'] },
   stone: { n: '돌', m: [N, 'rock_medium_1', 0.52], r: 0.36, mul: 2, hp: 2, gives: ['stone'], col: ['#a7a29a', '#6f6a68', '#c8c0b4'] },
   boulder: { n: '큰 바위', m: [N, 'rock_medium_3', 1.5], r: 0.95, mul: 3, hp: 1, strong: 1, area: 2.4, gives: ['stone', 'stone', 'stone'], col: ['#a7a29a', '#6f6a68', '#c8c0b4'] },
+  coco: { n: '야자열매', mk: () => G.sea.emb?.coco(), m: [0, 0, 0.42], r: 0.24, mul: 1.5, hp: 3, float: 1, gives: [], col: ['#6a4424', '#a8764a', '#fff4e4'] },
   snow: { n: '눈덩이', r: 0.3, mul: 1, hp: 1, slow: 1.5, gives: [], col: ['#ffffff', '#dff2ff', '#bfe0f4'] },
   foe: { n: '몬스터', r: 0.5, mul: 1.6, hp: 9, gives: [], col: ['#ffffff', '#ffe27a'] } };
 // 진지의 장식 가운데 들 수 있게 생긴 것은 모두 진짜로 들 수 있다(어떤 것은 되고 어떤 것은 안 되면 헷갈린다)
@@ -24,7 +25,7 @@ export function spots() {
 }
 // ---------- 모형 ---------- 받아 둔 모양과 재질을 함께 쓴다. 가운데를 축으로 구르게 반만큼 내려 단다
 const SNOW = () => SNOW.m ||= new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), new THREE.MeshStandardMaterial({ color: '#f4fbff', roughness: 0.85, emissive: '#9fc4e0', emissiveIntensity: 0.12 }));
-function build(o) { const g = new THREE.Group(), K = KIND[o.k], q = new THREE.Group(); g.add(q); if (o.k === 'snow') { const m = SNOW().clone(); m.castShadow = true; m.scale.setScalar(o.R); o.ball = m; q.add(m); } else { q.position.y = -K.m[2] / 2; ask(K.m).then(l => { for (const [geo, mat, m4] of l) { const m = new THREE.Mesh(geo, mat); m.applyMatrix4(m4); m.castShadow = true; m.receiveShadow = true; q.add(m); } }).catch(() => { o.bad = 1; }); } g.rotation.y = o.ry || 0; return g; }
+function build(o) { const g = new THREE.Group(), K = KIND[o.k], q = new THREE.Group(); g.add(q); if (o.k === 'snow') { const m = SNOW().clone(); m.castShadow = true; m.scale.setScalar(o.R); o.ball = m; q.add(m); } else if (K.mk) { const m = K.mk(); if (m) q.add(m); } else { q.position.y = -K.m[2] / 2; ask(K.m).then(l => { for (const [geo, mat, m4] of l) { const m = new THREE.Mesh(geo, mat); m.applyMatrix4(m4); m.castShadow = true; m.receiveShadow = true; q.add(m); } }).catch(() => { o.bad = 1; }); } g.rotation.y = o.ry || 0; return g; }
 const half = o => o.k === 'snow' ? o.R : o.k === 'foe' ? o.foe.top * 0.5 : KIND[o.k].m[2] / 2, rad = o => o.R ?? KIND[o.k].r;
 const strongPet = () => { const w = pet.w; return !!w && !pet.sub && !pet.busy && w.age >= 2 && (w.el === 'earth' || w.line === 'panda' || w.id === 'bear') && (me.st === 'ride' || Math.hypot(pet.p.x - me.p.x, pet.p.z - me.p.z) < 12); }; export { strongPet };
 const solidOn = o => { if (o.solid) W.dropSolid(o.solid); const h = half(o) * 2; o.solid = o.k === 'snow' ? null : W.addSolid({ x: o.x, z: o.z, r: rad(o) * 0.9, y: o.y, h, top: o.y + h }); }, solidOff = o => { if (o.solid) W.dropSolid(o.solid); o.solid = null; };

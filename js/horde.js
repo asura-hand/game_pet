@@ -2,6 +2,7 @@
 import * as THREE from 'three'; import { compile, E, V3, PI, clamp, damp, angTo, angD, rnd, ren, cam, scene, burst, dust, ring, spark, pop } from './engine.js'; import * as L from './land.js'; import * as R from './rules.js'; import * as Sp from './spots.js'; import * as Pack from './pack.js'; import { buildBoss, BOSS_LOOK } from './bosses.js'; import { aura } from './gear.js'; import { G, me } from './state.js'; import { hurt, later } from './game.js'; import { shot, warn, spawn } from './play.js'; import * as Snd from './audio.js'; import { freeRig } from './sculpt.js';
 const K = (n, h, act, o = {}) => ({ n, h, act, ...o });
 export const KIND = {
+  blob_fish: K('뻐끔이', 1.25, 'pounce'), flying_squidle: K('하늘 오징어', 1.25, 'mage', { fly: 0.8 }), big_dino: K('밀림 공룡', 2, 'pounce'),
   blob_orc: K('꼬마 오크', 1.2), flying_goleling: K('초록 박쥐', 1, 0, { fly: 0.8 }), flying_armabee: K('아기 벌', 0.95, 0, { fly: 0.75 }), blob_mushnub: K('버섯돌이', 1.2, 0, { spore: 1 }), blob_green_blob: K('초록 외눈이', 1),
   blob_cactoro: K('꼬마 선인장', 1.25, 'thorn'), blob_green_spiky_blob: K('가시 외눈이', 1.25, 'thorn'), flying_armabee_evolved: K('왕벌', 1.35, 0, { fly: 0.8 }), big_frog: K('개구리 싸움꾼', 1.6, 'pounce'), big_monkroose: K('초록 원숭이', 1.7), big_cactoro: K('선인장 대장', 2.9, 'thorn'),
   big_bunny: K('당근 토끼', 1.8, 'pounce'), blob_wizard: K('꼬마 마법사', 1.45, 'mage'), blob_pink_blob: K('분홍 젤리', 1.2, 'pounce'), flying_pigeon: K('보라 새', 1, 0, { fly: 0.85 }), flying_alpaking: K('모자 박쥐', 1.3, 0, { fly: 0.7 }), big_ninja: K('닌자 대장', 2.6, 'ninja'),

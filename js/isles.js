@@ -3,7 +3,7 @@ import * as Em from './emberbook.js'; import { S, TAU, ISLES, DEEP, noise, fbm, 
 const { sin, cos, hypot, atan2 } = Math, D = (x, z, a, b) => hypot(x - a, z - b);
 export const ISLE = {
   fam: { id: 'fam', n: '가족 섬', x: 0, z: 760, w: 192, r: 70, b: 5 },
-  emb: { id: 'emb', n: '불씨섬', x: 1150, z: 300, w: 448, r: 190, b: 6, bio: Em.bio },
+  emb: { id: 'emb', n: '불씨섬', x: 1150, z: 300, w: 448, r: 190, b: 6, bio: Em.bio, wat: Em.wat },
 };
 // 배를 대는 곳: x, z 는 다리의 뭍 쪽 끝, a 는 바다로 뻗는 방향, l 다리 길이, y 다리 높이
 export const DOCK = {
