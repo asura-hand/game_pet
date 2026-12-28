@@ -94,4 +94,6 @@ export function tick(dt) {
 }
 // 지도에 찍는 자리: 울린 바람탑과 가까운 진지
 export const marks = () => near(0, 0) < 260 ? Em.CAMPS.filter((c, i) => !e0().cp[i] && near(c.x, c.z) < 90).map(c => ({ x: CX + c.x, z: CZ + c.z, c: '#e4512b', r: 4 })) : [];
-export const init = () => ({ tick, settle, ready, clear, wild, coco, marks, otter, aim, Pals, st, Em, get tie() { return tie; }, deckY, tower: () => near(0, 0) < 260 && e0().tw.includes(0) ? { x: CX + Em.TOWER.x + 3, z: CZ + Em.TOWER.z } : null });
+const mid = q => ({ x: CX + q.x, z: CZ + q.z }), coralAt = () => { let b = null, D = 1e9; for (const [x, z] of corals()) { const d = near(x, z); if (d < D) { D = d; b = { x: CX + x, z: CZ + z }; } } return b; }; // 할 일의 화살표가 가리키는 곳
+const goals = { tower: () => mid(Em.TOWER), ruin: () => mid(Em.TEMPLE), pal: () => { const has = k => S().pets.some(p => p.i.startsWith(k)); return mid(!has('otter') ? { x: Em.OTTER[0][0], z: Em.OTTER[0][1] } : !has('parrot') ? Em.SONG : { x: Em.CHASE[0][0], z: Em.CHASE[0][1] }); } };
+export const init = () => ({ coralAt, goals, tick, settle, ready, clear, wild, coco, marks, otter, aim, Pals, st, Em, get tie() { return tie; }, deckY, tower: () => near(0, 0) < 260 && e0().tw.includes(0) ? { x: CX + Em.TOWER.x + 3, z: CZ + Em.TOWER.z } : null });

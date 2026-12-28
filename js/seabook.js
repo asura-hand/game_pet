@@ -72,5 +72,10 @@ export const SEAQ = [
   { t: '가족 나무 심기', d: '산딸기 20개와 별조각 하나로 자랍니다.', at: 'tree', n: S => one(B(S, 'tree')) },
   { t: '내 집터 꾸미기', d: '가족 섬 집터에 마당 물건 셋을 놓아 보세요.', at: 'plot', n: S => [min(3, S.sea.f.y.length), 3] },
   { t: '큰 배 짓기', d: '레벨 24부터. 돛단배로 먼바다를 3000m 몰아 본 다음입니다.', at: 'yard', n: built(2), u: '%' },
-  { t: '펫 대결 해 보기', d: '가족 섬에 대결장을 짓고 펫 셋으로 겨뤄 보세요.', at: 'arena', n: S => one(S.sea.du?.c) }];
+  { t: '펫 대결 해 보기', d: '가족 섬에 대결장을 짓고 펫 셋으로 겨뤄 보세요.', at: 'arena', n: S => one(S.sea.du?.c) },
+  { t: '불씨섬에 가기', d: '동쪽 안개 너머 붉은 산이 보이는 섬입니다. 펫 레벨 20부터 알맞습니다.', at: 'emb', n: S => one(S.sea.been.emb) },
+  { t: '큰잎 바람탑 울리기', d: '덩굴을 타고 나무 위 길을 건너 탑의 종을 치세요.', at: 'etower', n: S => one(S.sea.e.tw.includes(0)) },
+  { t: '바다 건너 친구 사귀기', d: '앵무새, 원숭이, 수달 가운데 하나와 친해지세요.', at: 'epal', n: S => one((S.pets || []).some(p => /^(parrot|monkey|otter)/.test(p.i))) },
+  { t: '밀림의 유적 열기', d: '봉인 셋을 풀면 돌문이 열립니다. 레벨 26부터 알맞습니다.', at: 'eruin', n: S => one(S.sea.e.rn.includes(0)) },
+  { t: '산호 무기 만들기', d: '산호를 캐서 도윤의 대장간으로 가져가세요.', at: 'ecoral', n: S => one(Object.values(S.arms || {}).some(l => l.includes(10))) }];
 export { clamp, ss };
