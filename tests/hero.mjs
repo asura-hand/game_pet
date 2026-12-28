@@ -3,7 +3,7 @@ import { kit, past, oldSave, mapy } from './kit.mjs';
 const K = await kit(process.argv[2] === '옷' ? 8404 : 8401, { w: 1280, h: 800, touch: false }), { pg, J, run, shot, ok } = K, show = async (n) => { for (let i = 0; i < 25; i++) { await J(() => { game.step(1 / 30); game.draw(); }); await pg.waitForTimeout(12); } await pg.screenshot({ path: `tests/out/${n}.png` }); };
 try {
   await K.open(null); await pg.locator('.sl').first().click(); await past(pg); await pg.locator('[data-g=girl]').click(); await pg.waitForTimeout(900); await show('주인공-고르기'); ok('남녀마다 네 명씩 있다', await pg.locator('#heroes button').count() === 4);
-  await pg.locator('#next').click(); await pg.waitForTimeout(500); await show('주인공-이름'); ok('인물 다음은 바로 이름이다(직업 고르기가 없다)', await pg.locator('#go').isVisible() && await pg.locator('#jobs').count() === 0 && (await pg.locator('#mkN').innerText()) === '2 / 2');
+  await pg.locator('#next').click(); await pg.waitForTimeout(500); await show('주인공-이름'); ok('인물 다음은 바로 이름이다(직업 고르기가 없다)', await pg.locator('#next').isVisible() && await pg.locator('#jobs').count() === 0 && (await pg.locator('#mkN').innerText()) === '2 / 3');
   await pg.setViewportSize({ width: 390, height: 844 }); await show('주인공-이름-폰세로'); await pg.setViewportSize({ width: 844, height: 390 }); await show('주인공-이름-폰가로'); await pg.setViewportSize({ width: 1280, height: 800 });
   // 한 탭에서 열일곱 번쯤 다시 열면 크롬 탭이 꺼진다(놀이가 아니라 시험에서만 생기는 횟수). 그래서 둘로 나눠 돌린다
   const only = process.argv[2]; if (only !== '옷') {
