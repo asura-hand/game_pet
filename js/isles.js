@@ -1,5 +1,5 @@
 // 바다 건너의 섬: 자리와 높이(화면 없음). 섬을 더하면 ISLE 에 넣고 add() 로 땅에 올린다. 좌표는 모두 세계 좌표다
-import * as Em from './emberbook.js'; import { S, TAU, ISLES, DEEP, noise, fbm, ss, mesa } from './land.js';
+import * as Em from './emberbook.js'; import { PORT } from './lavabook.js'; import { S, TAU, ISLES, DEEP, noise, fbm, ss, mesa } from './land.js';
 const { sin, cos, hypot, atan2 } = Math, D = (x, z, a, b) => hypot(x - a, z - b);
 export const ISLE = {
   fam: { id: 'fam', n: '가족 섬', x: 0, z: 760, w: 192, r: 70, b: 5 },
@@ -10,6 +10,7 @@ export const DOCK = {
   main: { id: 'main', n: '시작의 섬', x: 59, z: 204, a: 0, l: 21, y: 1.1 },
   fam: { id: 'fam', n: '가족 섬', x: 0, z: 760 - 62, a: Math.PI, l: 22, y: 1.1 },
   emb: { id: 'emb', n: '불씨섬', x: Em.PIER.x, z: Em.PIER.z, a: -Math.PI / 2, l: 24, y: 1.1 },
+  port: { id: 'port', n: '불씨섬 안쪽 항구', x: Em.CX + PORT.x, z: Em.CZ + PORT.z, a: Math.PI / 2, l: 24, y: 1.1 },
 };
 // 가족 섬의 자리(섬 가운데에서 잰 값). 집터 여덟은 순서가 곧 번호다
 const F = ISLE.fam, at = (x, z) => ({ x: F.x + x, z: F.z + z });

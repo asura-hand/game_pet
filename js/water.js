@@ -2,11 +2,13 @@
 import * as THREE from 'three';
 // 먼바다의 큰 물결. 배(boat.js)와 그림이 같은 식을 쓴다. 고치면 아래 SWELL 도 함께. 돌려주는 값: [높이, x 기울기, z 기울기]
 const SW3 = [[0.075, 0.03, 0.8, 0.55], [-0.045, 0.1, 1.05, 0.35], [0.16, -0.12, 1.6, 0.18]], sw = [0, 0, 0];
-export const swell = (x, z, t, a = WU.uWv.value) => { sw[0] = sw[1] = sw[2] = 0; for (const [i, j, w, k] of SW3) { const p = x * i + z * j + t * w; sw[0] += Math.sin(p) * k * a; const c = Math.cos(p) * k * a; sw[1] += c * i; sw[2] += c * j; } return sw; };
+export const swell = (x, z, t, a = WU.uWv.value) => { sw[0] = sw[1] = sw[2] = 0; for (const [i, j, w, k] of SW3) { const p = x * i + z * j + t * w; sw[0] += Math.sin(p) * k * a; const c = Math.cos(p) * k * a; sw[1] += c * i; sw[2] += c * j; } const R = WU.uRg.value; if (R.w > 0.01) { const q = x * R.x + z * R.y - R.z, h = R.w * Math.exp(-q * q / RW), b = -2 * q / RW * h; sw[0] += h; sw[1] += b * R.x; sw[2] += b * R.y; } return sw; };
+// 폭풍의 산 같은 물결 하나(storm.js): [가는 쪽 x, z, 마루의 자리, 높이]
+const RW = 121; export const RIDGE = 'uniform vec4 uRg; vec3 ridge(vec2 p){ float q = dot(p, uRg.xy) - uRg.z, h = uRg.w * exp(-q * q / 121.); return vec3(h, -2. * q / 121. * h * uRg.xy); }';
 export const SWELL = `vec3 swell(vec2 p, float t){ vec3 a = vec3(p.x * .075 + p.y * .03 + t * .8, p.x * -.045 + p.y * .1 + t * 1.05, p.x * .16 - p.y * .12 + t * 1.6), k = vec3(.55, .35, .18), s = sin(a) * k, c = cos(a) * k; return vec3(s.x + s.y + s.z, c.x * .075 - c.y * .045 + c.z * .16, c.x * .03 + c.y * .1 - c.z * .12); }`;
 export const WAVES = 18; // 동시에 남아 있는 물결의 수
 const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); rt.texture.minFilter = rt.texture.magFilter = THREE.LinearFilter;
-export const WU = { uWv: { value: 0.3 }, tR: { value: rt.texture }, mR: { value: new THREE.Matrix4() }, rl: { value: -99 }, wv: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(0, 0, -99, 0)) } };
+export const WU = { uWv: { value: 0.3 }, uRg: { value: new THREE.Vector4(1, 0, 0, 0) }, tR: { value: rt.texture }, mR: { value: new THREE.Matrix4() }, rl: { value: -99 }, wv: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(0, 0, -99, 0)) } };
 let at = 0, next = 0; const last = new THREE.Vector2();
 export const ripple = (x, z, t, s = 1) => { WU.wv.value[at].set(x, z, t, s); at = (at + 1) % WAVES; };
 // 헤엄치거나 걸을 때: 움직인 거리만큼 물결을 떨어뜨린다. 가만히 있으면 숨 쉬듯 가끔만
@@ -36,7 +38,7 @@ void main(){ vec2 p = w.xz; float dd = length(cameraPosition - w), lod = smooths
  if (abs(rl - lv) < .01) { vec4 q = mR * vec4(w, 1.); vec2 ru = q.xy / q.w + n.xz * vec2(.16, .24) * smoothstep(0., 2., d); vec3 m = texture2D(tR, clamp(ru, .002, .998)).rgb; m += texture2D(tR, clamp(ru + vec2(0., .006), .002, .998)).rgb; m *= .5; rc = (m.r + m.g + m.b > .004 && m.r + m.g + m.b < 60.) ? m : rc; }
  vec3 c = mix(body, rc, clamp(f * 1.25 + .16, 0., .94)); vec3 hv = normalize(v + normalize(sun)); c += sc * (pow(max(0., dot(n, hv)), 420.) * mix(7., .9, clamp(abs(cr) * 2.5, 0., 1.)) + pow(max(0., dot(n, hv)), 60.) * .12);
  float ca = pow(max(0., 1. - abs(a.r + b.g + c3.r * .6) * 2.2), 6.) * smoothstep(3., .3, d) * lod; c += vec3(.35, .5, .42) * light * max(0., ca) * .35; // 얕은 바닥에 어른거리는 빛
- float wl = sin(d * 5.5 + t * 1.1 + e.g * 9.); float fm = smoothstep(.42, .06, d + (a.r + b.g) * .7) * .85 + smoothstep(.8, .99, wl) * smoothstep(1.7, .4, d) * smoothstep(.0, .2, b.g + .05) * .6; fm += smoothstep(.62, 1.15, cr + c3.g * 1.2) * .5 + foc.z * smoothstep(.75, .35, rg + (c3.r + b.r) * .9) * .45; fm = clamp(fm, 0., 1.);
+ float wl = sin(d * 5.5 + t * 1.1 + e.g * 9.); float fm = smoothstep(.42, .06, d + (a.r + b.g) * .7) * .85 + smoothstep(.8, .99, wl) * smoothstep(1.7, .4, d) * smoothstep(.0, .2, b.g + .05) * .6; fm += smoothstep(.62, 1.15, cr + c3.g * 1.2) * .5 + foc.z * smoothstep(.75, .35, rg + (c3.r + b.r) * .9) * .45 + smoothstep(2.3, 4.4, w.y - lv + (c3.r + b.g + a.r) * 2.6) * .75; fm = clamp(fm, 0., 1.);
  c = mix(c, vec3(.95, 1., 1.) * light, fm * .75); c = mix(c, fogC, 1. - exp(-dd * dd * fd * fd));
  gl_FragColor = vec4(c, clamp(mix(.28, .93, smoothstep(.0, 2.6, d)) + f * .5 + fm * .3, 0., 1.));
 #include <tonemapping_fragment>
