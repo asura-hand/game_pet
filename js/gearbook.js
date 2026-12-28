@@ -7,7 +7,8 @@ export const JOB = {
   rogue: { n: '쌍단검', hp: 2, atk: 0.66, pet: 1, cd: 1, combo: ['dualA', 'dualB', 'dualA', 'dualC'], hit: [0.12, 0.12, 0.12, 0.2], crit: 0.25, roll: 1.8, tip: '가장 빠르다. 구르기 바로 뒤 첫 공격은 1.8배' },
   tamer: { n: '봉', hp: 2, atk: 0.58, pet: 1.35, cd: 0.7, combo: ['swA', 'swB', 'whistle'], hit: [0.13, 0.14, 0.3], tip: '펫이 1.35배 세고 필살기가 30% 빨리 돌아온다. 셋째 공격은 펫과 함께 친다' } };
 // ---------- 옷 ---------- FORM 옷 모양(hero.job. 무기와 상관없이 마음대로 고른다), OUTFIT 옷 등급(buildCast 의 look 값)
-export const FORM = { sword: { n: '기사 옷', d: '어깨와 무릎에 갑옷을 댄 옷' }, archer: { n: '사냥꾼 옷', d: '숲을 달리기 좋은 가벼운 옷' }, mage: { n: '마법 옷', d: '소매가 넓은 긴 옷' }, rogue: { n: '그림자 옷', d: '몸에 붙는 날랜 옷' }, tamer: { n: '조련 옷', d: '펫과 뒹굴어도 편한 옷' } };
+export const FORM = { sword: { n: '기사 옷', d: '어깨와 무릎에 갑옷을 댄 옷' }, archer: { n: '사냥꾼 옷', d: '숲을 달리기 좋은 가벼운 옷' }, mage: { n: '마법 옷', d: '소매가 넓은 긴 옷' }, rogue: { n: '그림자 옷', d: '몸에 붙는 날랜 옷' }, tamer: { n: '조련 옷', d: '펫과 뒹굴어도 편한 옷' },
+  sailor: { n: '뱃사람 옷', d: '넓은 깃과 붉은 허리띠. 바닷바람에 잘 어울린다', far: 'fam', cost: 80, need: { silk: 6 } }, jungle: { n: '밀림 탐험가 옷', d: '잎사귀 망토와 주머니 조끼. 등에 지도를 멨다', far: 'emb', cost: 160, need: { coral: 3, silk: 6 } } }; // far 는 그 섬에 다녀온 뒤에만 보인다
 export const OUTFIT = [{ n: '여행자 옷', hp: 0 }, { n: '정예 옷', hp: 4, cost: 180, need: { iron: 6, silk: 6 }, lv: 12 }, { n: '전설 옷', hp: 8, cost: 700, need: { gold: 10, dia: 4, core: 4 }, lv: 28, aura: 1 }];
 // ---------- 머리와 등 ---------- fx 가 있으면 특수효과가 돈다
 export const HATS = {
