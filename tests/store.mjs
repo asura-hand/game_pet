@@ -6,7 +6,7 @@ const java = process.env.JAVA || ls(T + '/jre').map(d => path.join(T, 'jre', d, 
 export const ready = !!(java && jar), REAL = 'https://firestore.googleapis.com/v1/', DOCS = 'projects/gamepet-12feb/databases/(default)/documents';
 export async function start(port) {
   const p = spawn(java, ['-Duser.language=en', '-Duser.country=US', '-jar', jar, '--host', '127.0.0.1', '--port', String(port), '--rules', path.join(R, 'firestore.rules')], { stdio: ['ignore', 'pipe', 'pipe'] }); let log = ''; p.stdout.on('data', d => { log += d; }); p.stderr.on('data', d => { log += d; });
-  const base = `http://127.0.0.1:${port}/v1/`; for (let i = 0; ; i++) { try { await fetch(`http://127.0.0.1:${port}/`); break; } catch { if (i > 150 || p.exitCode !== null) throw new Error('시험용 창고가 켜지지 않습니다\n' + log); await new Promise(r => setTimeout(r, 200)); } }
+  const base = `http://127.0.0.1:${port}/v1/`; for (let i = 0; ; i++) { try { await fetch(`http://127.0.0.1:${port}/`); break; } catch { if (i > 500 || p.exitCode !== null) throw new Error('시험용 창고가 켜지지 않습니다\n' + log); await new Promise(r => setTimeout(r, 200)); } }
   // admin: 규칙을 건너뛰고 상황을 꾸민다(시간이 지난 척하기 등)
   const admin = (method, url, body) => fetch(base + url, { method, headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) }).then(r => r.json());
   return { base, admin, log: () => log, stop: () => p.kill() };

@@ -41,7 +41,7 @@ function riderOf(P, air) { for (const b of ALL) { if (!near2(b, P.x, P.z, 27)) c
 const carry = (b, P, o) => P.copy(world(b, o.x, o.z, o.h, v1));
 const v1 = new V3(), v2 = new V3(), lm = {}, lp = {};
 function moving(dt, f) { // f 가 생물을 움직인다
-  const P = me.p, helm = me.st === 'helm', mb = helm || me.st === 'glide' || me.fly || me.st === 'cloud' ? null : riderOf(P, AIR.includes(me.st) || me.air2); if (mb) Object.assign(lm, at0); const pb = pet.p && !pet.sky && !me.riding && pet.hide !== 1 ? riderOf(pet.p, pet.act) : null; if (pb) Object.assign(lp, at0); for (const b of ALL) b.r0 = b.ry; const x0 = P.x, y0 = P.y, z0 = P.z; f();
+  const P = me.p, helm = me.st === 'helm', mb = helm || me.st === 'with' || me.st === 'glide' || me.fly || me.st === 'cloud' ? null : riderOf(P, AIR.includes(me.st) || me.air2); if (mb) Object.assign(lm, at0); const pb = pet.p && !pet.sky && !me.riding && pet.hide !== 1 ? riderOf(pet.p, pet.act) : null; if (pb) Object.assign(lp, at0); for (const b of ALL) b.r0 = b.ry; const x0 = P.x, y0 = P.y, z0 = P.z; f();
   if (mb) { const d = angD(mb.r0, mb.ry); carry(mb, P, lm); me.ry += d; const c = cos(d), s = sin(d), vx = me.vx, vz = me.vz; me.vx = vx * c + vz * s; me.vz = vz * c - vx * s; me.fallY += P.y - y0; if (me.riding) pet.ry += d; camS.carry(x0, y0, z0, P, d); }
   if (pb) { carry(pb, pet.p, lp); pet.ry += angD(pb.r0, pb.ry); }
   if (helm) { me.bigT = E.time; return; } if (mb !== me.big) { if (mb) landed(mb); else if (me.big === Wh) me.soft = 1; me.big = mb; } if (mb) me.bigT = E.time; }
