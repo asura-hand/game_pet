@@ -31,7 +31,7 @@ function iron(x, z) { const s = S(), n = s.cnt.iron || 0, have = s.inv.iron || 0
 const body = async id => { const p = pal(id), w = Q.readPal(p), o = await Q.make(w); return { o, w }; };
 export function tickMyths(dt) {
   if (G.trial) { G.trial.tick(dt); look(dt); return; } if ((sec -= dt) < 0) { sec = 1; const s = S(); for (const id of ready()) if (!s.seen['m_' + id]) { s.seen['m_' + id] = 1; Snd.play('spirit'); UI.banner(josa(`${PET[id].n}(이)가 기다립니다`), `${TRIAL[id].where}. ${notYet(id) || '지도에 자리가 표시되었습니다'}`, 4200); G.save(1); break; }
-    for (const [i, f] of [['jujak', () => { if (grant('back', 'phoenix')) UI.flash('옷장에 불새 날개가 들어왔습니다'); S().pg.phoenix ||= 1; }]]) if (s.pets.some(p => p.i === i) && !s.gear.have.includes('back:phoenix')) f();
+    for (const [i, f] of [['jujak', () => { if (grant('back', 'phoenix')) UI.flash('옷장에 불새 망토가 들어왔습니다'); S().pg.phoenix ||= 1; }]]) if (s.pets.some(p => p.i === i) && !s.gear.have.includes('back:phoenix')) f();
     if (!busy) { const id = ready().find(i => Math.hypot(TRIAL[i].at[0] - me.p.x, TRIAL[i].at[1] - me.p.z) < 62 && !inMine()); if (B && B.id !== id && Math.hypot(B.x - me.p.x, B.z - me.p.z) > 75) drop0(); if (id && notYet(id)) { if (Math.hypot(TRIAL[id].at[0] - me.p.x, TRIAL[id].at[1] - me.p.z) < 14 && told !== id) { told = id; UI.flash(`${PET[id].n}: ${notYet(id)}`); } if (B?.id === id) drop0(); } else if (id && B?.id !== id) appear(id); } }
   look(dt);
 }

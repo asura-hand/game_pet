@@ -12,8 +12,10 @@ export async function kit(PORT, { w = 844, h = 390, touch = true, again = 0 } = 
   const end = async () => { ok('오류가 없다', !errs.length); errs.slice(0, 12).forEach(e => console.log('  ', e)); await b.close(); srv.close(); console.log(fails.length ? `실패 ${fails.length}개` : '모두 통과'); process.exit(fails.length ? 1 : 0); };
   return { pg, J, run, shot, ok, open, end, errs, fails, PORT };
 }
-// 빈 칸을 눌러 나온 시작 장면을 건너뛰고 인물 고르기까지 간다
-export const past = async pg => { await pg.waitForFunction("game.mode === 'opening'", null, { timeout: 60000 }); await pg.evaluate(() => { game.loop(true); document.getElementById('opX').click(); }); await pg.waitForFunction("!document.getElementById('make').hidden && document.getElementById('op').hidden", null, { timeout: 40000 }); await pg.waitForTimeout(500); await pg.evaluate(() => game.loop(false)); };
+// 빈 칸을 눌러 나온 주인공 고르기를 기다린다. 순서: 모습 → 이름 → 시작 장면 → 용의 이름
+export const past = async pg => { await pg.waitForFunction("!document.getElementById('make').hidden && document.querySelector('#lkB button')", null, { timeout: 60000 }); await pg.waitForTimeout(500); await pg.evaluate(() => game.loop(false)); };
+// 이름을 쓴 뒤: 다음을 누르면 고른 주인공이 나오는 시작 장면. 건너뛰면 용의 이름 짓기가 나온다
+export const born = async pg => { await pg.evaluate(() => { game.loop(true); document.getElementById('next').click(); }); await pg.waitForFunction("game.mode === 'opening'", null, { timeout: 60000 }); for (let i = 0; i < 80; i++) { /* 장면이 준비되기 전에 누른 것은 먹지 않으니 될 때까지 누른다 */ if (await pg.evaluate(() => { game.loop(true); if (!document.getElementById('make').hidden && document.getElementById('op').hidden) return 1; document.getElementById('opX').click(); return 0; })) break; await pg.waitForTimeout(700); } await pg.waitForTimeout(500); await pg.evaluate(() => game.loop(false)); };
 // 저장 코드(DRAGON1.) → 저장
 export const unpack = t => JSON.parse(Buffer.from(t.replace(/\s+/g, '').split('.')[2], 'base64').toString('utf8'));
 export const oldSave = () => JSON.parse(fs.readFileSync(path.join(HERE, 'old-save.json'), 'utf8')).slots[0];

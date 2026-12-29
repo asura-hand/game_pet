@@ -8,6 +8,7 @@
 | Ultimate Animated Animal Pack | Quaternius | animals/ |
 | Stylized Nature MegaKit (Standard) | Quaternius | props/nature_trees.glb, props/nature_ground.glb |
 | Skeletons 1.1, Adventurers 2.0, Character Animations 1.1 | Kay Lousberg (kaylousberg.com) | people/, clips/, props/weapons.glb |
+| VRoid 견본 가운데 CC0 모델 아홉(Vita, Vivi, Victoria Rubin, Sakurada Fumiriya, Sendagaya Shibu, Sendagaya Shino, Darkness Shibu, HairSample Male, HairSample Female) | pixiv VRoid Studio | hero/ (몸, 얼굴, 머리로 나누고 옷과 머리 모양을 새로 고쳤다. 남자 머리 여섯과 여자 머리 셋은 직접 빚었다) |
 | Dungeon Pack 1.1 | Kay Lousberg | props/dungeon.glb |
 
 게임에 맞게 압축하고 이름을 바꿨습니다. 목록은 index.json 에 있습니다.
@@ -21,4 +22,4 @@
 | VSCO 2 Community Edition | Versilian Studios (Sam Gossner) | 현악 합주, 독주 바이올린, 플루트, 오보에, 클라리넷, 호른, 트럼펫, 트롬본, 타악기 |
 | Versilian Community Sample Library | Versilian Studios | 그랜드피아노, 하프, 오카리나, 리코더, 핸드차임, 마림바, 프레임드럼 |
 
-`models/baked/` 의 펫과 주인공은 이 게임을 위해 직접 만든 모형입니다.
+`models/baked/` 의 펫은 이 게임을 위해 직접 만든 모형입니다.

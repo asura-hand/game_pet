@@ -1,8 +1,9 @@
 // 장비와 공격: 걸친 것의 힘, 무기 종류마다 다른 공격, 화살과 구슬. 숫자는 gearbook.js, 생김새는 gear.js
+import { build3, load3, look3Of } from './anime.js';
 import * as THREE from 'three';
 import { E, V3, PI, clamp, lerp, damp, rnd, scene, burst, dust, ring, spark } from './engine.js';
 import * as R from './rules.js'; import * as L from './land.js'; import * as W from './world.js'; import * as MI from './mine.js'; import * as Snd from './audio.js';
-import { JOB, OUTFIT } from './gearbook.js'; import { hand, dress } from './gear.js'; import { useMark, marked, useOrb, ride, N as PN } from './pair.js'; import * as Ar from './armory.js'; import { touch, landed, orbEl, orbCol, split, struck, vs, crit, luck } from './hands.js'; import { buildCast } from './cast.js'; import { prep, heroKeys } from './baked.js'; import { G, me } from './state.js';
+import { JOB, OUTFIT } from './gearbook.js'; import { outfit, tint, legs } from './outfit.js'; import { hand, dress } from './gear.js'; import { useMark, marked, useOrb, ride, N as PN } from './pair.js'; import * as Ar from './armory.js'; import { touch, landed, orbEl, orbCol, split, struck, vs, crit, luck } from './hands.js'; import { buildCast } from './cast.js'; import { prep, heroKeys } from './baked.js'; import { G, me } from './state.js';
 const S = () => G.S;
 // jobId 는 지금 든 무기의 종류. hero.job 은 옷 모양일 뿐이다
 export const jobId = (s = S()) => Ar.kindOf(s), job = (s = S()) => JOB[jobId(s)], weaponName = (s = S()) => Ar.nameOf(Ar.cur(s).r);
@@ -15,7 +16,7 @@ export const cdMul = (s = S()) => job(s).cd * (s.gear?.hat === 'wizard' ? 0.95 :
 export const coins = n => Math.round(n * (S().gear?.hat === 'crown' ? 1.08 : 1) * luck());
 export const swordDmg = (s = S()) => Ar.dmg(s) * job(s).atk * (s.set.heroMul || 1);
 // ---------- 모습 ----------
-export async function makeHero(H, w = {}, o = {}) { const look = w.look || 0, q = { id: H.id, job: H.job || 'sword', look }; await prep(heroKeys(q)); const m = buildCast(q, { hair: H.hair, cloth: H.cloth, ...o }); dress(m, { hat: w.hat, back: w.back, arm: w.arm || [Ar.KIND[q.job] ? q.job : 'sword', 0], aura: look > 1 ? AURA[q.job] : null }); return m; }
+export async function makeHero(H, w = {}, o = {}) { const look = w.look || 0, q = { id: H.id, job: H.job || 'sword', look }; const m = outfit(build3(await load3(H.look3 || look3Of(H), tint(q.job, look), legs(q.job, look))), q.job, look); dress(m, { hat: w.hat, back: w.back, arm: w.arm || [Ar.KIND[q.job] ? q.job : 'sword', 0], aura: look > 1 ? AURA[q.job] : null }); return m; }
 export const AURA = { sword: ['#ffe08a', 'star'], archer: ['#a8ffb8', 'petal'], mage: ['#c0a0ff', 'star'], rogue: ['#8fb8ff', 'star'], tamer: ['#ffc0dc', 'petal'] };
 // 등에 멘 무기. 자리는 가슴 뼈에서 잰다
 export function onBack(j, t, named, more) { const g = new THREE.Group(), w = hand(j, t, named, more), P = { sword: [0.12, 0.16, -0.17, 0, PI / 2, 2.55, 0.92], archer: [0.02, 0.02, -0.19, 0.1, PI / 2, 0.5, 0.95], mage: [0.0, 0.0, -0.2, 0, 0, 0.55, 0.86], rogue: [0.1, -0.05, -0.16, 0, PI / 2, 2.3, 0.95], tamer: [0.1, 0.1, -0.18, 0, PI / 2, 2.5, 0.8] }[j]; w.position.set(P[0], P[1], P[2]); w.rotation.set(P[3], P[4], P[5]); w.scale.setScalar(P[6]); g.add(w); if (j === 'rogue') { const v = hand(j, t, named, more); v.position.set(-P[0], P[1], P[2] - 0.03); v.rotation.set(0, PI / 2, -P[5]); v.scale.setScalar(P[6]); g.add(v); } return g; }

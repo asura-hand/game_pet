@@ -20,7 +20,7 @@
 | 가족이 만나는 섬 | `node tests/meet.mjs 만나기` (기기 여러 대를 흉내 낸다. 부분 이름은 파일 맨 위), 혼자 하는 숨바꼭질은 `tests/hide.mjs`, 펫 달리기는 `tests/dash.mjs` |
 | 글과 단추가 겹치는지 | `node tests/clash.mjs 마을 390 844` (놀이), `node tests/caption.mjs` (이야기 장면) |
 | 두 판의 빠르기 견주기 | `node tests/versus.mjs 앞폴더 뒤폴더 1024-hi` (창이 뜨는 크롬. 혼자 돌린다) |
-| 무거운 곳 다섯 재기 | `node tests/perf.mjs`. 90만과 400을 넘으면 떨어지는 시험은 `node tests/weight.mjs [hi\|low]` |
+| 무거운 곳 다섯 재기 | `node tests/perf.mjs`. 높음 120만, 낮음 90만과 호출 480을 넘으면 떨어지는 시험은 `node tests/weight.mjs [hi\|low]` |
 | 약한 기기 흉내 | `node tests/slow.mjs 6 low` (계산만 느리게. 한 번에 하나씩) |
 | 도감 그림 다시 만들기 | `node tools/bakepics.mjs` (펫 모양을 바꿨을 때) |
 | 버전과 날짜 바꾸기 | `npm run stamp 새내용` 또는 `npm run stamp 고침` (공개된 판에서 하나를 올린다) |
@@ -51,6 +51,10 @@
 | petskill.js / petui.js / book.js / petlook.js | 펫 기술 / 펫 창 / 도감 / 펫 생김새 표 |
 | beast.js / baked.js / anim.js / cast.js / pack.js / bosses.js | 미리 구운 펫 읽기와 만들기 / 필요한 모형만 받기(`prep`) / 뼈대 동작 / 주인공 새 모습 / 몬스터와 마을 사람 모형 / 우두머리 모형 |
 | gear.js / wear.js / job.js | 장비와 펫 옷 모형, 손에 쥐이기 / 옷장과 상점 / 무기 다섯 종류의 공격과 옷 모양 여덟(직업은 없앴다. `S.hero.job` 은 옷 모양이다) |
+| anime.js / looks.js / outfit.js | **사람의 겉모습 전부.** 몸, 얼굴, 머리를 `models/hero/` 의 부품으로 조립하고(`load3` → `build3`) 색을 입힌다. 고를 수 있는 목록은 `LOOK`(남자와 여자의 머리는 따로), 마을 사람은 `WHO`, 저장은 `S.hero.lk` 한 줄(`성별.얼굴.머리.머리색.눈.옷색`). 예전 저장은 `look3Of` 가 알아서 바꿔 읽고 저장은 고치지 않는다 / 고르는 판 / 옷 모양 여덟 × 등급 셋(몸의 옷 겉면을 오려 띄운 판), 모자를 머리숱에 맞추기(`hatFit`, `pressHair`), 망토 자리 |
+| bigdrake.js / drake.js | 다 자란 운명의 용, 흰 용, 물든 용의 겉모습은 영화의 용이다. 게임이 쓰는 뼈대와 규칙은 beast.js 그대로이고 보이는 몸만 바꾼다. 땅에서는 `Quad` 동작을 그대로 받고, 날 때는 영화의 날갯짓과 섞는다. 어린 모습(`U.t` 0.9 아래)은 예전 모습 |
+| film.js / filmkit.js | 시작 영화 73초. `E.glow` 로 빛 번짐을 스스로 줄인다(안 줄이면 화면이 뿌옇게 바랜다) |
+| install.js | 첫 화면의 '홈 화면에 설치' 안내. 아이폰은 그림 안내와 인터넷 저장 주의 글. '나중에' 는 일주일 |
 | armory.js / arms.js / hands.js / smithy.js | **무기 67가지.** 표와 규칙(화면 없음. 가리키는 이름은 `sword.4` 나 `#번호`) / 모형 / 바꿔 들기, 특별한 힘, 세상에서 쓰는 법, 얻기, 찜 / 대장간 화면과 진열벽. 모형을 바꾸면 `node tools/bakearms.mjs` 로 작은 그림을 다시 만든다 |
 | pair.js / kit.js | 함께 기술 셋(펫의 특기는 petbook.js 의 `FIT`) / 무기마다 한 벌(`S.kit`), 추천 카드, 펫과 옷 바꾸기. 시험에서는 `window.kitCard = 1` 이어야 카드가 나온다 |
 | fit.js | 이 기기에 맞는 화질 찾기('자동'일 때만). 값은 기기에만 둔다 |
@@ -133,3 +137,15 @@ net.mjs 와 rules.mjs 는 진짜 창고 대신 내 컴퓨터의 시험용 창고
 ## 배포
 
 버전은 `큰 변화.새 내용.고침` 이다. 새 단계를 공개하면 가운데를 올리고 끝은 0, 고치기만 했으면 끝을 올린다. 공개하기 바로 전에 js/news.js 에 새로워진 점을 적고 `npm run stamp 새내용`(또는 `고침`), `npm run gate` 를 차례로 하고, 올린 뒤 `npm run gate 이름표` 를 한다. main 에 올리면 GitHub Pages 가 몇 분 안에 반영한다. 큰 변경은 가지(branch)를 만들어 확인을 받은 뒤 합친다.
+
+## 새 그림체 (1.9.0)
+
+- 새 모험의 순서: 모습 고르기 → 이름 → 고른 주인공이 나오는 시작 영화 → 용의 이름 → 시작. 시험 도구의 `past`(고르기까지)와 `born`(이름 뒤 영화 건너뛰기)이 이 순서다.
+- 타는 자세는 `anime.js` 의 `astride` 가 펫 등의 단면을 재서 맞춘다. 펫을 새로 만들어도 따로 자리를 적을 필요가 없다.
+- 시온은 부르기 전에 부품을 받아야 한다. `prep(heroKeys({ id: 'sion' }))` 이나 `friends.js` 의 `need()` 를 먼저 기다린다.
+- 주인공 부품은 모두 CC0 모델에서 나왔다(models/CREDITS.md). 이름 없는 그림이나 다른 게임의 인물을 섞지 않는다.
+- 옷은 `suits.js`(여덟 옷의 재단표)와 `tailor.js`(자락, 부푼 바지, 어깨 갑옷, 깃, 프릴, 털, 잎을 만드는 도구), `outfit.js`(몸에 붙는 판, 바지와 신발 색, 한 덩어리로 묶기)가 나눠 맡는다. 옷마다 윤곽이 달라야 한다. 다른 게임의 옷을 그대로 옮기지 않는다.
+- 사람은 날개를 달지 않는다. `fairy angel phoenix dragonwing` 은 이름만 남은 망토다(예전 저장의 힘을 지킨다). 날개 모형 `WING` 은 펫만 쓴다.
+- 무기를 고치면 `node tools/bakearms.mjs` 로 아이콘(tex/arms.webp)도 다시 만든다. 들고 있는 자세는 `toy.js` 의 `CARRY`.
+- 하늘 고래는 게임에서 만난 뒤(`S.seen.whale`)에만 첫 화면과 영화에 나온다.
+- 확인: `node tests/look.mjs`

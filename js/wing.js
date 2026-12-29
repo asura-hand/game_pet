@@ -51,6 +51,12 @@ function feathers(K, D, c, bone) {
 // ---------- 움직임 ----------
 const dirs = D => { const y = (a, b) => ang(b[0] - a[0], b[2] - a[2]); return { h: y([0, 0, 0], D.E), f: y(D.E, D.W), g: D.F.map(q => y(D.W, q)) }; };
 const FOLD = { h: ang(0.42, -0.5), f: ang(0.1, 0.72), g: [ang(0.16, -1), ang(0.1, -1), ang(0.04, -1), ang(0, -1)] };
+// 가죽 날개의 한 번 날갯짓(도). 자리, 어깨 높이, 팔꿈치, 손목, 접힘, 앞뒤, 비틀림, 막의 부풂
+//  어깨가 먼저 내려가고 손목과 손가락이 늦게 따라온다. 아래에서는 팔이 이미 올라가는데 날개 끝은 아직 늘어져 있다. 어른 용(drake.js)도 함께 쓴다
+export const KEY = [
+  [0.00, 56, 8, 6, 0.06, -14, -2, 0.2], [0.07, 52, 4, 20, 0.02, -10, 8, 0.8], [0.16, 34, -2, 26, 0.0, 0, 15, 1.5], [0.26, 10, -5, 20, 0.0, 11, 16, 1.7], [0.36, -13, -6, 4, 0.0, 19, 12, 1.4], [0.45, -26, -4, -20, 0.03, 22, 5, 0.8],
+  [0.53, -24, 3, -46, 0.14, 19, -5, 0.1], [0.62, -7, 13, -66, 0.33, 10, -14, -0.6], [0.71, 14, 18, -68, 0.44, 0, -17, -0.9], [0.80, 33, 18, -50, 0.36, -8, -14, -0.7], [0.89, 48, 14, -22, 0.19, -14, -8, -0.3], [0.95, 55, 11, -5, 0.10, -15, -4, 0]];
+export const at = (p, c) => { p = ((p % 1) + 1) % 1; let i = KEY.length - 1; while (i > 0 && KEY[i][0] > p) i--; const n = KEY.length, a = KEY[i], b = KEY[(i + 1) % n], z = KEY[(i + n - 1) % n], d = KEY[(i + 2) % n], x1 = b[0] > a[0] ? b[0] : b[0] + 1, x0 = z[0] < a[0] ? z[0] : z[0] - 1, x2 = i + 2 < n ? d[0] : d[0] + 1, h = x1 - a[0], t = (p - a[0]) / h, m0 = (b[c] - z[c]) / (x1 - x0) * h, m1 = (d[c] - a[c]) / (x2 - a[0]) * h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a[c] + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * b[c] + (t3 - t2) * m1; }, RAD = PI / 180;
 // U.wing 힘(0 펴고만 있기, 0.35 미끄러지기, 1 제자리 날기, 1.5 솟구치기), U.fold 접기 0~1. U.beat 은 내려칠 때마다 1씩 는다(소리)
 export function flap(wings, U, time, dt, G) {
   const w0 = wings[0].userData, f = U.fold, e = U.wing, Z = U.fl ||= { p: Math.random(), a: 0, g: 0, t: 3, span: 0 }; dt = min(dt, 0.1);
@@ -58,15 +64,17 @@ export function flap(wings, U, time, dt, G) {
   // 미끄러질 때는 펴고 버티다가 가끔 두세 번 친다
   const gl = 1 - ss(0.4, 0.85, e); if ((Z.t -= dt) < 0) Z.t = 4 + Math.random() * 3; const amp = e < 0.05 ? 0 : lp(ss(0.05, 0.8, e) * 0.35 + 0.65, Z.t < 1.6 ? 0.55 : 0.07, gl) * min(1.15, 0.75 + e * 0.3); Z.a += (amp - Z.a) * min(1, dt * 4); const A = Z.a * (1 - f);
   const hz = min(4.2, max(0.62, 3 / Math.sqrt(max(0.4, Z.span)))) * lp(0.8, 1.12, ss(0.3, 1.5, e)), o = Z.p; Z.p = (Z.p + hz * dt) % 1; if (Z.p < o && A > 0.3) U.beat = (U.beat || 0) + 1;
-  const DN = 0.56, p = Z.p, dn = p < DN, u = dn ? p / DN : (p - DN) / (1 - DN), hi = lp(0.95, 0.66, ss(5, 13, Z.span)), lo = -0.62, el = dn ? lp(hi, lo, (1 - cos(u * PI)) / 2) : lp(lo, hi, (1 - cos(u * PI)) / 2), sp = sin(u * PI) * (dn ? -1 : 1.15); // el 어깨 높이, sp 움직이는 빠르기(내려칠 때 -)
+  const DN = w0.bird ? 0.56 : 0.48, p = Z.p, dn = p < DN, u = dn ? p / DN : (p - DN) / (1 - DN), hi = lp(0.95, 0.66, ss(5, 13, Z.span)), lo = -0.62, el = dn ? lp(hi, lo, (1 - cos(u * PI)) / 2) : lp(lo, hi, (1 - cos(u * PI)) / 2), sp = sin(u * PI) * (dn ? -1 : 1.15); // el 어깨 높이, sp 움직이는 빠르기(내려칠 때 -)
   const up = dn ? 0 : sin(u * PI) ** 1.2, late = dn ? -sin(min(1, u * 1.25) * PI) : sin(max(0, u * 1.2 - 0.2) * PI), breath = sin(time * 1.6) * 0.025;
   for (const g of wings) { const q = g.userData, s = q.s, B = q.B, R = q.R ||= dirs(q.D), sh = q.shut; if (sh) { const c = f > 0.55 || (e < 0.3 && !U.air); q.k = (q.k ?? +c) + ((c ? 1 : 0) - (q.k ?? +c)) * min(1, dt * 9); sh.visible = q.k > 0.5; q.open.visible = !sh.visible; if (sh.visible) { const m = max(1, 1.25 * G / g.scale.x); /* 아기 새의 작은 날개가 털에 묻히지 않게 */ sh.scale.setScalar(ss(0.3, 1, q.k) * m); sh.position.x = s * (0.02 + (m - 1) * 0.16); g.rotation.set(sin(time * 2) * 0.02, s * -0.1, s * 0.09); continue; } q.open.scale.setScalar(max(0.01, 1 - ss(0.1, 0.5, q.k) * 0.55)); g.rotation.set(0, 0, 0); }
     else if (q.wk > 1.2) g.scale.setScalar((q.base ||= g.scale.x) * lp(1, max(0.5, 1.1 / q.wk), ss(0.2, 1, f))); // 큰 날개는 접을 때 작게 말아 탄 사람과 화면을 가리지 않는다
     const c = min(1, f + up * A * (q.bird ? 0.42 : 0.34)), y1 = (FOLD.h - R.h), y2 = (FOLD.f - R.f), k1 = lp(c * 0.55, c, f), rest = lp(0.16, 0.06, A) + breath; // c 접힌 정도
+    if (!q.bird) { const K = [0, 1, 2, 3, 4, 5, 6].map(i => i ? at(p, i) * (i === 4 ? 1 : RAD) : 0), w = 1 - f, fd = min(1, f + K[4] * A * w * 0.9), k2 = lp(fd * 0.55, fd, f), tip = (at(p - 0.045, 3) + at(p - 0.045, 1) - at(p + 0.045, 3) - at(p + 0.045, 1)) * RAD * A; B[1].rotation.set(K[6] * 0.8 * A + f * 0.1, s * (y1 * k2 - K[5] * A), s * (K[1] * 0.86 * A + rest * w + f * 0.36)); B[2].rotation.set(0, s * (y2 * fd - y1 * k2), s * (K[2] * A + f * 0.16)); B[3].rotation.set(-K[6] * 0.35 * A, s * -y2 * fd, s * (K[3] * 0.82 * A - f * 0.85)); for (let i = 0; i < 4; i++) { const cl = lp(K[4] * A * [0.02, 0.24, 0.42, 0.5][i], 1, f), bd = max(-0.7, min(0.7, tip * [0.62, 0.54, 0.44, 0.3][i])) + (1 - A) * 0.03 * w; B[4 + i].rotation.set(0, s * (FOLD.g[i] - R.g[i]) * cl, s * bd * 0.42); B[8 + i].rotation.set(0, s * f * 0.06, s * bd * 0.85); } continue; }
     B[1].rotation.set(-sp * 0.34 * A * (1 - f) + f * 0.1, s * (y1 * k1 + sp * 0.12 * A), s * (el * 0.92 * A + rest * (1 - f) + f * (q.bird ? 0.1 : 0.36)));
     B[2].rotation.set(0, s * (y2 * c - y1 * k1), s * (late * 0.16 * A - up * A * 0.3 + f * 0.16));
     B[3].rotation.set(-late * 0.2 * A, s * (-y2 * c), s * (-late * 0.2 * A - up * A * 0.34 - f * 0.85));
     for (let i = 0; i < 4; i++) { const cl = lp(up * A * 0.2, 1, f), bend = -late * A * [0.2, 0.17, 0.13, 0.08][i] * (dn ? 1.25 : 1) + (1 - A) * 0.03 * (1 - f); B[4 + i].rotation.set(0, s * (FOLD.g[i] - R.g[i]) * cl, s * bend * 0.8); B[8 + i].rotation.set(0, s * f * 0.06, s * bend * 1.5); }
   }
+  if (!w0.bird) return -sin(p * PI * 2 - 0.1) * A * 0.085 * G;
   return -el * A * 0.075 * G; // 몸은 내려칠 때 떠오르고 올릴 때 가라앉는다
 }

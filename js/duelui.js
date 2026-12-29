@@ -1,7 +1,7 @@
 // 펫 대결장의 창: 상대를 고르고, 펫 셋의 순서와 작전을 정하고, 지켜본다. 규칙은 duelbook.js, 장면은 coliseum.js
 //  상대는 가족이 자랑 무대에 세운 펫, 오늘 온 마을 사람 둘, 구한 뒤의 시온. 상대가 없어도 언제든 겨룰 수 있다
 import * as B from './duelbook.js'; import { GIFT, fixDu } from './seabook.js'; import * as Co from './coliseum.js'; import { PET } from './petbook.js'; import * as A from './grow.js'; import { FAM } from './isles.js'; import { dayNow, ago } from './fambook.js'; import * as Kin from './kin.js'; import { makeHero } from './job.js'; import * as Rz from './raise.js';
-import { G, me } from './state.js'; import { gain, drop } from './play.js'; import * as UI from './ui.js'; import * as Snd from './audio.js'; import { sion } from './friends.js'; import * as Af from './after.js'; import { FRIEND, WHITE } from './again.js'; import { josa } from './life.js'; import { later } from './game.js';
+import { G, me } from './state.js'; import { gain, drop } from './play.js'; import * as UI from './ui.js'; import * as Snd from './audio.js'; import { sion, need } from './friends.js'; import * as Af from './after.js'; import { FRIEND, WHITE } from './again.js'; import { josa } from './life.js'; import { later } from './game.js';
 const S = () => G.S, { round, max, min, sin, cos } = Math, $ = id => document.getElementById(id), du = () => S().sea.du ||= fixDu(), P = (t, d) => `<p${d ? ' class="dim"' : ''}>${t}</p>`, row = (k, v, a, b) => `<button class="row" data-${k}="${v}"><span>${a}${b ? `<small>${b}</small>` : ''}</span></button>`;
 
 // ---------- 펫 ----------
@@ -12,7 +12,7 @@ const mates = () => Kin.folk().filter(o => o.st.p.length), calls = () => { const
 // 상대를 겨룰 수 있는 모양으로: n 이름, w 하는 말, pet(내 레벨) → 셋, man 인물
 const town = r => ({ id: r.id, n: r.n, w: r.w, p: r.p, pet: l => B.rivalPets(r, l), man: () => { const q = G.npc.find(o => o.id === r.id) || {}; return makeHero({ id: r.id, job: r.job, ...(S().hero.id === r.id ? { hair: '#8a6ac0' } : {}) }, { look: q.look || 0, hat: q.hat }, { spring: false }); } });
 const home = o => ({ id: 'kin', u: o.u, n: o.n, w: '', p: o.st.pl, pet: l => B.fill(o.st.p.map(ofCard), l), man: () => Kin.manOf(o) });
-const friend = () => { const n = Af.days(), k = Af.KIND(n); return { id: 'sion', n: FRIEND, w: `${WHITE}도 나가고 싶대. 봐주기 없기다?`, p: 2, pet: l => [{ i: k === 'white' ? 'dragon' : k, l, a: k === 'white' ? 3 : 2, tr: {}, s: 0, n: WHITE, mk: () => Af.test.make(n) }, ...B.rivalPets({ pet: ['owl', 'azul'], lv: -1 }, l)], man: async () => sion() }; };
+const friend = () => { const n = Af.days(), k = Af.KIND(n); return { id: 'sion', n: FRIEND, w: `${WHITE}도 나가고 싶대. 봐주기 없기다?`, p: 2, pet: l => [{ i: k === 'white' ? 'dragon' : k, l, a: k === 'white' ? 3 : 2, tr: {}, s: 0, n: WHITE, mk: () => Af.test.make(n) }, ...B.rivalPets({ pet: ['owl', 'azul'], lv: -1 }, l)], man: async () => { await need(); return sion(); } }; };
 const left = () => { const q = du(), d = dayNow(); if (q.d !== d) { q.d = d; q.n = 0; } return GIFT - q.n; };
 
 // ---------- 창 ----------
@@ -41,7 +41,7 @@ function settle(won, l, my) { const s = S(), q = du(); q.c++; let got = null; if
 // 가족과 그 자리에서: 청한 쪽은 fight, 받아 준 쪽은 joinLive. 펫과 작전은 저마다 골랐다
 export const fight = (o, q) => { op = o; o.man = null; UI.close?.(); return go(undefined, q); }, live = o => { op = o; return ready(); };
 export async function joinLive(d, q, now) { const s = S(), my = three().map(mine), l = avg(my), n = { a: d.na, b: d.nb }; d.m.B.forEach((p, i) => Object.assign(p, { n: q.X?.[i]?.n, card: q.X?.[i]?.card })); const r = await Co.watch(d.m, { ...n, flip: 1, back: back(), at: d.at, now, live: 1 }).catch(e => { console.error(e.stack || e); return null; }); if (!r || s !== S()) return; const got = settle(!!r.win, l, my); G.save(1); end({ ...r, win: r.win ? 0 : 1, a: r.b, b: r.a }, { n: d.na, live: 1 }, got); }
-export const manOf = id => { const r = B.RIVAL.find(q => q.id === id); return id === 'sion' ? sion() : r ? town(r).man() : null; };
+export const manOf = id => { const r = B.RIVAL.find(q => q.id === id); return id === 'sion' ? need().then(() => sion()) : r ? town(r).man() : null; };
 function end(r, o, got) { const w = !r.win, b = UI.open(w ? '이겼습니다!' : '아깝습니다', P(`${r.a} 대 ${r.b}. ${w ? '우리 펫들이 신이 났습니다.' : '져도 잃는 것은 없습니다. 작전이나 순서를 바꿔 보세요.'}`) + (got ? P(`상으로 돈과 펫 경험치를 받았습니다. 오늘 ${left()}번 더 받을 수 있습니다.`) : w ? P('오늘 받을 상은 모두 받았습니다. 겨루기는 얼마든지 할 수 있습니다.', 1) : '') + (o.u ? P(josa(`${UI.esc(o.n)}(이)가 다음에 오면 이 대결을 볼 수 있습니다.`), 1) : '') + '<button class="big" id="dA">한 번 더</button><button class="row" id="dB"><span>다른 상대 고르기</span></button>'); $('dA').onclick = () => { if (o.live && !G.sea.fun?.rivals().some(c => c.k === op?.k)) return win(); if (o.live) op = { ...op, answer: 0, X: null }; ready(); }; $('dB').onclick = win; return b; }
 // 다시보기: 적어 둔 한 줄 그대로. flip 이면 내가 오른쪽(받은 사람)이다
 export async function replay(c, flip) { const m = B.unpack(c.t); if (!m) return UI.flash('이 대결은 볼 수 없습니다'); UI.close(); const s = S(), me1 = Kin.fm()?.n || '나', r = await Co.watch(m, { a: flip ? c.o.n : me1, b: flip ? me1 : c.o.n, flip, man: () => Kin.manOf(c.o), back: back() }).catch(e => { console.error(e.stack || e); return null; }); if (r && s === S()) later(0.3, () => UI.flash(josa(`${r.win ? (flip ? me1 : c.o.n) : flip ? c.o.n : me1}(이)가 이긴 대결입니다`))); return r; }

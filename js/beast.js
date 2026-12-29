@@ -1,7 +1,7 @@
 // 새 펫 모형: 용 6계열, 동물 6계열, 전설의 신수. 모양은 petbook.js 의 표(LOOK)로 정하고 여기서 빚는다
 //  - 빚어 둔 것이 models/baked 에 있으면 그것을 쓴다(baked.js). 없으면 그 자리에서 빚는다
 //  - 돌려주는 값은 models.js 의 buildPet 과 같다(userData 의 an, seat, headBone, mouth, squash, wing, fold ...). 더해서 slot(장신구 자리)
-import * as THREE from 'three';
+import { wear } from './bigdrake.js'; const BIG = { white: 'wh', black: 'dk' }; import * as THREE from 'three';
 import { Quad } from './toy.js';
 import { Shape, solid, glow, metal, gem, film, mixc, shade, U as SU } from './shape.js';
 import { ball, tube, mold, rig, eye } from './sculpt.js';
@@ -104,7 +104,7 @@ export function buildBeast(id, { h, coarse = 1 } = {}) {
     if (mk && onH) for (const s of [-1, 1]) { const q = P(s * sx * 1.12, ey - 0.03, ez), d = hypot((x - q[0]) * 1.15, (y - q[1]) * 0.85 + abs(x - q[0]) * 0.2, (z - q[2]) * 0.6); mixTo(c, mk, ss(hd * 0.25 * (o.ms || 1), hd * 0.19 * (o.ms || 1), d)); }
     if (o.bones) { const d = lin(o.bones.d); if (onB && y > o.leg * 0.62) mixTo(c, d, 0.94 * ss(hz - G * 0.55, hz - G * 0.4, z)); else if (!onH && y < o.leg * 1.3 && y > o.leg * 0.34 && z < cz + G * 0.5) mixTo(c, d, 0.55 * ss(0.62, 0.9, 1 - abs((y / o.leg - 0.52) * 3.2))); if (onH) { const q = P(0, 0, mz + 0.1), n2 = hypot(abs(x) - hd * 0.085, y - q[1] - hd * 0.01, z - q[2]); mixTo(c, d, ss(hd * 0.075, hd * 0.045, n2)); for (const s of [-1, 1]) { const e = P(s * sx * 1.1, ey, ez + 0.02), r = hypot(x - e[0], y - e[1], (z - e[2]) * 0.7); mixTo(c, d, ss(hd * 0.24, hd * 0.185, r)); } if (abs(y - P(0, -0.2, 0)[1]) < hd * 0.03 && nz < 0.8 && z > hc0[2] + hd * 0.1) mixTo(c, d, 0.5); } } if (o.band && onB) mixTo(c, lin(o.band), ss(cz - G * 0.12, cz + G * 0.02, z) * ss(H + G * 0.62, H + G * 0.4, y + 0.12 * abs(z - cz)) * (z < cz + G * 0.55 ? 1 : 0)); if (o.mark2) o.mark2(x, y, z, nx, ny, nz, c, { H, G, L, hc: hc0, hd, mixTo, lin, ss }); };
   skin.mask = (x, y, z) => { let m = 1; for (const [a2, b2, c2, r0, r1] of bare) m = min(m, 0.03 + 0.97 * ss(r0, r1, hypot(x - a2, y - b2, z - c2))); return m; };
-  const gkey = 'b-' + (o.geo || id), geo = mold(layers, { h, key: gkey, coarse }), Rg = rig(geo, D, { fur: o.fur > 0.02, scale: !!o.scale }), { bones: B } = Rg; for (const [b, m, p] of late) Rg.attach(b, m, p);
+  const gkey = 'b-' + (o.geo || id), geo = mold(layers, { h, key: gkey, coarse }), Rg = rig(geo, D, { fur: o.fur > 0.02 && o.fur, scale: !!o.scale }), { bones: B } = Rg; for (const [b, m, p] of late) Rg.attach(b, m, p);
   if (Rg.shells) { const m = Rg.shells.material.clone(), ob = Rg.shells.material.onBeforeCompile, key = Rg.shells.material.customProgramCacheKey, len = { value: o.fur }; m.onBeforeCompile = s => { ob(s); s.uniforms.uLen = len; }; m.customProgramCacheKey = key; Rg.shells.material = m; }
   // 날개: 팔과 끝 두 토막이 접힌다
   const wings = []; if (o.wings) for (const s of [-1, 1]) { const w = wing(o.wings, s, a), at = [s * G * (bird ? 0.4 : 0.26), H + G * (bird ? 0.24 : 0.36), cz * (bird ? 0.9 : 0.35)]; w.scale.setScalar((o.wings.k || 1) * G); Rg.attach(1, w, at); wings.push(w); }
@@ -124,7 +124,7 @@ export function buildBeast(id, { h, coarse = 1 } = {}) {
     if (wings.length) B[0].position.y += flap(wings, U, time, dt, G);
     if (fins.length) { const v = U.sleepy ? 0.3 : 0.55 + 0.75 * min(1.4, U.air ? U.wing : U.fold < 0.5 ? 1 : 0.35), rt = U.sleepy ? 1.1 : 2.1 + v * 1.6; U.fp = (U.fp || 0) + dt * rt; const A = 0.2 + 0.26 * v; for (const [s, q] of fins) q.forEach((b, i) => { B[b].rotation.z = s * (sin(U.fp - i * 0.75) * A * [0.75, 0.9, 1.1][i] + [0.05, 0.02, 0.05][i]); B[b].rotation.x = cos(U.fp - i * 0.75) * 0.07; }); const bt = Math.floor((U.fp - 1.2) / TAU); if (bt !== U.bt) { U.bt = bt; U.beat = (U.beat || 0) + 1; } B[1].position.y += -sin(U.fp) * G * 0.05; }
     if (orb) for (const m of orb.children) { const i = m.userData.i, n = orb.children.length, q = time * (0.7 + (i % 3) * 0.14) + i / n * TAU, r = (L * 0.5 + G * 0.45) * (0.85 + 0.2 * sin(i * 2.4)); m.position.set(cos(q) * r, H + G * (0.1 + 0.55 * sin(time * 0.9 + i * 1.9)) + G * 0.25, sin(q) * r); m.rotation.set(time * 1.3 + i, q, i); m.scale.setScalar((0.75 + 0.35 * sin(time * 3 + i * 2)) * max(0.6, G)); } if (o.sun) { const m = R.getObjectByName('sun'); m.rotation.z = time * 0.25; } };
-  U.flash = () => { }; return root;
+  U.flash = () => { }; return BIG[id] ? wear(root, BIG[id]) : root;
 }
 function moon(r, c) { const f = new Shape(); const n = 16; for (let i = 0; i < n; i++) { const q = t => { const a = -2.2 + t * 4.4; return [[cos(a) * r, sin(a) * r], [cos(a) * r * 0.82 + r * 0.42, sin(a) * r * 0.82]]; }, [A, B] = q(i / n), [A2, B2] = q((i + 1) / n); for (const z of [0.02, -0.02]) f.quad([...A, z], [...A2, z], [...B2, z], [...B, z], c); } return f; }
 function bloom(K, b, p, r, c, q) { for (let i = 0; i < 5; i++) K.add('solid', b, leaf(r, r * 0.8, c, '#ffffff', -0.3, 0.03), p, [1.1, i / 5 * TAU + q, 0]); K.add('solid', b, new Shape().ball(r * 0.25, '#ffd85a'), p); }
