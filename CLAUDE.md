@@ -94,6 +94,7 @@
 | lavabook.js / lava.js / storm.js / scorch.js / scorchart.js | 검은 바위 벌과 화산의 표 / 용암과 뜨거운 바람 / 폭풍 바다 / 그곳에서 하는 일 / 모형 |
 | bugul.js / bugulart.js / firepals.js / buddy.js | 화산왕 부글 / 모형 / 불꽃도롱뇽의 알 / 별가오리 등에 함께 타는 펫 |
 | meetnet.js / meet.js | **가족이 같은 때에 만나기.** 기기끼리 잇기(창고의 '종' 쪽지로 서로를 찾는다. 떠나면 지운다) / 모습과 움직임, 몸짓, 말, 함께 타기. 받은 신호는 모두 거르고, **받은 신호로 저장 `S` 를 고치지 않는다** |
+| hidebook.js / hideart.js / hide.js | 숨바꼭질(`G.sea.play`): 규칙 / 변신하는 물건 여덟과 종 / 놀이. 혼자면 섬 친구 여섯 |
 | engine.js | 화면 그리기, 빛, 효과, 화질 단계, `compile(o)`(처음 보일 때 멈칫하지 않게 미리 준비) |
 | game.js / state.js | 조작, 행동 버튼 누름(`tryAct`: 타고 있으면 내려서 이어 한다, 맞으면 멈춘다), 주인공 상태, 칼, 펫 공격(`petHit`, `petSkill`), 타기, 카메라 / 함께 쓰는 `G`, `me`, `pet` |
 | play.js | 할 수 있는 행동 찾기(`findCtx` → `G.ctx`, 그림은 ui.js 의 `ACT`), 몬스터 행동, 우두머리, 물건 줍기, 마을, 코스, 링, 할 일(`step`: 모자란 것부터 한 줄로 안내, `goalBeam`: 목적지 빛기둥) |
