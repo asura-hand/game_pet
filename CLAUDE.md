@@ -14,9 +14,11 @@
 | 할 일 | 명령 |
 |---|---|
 | 내 컴퓨터에서 열기 | `npm start` (같은 와이파이의 휴대폰 주소도 나온다) |
-| 자동 시험 | `npm install` 한 번, 그다음 `npm test` (설치된 크롬 사용, 화면은 tests/out). tests/all.mjs 의 목록(약 150묶음)을 셋씩 함께 돌린다. 15~20분 걸리니 뒤에서 돌리고, **도는 동안 js 파일을 고치지 않는다** |
+| 자동 시험 | `npm install` 한 번, 그다음 `npm test` (설치된 크롬 사용, 화면은 tests/out). tests/all.mjs 의 목록(약 370묶음)을 셋씩 함께 돌린다(가족 만나기는 창을 여럿 띄우므로 둘씩). 두 시간 넘게 걸리니 뒤에서 돌리고, **도는 동안 js 파일을 고치지 않는다** |
 | 한 부분만 시험 | `node tests/bond.mjs 돌보기` 처럼 파일 이름 뒤에 부분 이름. 뒤에 `390 844` 를 붙이면 휴대폰 크기 |
 | 그림 여러 장 모아 보기 | `node tests/sheet.mjs z1:4:그림이름,그림이름` → tests/out/z1.png |
+| 가족이 만나는 섬 | `node tests/meet.mjs 만나기` (기기 여러 대를 흉내 낸다. 부분 이름은 파일 맨 위), 혼자 하는 숨바꼭질은 `tests/hide.mjs`, 펫 달리기는 `tests/dash.mjs` |
+| 글과 단추가 겹치는지 | `node tests/clash.mjs 마을 390 844` (놀이), `node tests/caption.mjs` (이야기 장면) |
 | 두 판의 빠르기 견주기 | `node tests/versus.mjs 앞폴더 뒤폴더 1024-hi` (창이 뜨는 크롬. 혼자 돌린다) |
 | 무거운 곳 다섯 재기 | `node tests/perf.mjs`. 90만과 400을 넘으면 떨어지는 시험은 `node tests/weight.mjs [hi\|low]` |
 | 약한 기기 흉내 | `node tests/slow.mjs 6 low` (계산만 느리게. 한 번에 하나씩) |
@@ -95,6 +97,7 @@
 | bugul.js / bugulart.js / firepals.js / buddy.js | 화산왕 부글 / 모형 / 불꽃도롱뇽의 알 / 별가오리 등에 함께 타는 펫 |
 | meetnet.js / meet.js | **가족이 같은 때에 만나기.** 기기끼리 잇기(창고의 '종' 쪽지로 서로를 찾는다. 떠나면 지운다) / 모습과 움직임, 몸짓, 말, 함께 타기. 받은 신호는 모두 거르고, **받은 신호로 저장 `S` 를 고치지 않는다** |
 | hidebook.js / hideart.js / hide.js | 숨바꼭질(`G.sea.play`): 규칙 / 변신하는 물건 여덟과 종 / 놀이. 혼자면 섬 친구 여섯 |
+| dashbook.js / dash.js / together.js | 펫 달리기(`G.sea.run`): 길과 규칙 / 놀이. 달리는 동안 빠르기는 `G.dash.v` / 대결 같이 보기, 그 자리에서 겨루기, 함께 사진, 물장난(`G.sea.fun`) |
 | engine.js | 화면 그리기, 빛, 효과, 화질 단계, `compile(o)`(처음 보일 때 멈칫하지 않게 미리 준비) |
 | game.js / state.js | 조작, 행동 버튼 누름(`tryAct`: 타고 있으면 내려서 이어 한다, 맞으면 멈춘다), 주인공 상태, 칼, 펫 공격(`petHit`, `petSkill`), 타기, 카메라 / 함께 쓰는 `G`, `me`, `pet` |
 | play.js | 할 수 있는 행동 찾기(`findCtx` → `G.ctx`, 그림은 ui.js 의 `ACT`), 몬스터 행동, 우두머리, 물건 줍기, 마을, 코스, 링, 할 일(`step`: 모자란 것부터 한 줄로 안내, `goalBeam`: 목적지 빛기둥) |
