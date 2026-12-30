@@ -2,13 +2,13 @@
 import * as Em from './emberbook.js'; import { PORT } from './lavabook.js'; import { S, TAU, ISLES, DEEP, noise, fbm, ss, mesa } from './land.js';
 const { sin, cos, hypot, atan2 } = Math, D = (x, z, a, b) => hypot(x - a, z - b);
 export const ISLE = {
-  fam: { id: 'fam', n: '가족 섬', x: 0, z: 760, w: 192, r: 70, b: 5 },
+  fam: { id: 'fam', n: '친구섬', x: 0, z: 760, w: 192, r: 70, b: 5 },
   emb: { id: 'emb', n: '불씨섬', x: 1150, z: 300, w: 448, r: 190, b: 6, bio: Em.bio, wat: Em.wat },
 };
 // 배를 대는 곳: x, z 는 다리의 뭍 쪽 끝, a 는 바다로 뻗는 방향, l 다리 길이, y 다리 높이
 export const DOCK = {
   main: { id: 'main', n: '시작의 섬', x: 59, z: 204, a: 0, l: 21, y: 1.1 },
-  fam: { id: 'fam', n: '가족 섬', x: 0, z: 760 - 62, a: Math.PI, l: 22, y: 1.1 },
+  fam: { id: 'fam', n: '친구섬', x: 0, z: 760 - 62, a: Math.PI, l: 22, y: 1.1 },
   emb: { id: 'emb', n: '불씨섬', x: Em.PIER.x, z: Em.PIER.z, a: -Math.PI / 2, l: 24, y: 1.1 },
   port: { id: 'port', n: '불씨섬 안쪽 항구', x: Em.CX + PORT.x, z: Em.CZ + PORT.z, a: Math.PI / 2, l: 24, y: 1.1 },
 };

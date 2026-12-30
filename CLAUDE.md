@@ -94,7 +94,7 @@
 | sea.js / seabook.js | 바다로 들어가는 작은 문(다른 파일은 여기만 부른다. 나머지는 놀이가 시작된 뒤에 받는다) / 바다의 표와 저장 `S.sea`(`newSea`, `fixSea`). 바다에서 새로 적는 것은 모두 여기에 모은다 |
 | boat.js / boatart.js / harbor.js / voyage.js | 배 몰기와 물결 / 배 모형 / 조선소, 선착장, 누리 할머니, 바다의 할 일, 노란 버튼(`first()`) / 바닷길에서 만나는 것들 |
 | isles.js / isleart.js | 섬 둘의 자리와 높이(`ISLE`, `FAM`) / 섬의 땅과 풀, 먼 모습 |
-| famisle.js / fambook.js / famnet.js / kin.js | 가족 섬 짓기와 집터 / 가족 글의 규칙(암호, 거르기, 화면 없음) / 가족 글 주고받기 / 게시판, 우편, 다녀간 가족, 보물찾기 |
+| famisle.js / fambook.js / famnet.js / kin.js | 친구섬(예전 이름은 가족 섬) 짓기와 집터 / 가족 글의 규칙(암호, 거르기, 화면 없음) / 가족 글 주고받기 / 게시판, 우편, 다녀간 가족, 보물찾기 |
 | duelbook.js / duelart.js / coliseum.js / duelui.js | 펫 대결장: 규칙과 기록 한 줄(`pack`) / 경기장과 필살기 모형 / 장면 / 고르는 창 |
 | emberbook.js / emberart.js / ember.js / embpals.js | 불씨섬의 표와 땅(화면 없음) / 모형 / 섬에서 노는 일 / 앵무새, 원숭이, 수달 |
 | lavabook.js / lava.js / storm.js / scorch.js / scorchart.js | 검은 바위 벌과 화산의 표 / 용암과 뜨거운 바람 / 폭풍 바다 / 그곳에서 하는 일 / 모형 |
@@ -150,8 +150,14 @@ net.mjs 와 rules.mjs 는 진짜 창고 대신 내 컴퓨터의 시험용 창고
 - 하늘 고래는 게임에서 만난 뒤(`S.seen.whale`)에만 첫 화면과 영화에 나온다.
 - **사람의 동작은 `js/motion.js`.** 애니메이터가 만든 CC0 동작(`models/hero/moves.bin`: 걷기, 달리기, 전력 질주, 서기, 점프, 헤엄, 구르기 등 18가지)을 뼈에 얹는다. `toy.js` 의 `Biped` 가 예전 자세를 만든 뒤 맨 끝에 `mo.run()` 이 덮어쓴다. `MAP` 에 없는 상태(공격, 낚시, 타기, 앉기 등)는 `toy.js` 의 자세가 그대로 나온다.
 - 걷기와 달리기는 빠르기로 섞고(`GAIT`), 발이 미끄러지지 않게 `CAD` 표로 걸음 빠르기를 맞춘다. 빠르기를 바꾸면 `node tests/motion.mjs` 로 다시 잰다.
+- 벽에서 뛰어오르기는 `game.js` 의 `LEAP`(때와 거리)와 `motion.js` 의 `climb` 안 `an.vlt`(웅크림, 날기, 잡기). 기력은 예전처럼 한 번에 18.
 - 벽 타기는 자료가 아니라 `motion.js` 의 `climb` 이 손발을 벽에 붙인다. 벽의 깊이는 `game.js` 의 `wallFit` 이 잰다.
 - 무기 드는 자세는 `motion.js` 의 `carry`(서기, 걷기, 달리기, 점프). 공격할 때의 무기 방향은 `toy.js`.
+- 그림 연결(WebGL)이 끊기면 `js/lost.js` 가 저장하고 되살린다. 2.6초 안에 안 되거나 3분 안에 또 끊기면 스스로 다시 열어 하던 자리에서 잇는다. 끊긴 기록은 이 기기의 `mouse-dragon-lost` 와 메뉴의 설정에 남는다. 시험은 `node tests/lost.mjs`.
+- 화면에 보이는 섬 이름은 `친구섬`이다. 저장과 온라인 기록의 값(`fam`, `about`, `memo`)과 코드 이름은 옛 저장 때문에 그대로 둔다. 화면에는 `가족` 대신 `친구`, 암호로 묶인 모임은 `친구 모임`이라고 쓴다. 코드의 설명 글에 남은 `가족`은 같은 뜻이다.
+- 화면 크기는 `engine.js` 의 `seen()`(그림판이 실제로 놓인 크기)으로만 잰다. `innerWidth` 는 아이폰을 돌리는 순간 틀린 값을 준다. `refit()` 이 놀이 내내 어긋남을 보고 스스로 맞춘다. 시험은 `node tests/turn.mjs`.
+- 어린 하얀 용과 검은 용의 안장 자리, 머리뼈, 입은 `U.young` 에 있고 `face()` 가 자란 정도에 따라 바꿔 끼운다. 큰 용의 값을 그대로 쓰면 탄 사람이 목 속에 앉는다.
+- 좋은 화질의 그리기 종이는 한 장만 쓴다(`grade.needsSwap = false`, 화면 종이의 테두리 다듬기 끔). 휴대폰의 그래픽 기억 자리를 아끼려는 것이니 되돌리지 않는다.
 - 주인공은 5등신이다. 팔다리와 몸통 길이는 bm.bin, bf.bin 에 이미 들어 있고(원본의 다리 80%, 몸통 92%, 팔 90%), 키와 머리 크기는 `anime.js` 의 `WHO3`. 다리 길이를 바꾸면 `CAD` 도 다시 맞춘다.
 - 몸 부품(bm.bin, bf.bin)에서 옷에 가려진 살은 뺐다. 옷을 벗기거나 더 짧은 옷을 만들면 그 자리가 빈다.
 - 확인: `node tests/look.mjs`

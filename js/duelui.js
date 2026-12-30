@@ -19,7 +19,7 @@ const left = () => { const q = du(), d = dayNow(); if (q.d !== d) { q.d = d; q.n
 let op = null; const free = () => !G.boss && !G.race && !G.shot && !Co.playing();
 export function win() {
   if (!free()) return UI.flash('지금은 겨룰 수 없습니다'); const M = mates(), C = calls(), R = B.rivals(dayNow()), T = sent(), n = left(), L = [...(G.sea.fun?.rivals() || []), ...M.map(home), ...(Af.live() ? [friend()] : []), ...R.map(town)];
-  const b = UI.open('펫 대결장', P('펫 셋이 차례로 나가 겨룹니다. 먼저 두 번 이기면 됩니다. 지켜보며 응원해 주세요.') + (C.length ? `<h3>받은 도전</h3>${C.map((c, i) => row('c', i, `${UI.esc(c.o.n)}의 도전`, `${ago(c.d)} · 누르면 그 대결을 봅니다`)).join('')}` : '') + `<h3>누구와 겨룰까요 <small>오늘 받을 상 ${n}번 남음</small></h3>${L.map((o, i) => row('o', i, UI.esc(o.n), o.live ? '지금 섬에 있어요 · 바로 겨루기' : o.u ? '자랑 무대에 세운 펫들' : o.w)).join('')}${Kin.fm() && !M.length ? P('가족이 자랑 무대에 펫을 세우면 여기에 나옵니다.', 1) : ''}${T.length ? `<h3>내가 건 도전</h3>${T.map((c, i) => row('t', i, `${UI.esc(c.o.n)}에게`, `${ago(c.d)} · 다시 보기`)).join('')}` : ''}`);
+  const b = UI.open('펫 대결장', P('펫 셋이 차례로 나가 겨룹니다. 먼저 두 번 이기면 됩니다. 지켜보며 응원해 주세요.') + (C.length ? `<h3>받은 도전</h3>${C.map((c, i) => row('c', i, `${UI.esc(c.o.n)}의 도전`, `${ago(c.d)} · 누르면 그 대결을 봅니다`)).join('')}` : '') + `<h3>누구와 겨룰까요 <small>오늘 받을 상 ${n}번 남음</small></h3>${L.map((o, i) => row('o', i, UI.esc(o.n), o.live ? '지금 섬에 있어요 · 바로 겨루기' : o.u ? '자랑 무대에 세운 펫들' : o.w)).join('')}${Kin.fm() && !M.length ? P('친구가 자랑 무대에 펫을 세우면 여기에 나옵니다.', 1) : ''}${T.length ? `<h3>내가 건 도전</h3>${T.map((c, i) => row('t', i, `${UI.esc(c.o.n)}에게`, `${ago(c.d)} · 다시 보기`)).join('')}` : ''}`);
   UI.on(b, '[data-o]', (_, d) => { op = L[+d.o]; ready(); }); UI.on(b, '[data-c]', (_, d) => replay(C[+d.c], 1)); UI.on(b, '[data-t]', (_, d) => replay(T[+d.t], 0)); return b;
 }
 export function ready() {

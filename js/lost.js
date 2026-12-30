@@ -1,0 +1,17 @@
+// 그림 연결이 끊겼을 때(휴대폰이 그래픽 기억 자리를 거두어 가면 화면이 까맣게 된다): 바로 저장하고, 되살리거나 스스로 다시 열어 하던 자리에서 잇는다
+import { E, ren, relight } from './engine.js'; import { G } from './state.js'; import * as Save from './save.js'; import * as Fit from './fit.js';
+export const KEY = 'mouse-dragon-lost', T = { wait: 2600, near: 180e3, max: 3 }; let on = 0, timer = 0, veil = null; const cv = ren.domElement, gl = () => ren.getContext();
+const read = (s, k, d) => { try { return JSON.parse(s.getItem(k)) || d; } catch { return d; } }, write = (s, k, v) => { try { s.setItem(k, JSON.stringify(v)); } catch { } };
+export const log = () => read(localStorage, KEY, []), times = () => read(sessionStorage, 'lostAt', []).filter(t => Date.now() - t < T.near);
+const show = (msg, btn) => { if (!veil) { veil = document.createElement('div'); veil.id = 'lost'; veil.setAttribute('role', 'status'); document.body.append(veil); } veil.replaceChildren(Object.assign(document.createElement('p'), { textContent: msg })); if (btn) { const b = Object.assign(document.createElement('button'), { textContent: '다시 열기', onclick: () => reopen() }); veil.append(b); } }, hide = () => { veil?.remove(); veil = null; };
+const mark = how => { const L = log(); if (L.length) { L.at(-1).how = how; write(localStorage, KEY, L); } };
+// 다시 열기. 놀던 중이면 하던 칸으로 바로 들어간다(처음 화면에서 고른 저장으로 다시 여는 것과 같은 길: main.js 의 go)
+export function reopen() { mark('다시 열기'); try { const i = Save.now(); if (G.mode !== 'title' && i >= 0) sessionStorage.setItem('go', i); } catch { } location.reload(); }
+function wait() { clearTimeout(timer); if (document.hidden) return; /* 다른 앱을 보는 동안에는 기다린다 */ timer = setTimeout(() => { if (!on || document.hidden) return; times().length > T.max ? show('화면이 자꾸 꺼집니다. 다른 앱을 닫고 다시 열어 주세요. 하던 곳은 저장했습니다.', 1) : reopen(); }, times().length > 1 ? 300 : T.wait); }
+function lost() { if (on) return; on = E.lost = 1; try { G.mode !== 'title' && G.save?.(1); } catch (e) { console.warn(e); } write(sessionStorage, 'lostAt', [...times(), Date.now()]);
+  const L = log(); L.push({ at: Date.now(), min: Math.round(performance.now() / 6e4), mode: G.mode, q: E.q, res: +E.res.toFixed(2), tex: ren.info.memory.textures, geo: ren.info.memory.geometries, how: '' }); write(localStorage, KEY, L.slice(-10));
+  /* 하루에 두 번 넘게 끊긴 기기는 다음부터 조금 가볍게 그린다 */ if (L.filter(q => Date.now() - q.at < 864e5).length > 1) Fit.ease(); show('화면을 다시 불러오고 있어요. 하던 곳은 저장했습니다.'); wait(); }
+function back() { if (!on) return; if (times().length > 1) return; /* 금방 또 끊긴 것이면 자리를 모두 비우고 새로 여는 편이 낫다 */ clearTimeout(timer); mark('되살림'); setTimeout(() => { if (gl().isContextLost()) return wait(); on = E.lost = 0; relight(); G.applyQ?.(); ren.shadowMap.needsUpdate = true; hide(); }, 60); }
+export function guard() { cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost(); }); cv.addEventListener('webglcontextrestored', back); document.addEventListener('visibilitychange', () => { if (!document.hidden && on) wait(); }); setInterval(() => { /* 알림 없이 끊기는 기기도 있다 */ if (!on && gl().isContextLost()) lost(); }, 1000); }
+// 설정에 보이는 한 줄: 언제 무엇을 하다가 끊겼는지. 화면을 찍어 보내면 원인을 찾는 데 쓴다
+export const note = () => { const L = log(); if (!L.length) return ''; const q = L.at(-1), d = new Date(q.at); return `<p class="dim">화면을 되살린 기록 ${L.length}번. 마지막 ${d.getMonth() + 1}월 ${d.getDate()}일 ${d.getHours()}시 ${d.getMinutes()}분, 켜고 ${q.min}분째, ${q.mode} ${q.q} ${q.res} ${q.tex}/${q.geo} ${q.how || '-'}</p>`; };

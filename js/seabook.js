@@ -26,8 +26,8 @@ export const FBUILD = {
   dock: { n: '선착장', need: { wood: 30, stone: 10 }, rare: { iron: 6 }, d: ['부서진 다리를 고칩니다', '등대가 섭니다', '깃발과 큰 등불이 달립니다'] },
   fire: { n: '모닥불 광장', need: { wood: 25, stone: 20 }, rare: { gold: 4 }, d: ['둘러앉을 자리가 생깁니다', '하루 한 번 함께 먹는 냄비가 걸립니다', '돌바닥과 줄등이 놓입니다'] },
   stage: { n: '자랑 무대', need: { wood: 40, iron: 8 }, rare: { silk: 8 }, d: ['펫을 셋까지 세워 둡니다', '조명과 커튼이 달립니다', '꽃가루가 날리는 큰 무대가 됩니다'] },
-  board: { n: '게시판', need: { wood: 15 }, rare: { gold: 3 }, d: ['방명록과 우편함이 생깁니다', '가족 그림이 걸립니다', '지붕과 등불이 달립니다'] },
-  tree: { n: '가족 나무', need: { berry: 20, star: 1 }, rare: { honey: 6 }, d: ['날마다 열매 하나가 열립니다', '나무가 크게 자랍니다', '날마다 빛깔이 바뀌고 열매가 둘 열립니다'] },
+  board: { n: '게시판', need: { wood: 15 }, rare: { gold: 3 }, d: ['방명록과 우편함이 생깁니다', '친구 그림이 걸립니다', '지붕과 등불이 달립니다'] },
+  tree: { n: '친구 나무', need: { berry: 20, star: 1 }, rare: { honey: 6 }, d: ['날마다 열매 하나가 열립니다', '나무가 크게 자랍니다', '날마다 빛깔이 바뀌고 열매가 둘 열립니다'] },
   arena: { n: '펫 대결장', need: { stone: 50, iron: 12 }, rare: { gold: 6 }, d: ['모래 바닥에서 펫 셋이 겨룹니다', '돌바닥과 깃발, 앉을 자리가 생깁니다', '커다란 문과 여덟 빛 기둥이 섭니다'] } };
 export const needOf = (k, lv) => { const b = FBUILD[k], o = {}; for (const m in b.need) o[m] = m === 'star' ? lv + 1 : b.need[m] * [1, 2, 4][lv]; if (lv === 2) for (const m in b.rare) o[m] = b.rare[m]; return o; };
 export const YARD = 8; // 집터 하나에 놓는 물건의 수
@@ -64,15 +64,15 @@ const B = (S, k) => Math.max(S.sea.f.b[k]?.l || 0, S.sea.fm?.lv?.[k] || 0) /* �
 export const SEAQ = [
   { t: '바닷가의 뱃사람 만나기', d: '마을 남쪽 바닷가 조선소에 누리 할머니가 있습니다.', at: 'nuri', n: S => one(S.sea.nuri) },
   { t: '뗏목 짓기', d: '가진 재료를 조금씩 넣으면 배가 자랍니다.', at: 'yard', n: built(0), u: '%' },
-  { t: '뗏목으로 가족 섬에 가기', d: '배에 타서 남쪽 바다로 나가세요. 점프 버튼으로 돛을 폅니다.', at: 'fam', n: S => one(S.sea.been.fam) },
-  { t: '부서진 선착장 고치기', d: '가족 섬 다리 앞의 돌에 재료를 넣으세요.', at: 'dock', n: S => one(B(S, 'dock')) },
+  { t: '뗏목으로 친구섬에 가기', d: '배에 타서 남쪽 바다로 나가세요. 점프 버튼으로 돛을 폅니다.', at: 'fam', n: S => one(S.sea.been.fam) },
+  { t: '부서진 선착장 고치기', d: '친구섬 다리 앞의 돌에 재료를 넣으세요.', at: 'dock', n: S => one(B(S, 'dock')) },
   { t: '모닥불 피우기', d: '섬 한가운데 빈터에 재료를 넣으세요.', at: 'fire', n: S => one(B(S, 'fire')) },
   { t: '돛단배 짓기', d: '레벨 12부터. 나무, 거미줄, 철을 모아 누리 할머니에게.', at: 'yard', n: built(1), u: '%' },
-  { t: '펫 셋을 자랑하기', d: '가족 섬에 자랑 무대를 짓고 펫을 세워 보세요.', at: 'stage', n: S => [min(3, (S.sea.f.s.p || []).length), 3] },
-  { t: '가족 나무 심기', d: '산딸기 20개와 별조각 하나로 자랍니다.', at: 'tree', n: S => one(B(S, 'tree')) },
-  { t: '내 집터 꾸미기', d: '가족 섬 집터에 마당 물건 셋을 놓아 보세요.', at: 'plot', n: S => [min(3, S.sea.f.y.length), 3] },
+  { t: '펫 셋을 자랑하기', d: '친구섬에 자랑 무대를 짓고 펫을 세워 보세요.', at: 'stage', n: S => [min(3, (S.sea.f.s.p || []).length), 3] },
+  { t: '친구 나무 심기', d: '산딸기 20개와 별조각 하나로 자랍니다.', at: 'tree', n: S => one(B(S, 'tree')) },
+  { t: '내 집터 꾸미기', d: '친구섬 집터에 마당 물건 셋을 놓아 보세요.', at: 'plot', n: S => [min(3, S.sea.f.y.length), 3] },
   { t: '큰 배 짓기', d: '레벨 24부터. 돛단배로 먼바다를 3000m 몰아 본 다음입니다.', at: 'yard', n: built(2), u: '%' },
-  { t: '펫 대결 해 보기', d: '가족 섬에 대결장을 짓고 펫 셋으로 겨뤄 보세요.', at: 'arena', n: S => one(S.sea.du?.c) },
+  { t: '펫 대결 해 보기', d: '친구섬에 대결장을 짓고 펫 셋으로 겨뤄 보세요.', at: 'arena', n: S => one(S.sea.du?.c) },
   { t: '불씨섬에 가기', d: '동쪽 안개 너머 붉은 산이 보이는 섬입니다. 펫 레벨 20부터 알맞습니다.', at: 'emb', n: S => one(S.sea.been.emb) },
   { t: '큰잎 바람탑 울리기', d: '덩굴을 타고 나무 위 길을 건너 탑의 종을 치세요.', at: 'etower', n: S => one(S.sea.e.tw.includes(0)) },
   { t: '바다 건너 친구 사귀기', d: '앵무새, 원숭이, 수달 가운데 하나와 친해지세요.', at: 'epal', n: S => one((S.pets || []).some(p => /^(parrot|monkey|otter)/.test(p.i))) },

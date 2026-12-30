@@ -23,4 +23,6 @@ export function tick(fps, water) {
   if (++F.good < N.up || !F.l) return 0; F.good = 0; const to = F.l - 1; if (to <= F.no && (F.n > 1 ? now() - F.at < N.days * DAY * F.n : !F.old)) return 0; F.l = to; F.since = 0; keep(); return 1;
 }
 // 다음에 켰을 때는 한 번 실패한 단계를 한 번 더 올려 볼 수 있다. 두 번 실패하면 일주일 넘게 기다린다
+// 그림 연결이 끊긴 기기: 한 단계 가볍게 하고 그 위로는 올려 보지 않는다(lost.js)
+export function ease() { const l = Math.max(2, clampL(F.l + (F.l > 1 ? 1 : 0))); F.no = l - 1; F.l = l; F.n = Math.max(2, F.n + 1); F.at = now(); keep(); }
 export const wake = () => { F.old = F.no >= 0; };
