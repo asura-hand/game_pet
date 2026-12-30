@@ -146,6 +146,12 @@ net.mjs 와 rules.mjs 는 진짜 창고 대신 내 컴퓨터의 시험용 창고
 - 주인공 부품은 모두 CC0 모델에서 나왔다(models/CREDITS.md). 이름 없는 그림이나 다른 게임의 인물을 섞지 않는다.
 - 옷은 `suits.js`(여덟 옷의 재단표)와 `tailor.js`(자락, 부푼 바지, 어깨 갑옷, 깃, 프릴, 털, 잎을 만드는 도구), `outfit.js`(몸에 붙는 판, 바지와 신발 색, 한 덩어리로 묶기)가 나눠 맡는다. 옷마다 윤곽이 달라야 한다. 다른 게임의 옷을 그대로 옮기지 않는다.
 - 사람은 날개를 달지 않는다. `fairy angel phoenix dragonwing` 은 이름만 남은 망토다(예전 저장의 힘을 지킨다). 날개 모형 `WING` 은 펫만 쓴다.
-- 무기를 고치면 `node tools/bakearms.mjs` 로 아이콘(tex/arms.webp)도 다시 만든다. 들고 있는 자세는 `toy.js` 의 `CARRY`.
+- 무기를 고치면 `node tools/bakearms.mjs` 로 아이콘(tex/arms.webp)도 다시 만든다. 들고 있는 자세는 `motion.js` 의 `carry`.
 - 하늘 고래는 게임에서 만난 뒤(`S.seen.whale`)에만 첫 화면과 영화에 나온다.
+- **사람의 동작은 `js/motion.js`.** 애니메이터가 만든 CC0 동작(`models/hero/moves.bin`: 걷기, 달리기, 전력 질주, 서기, 점프, 헤엄, 구르기 등 18가지)을 뼈에 얹는다. `toy.js` 의 `Biped` 가 예전 자세를 만든 뒤 맨 끝에 `mo.run()` 이 덮어쓴다. `MAP` 에 없는 상태(공격, 낚시, 타기, 앉기 등)는 `toy.js` 의 자세가 그대로 나온다.
+- 걷기와 달리기는 빠르기로 섞고(`GAIT`), 발이 미끄러지지 않게 `CAD` 표로 걸음 빠르기를 맞춘다. 빠르기를 바꾸면 `node tests/motion.mjs` 로 다시 잰다.
+- 벽 타기는 자료가 아니라 `motion.js` 의 `climb` 이 손발을 벽에 붙인다. 벽의 깊이는 `game.js` 의 `wallFit` 이 잰다.
+- 무기 드는 자세는 `motion.js` 의 `carry`(서기, 걷기, 달리기, 점프). 공격할 때의 무기 방향은 `toy.js`.
+- 주인공은 5등신이다. 팔다리와 몸통 길이는 bm.bin, bf.bin 에 이미 들어 있고(원본의 다리 80%, 몸통 92%, 팔 90%), 키와 머리 크기는 `anime.js` 의 `WHO3`. 다리 길이를 바꾸면 `CAD` 도 다시 맞춘다.
+- 몸 부품(bm.bin, bf.bin)에서 옷에 가려진 살은 뺐다. 옷을 벗기거나 더 짧은 옷을 만들면 그 자리가 빈다.
 - 확인: `node tests/look.mjs`
